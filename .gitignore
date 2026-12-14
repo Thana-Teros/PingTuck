@@ -1,0 +1,8 @@
+.android-local/
+build/
+*.jks
+*.keystore
+*.idsig
+local.properties
+.idea/
+.gradle/

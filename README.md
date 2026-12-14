@@ -1,0 +1,77 @@
+# Reporter les notifications Android
+
+Prototype local en français, conçu pour le Galaxy S23 FE sous Android 16 et One UI 8.5. À la première ouverture, **aucune application n’est autorisée**. Chaque report demande un choix de durée et une confirmation.
+
+## Essayer d’abord la cloche Samsung
+
+1. Dans **Paramètres → Notifications → Paramètres avancés**, activez **Affichage touche de répétition**. C’est le libellé observé sur le Galaxy testé. Le réglage voisin **Répéter alertes de notification** gère la répétition automatique des alertes des applications sélectionnées.
+2. Ouvrez le volet des notifications, dépliez une notification ordinaire avec la flèche et touchez la **cloche**. Sélectionnez une durée, puis validez avec **Enregistrer**. Samsung décrit aussi ce geste depuis l’écran verrouillé, selon les réglages de confidentialité.
+3. Sur le Galaxy S23 FE testé, la cloche propose **15 minutes, 30 minutes, 1 heure ou 2 heures**. Ces quatre durées sont accessibles directement depuis le volet. Pour un délai de 3 heures ou une heure précise, le prototype propose un sélecteur dans sa liste locale. [Observation sur le Galaxy](RESULTATS.md) · [Guide Samsung, section « Snooze notifications »](https://www.samsung.com/us/support/answer/ANS10002524/)
+
+Le test natif de 15 minutes sur le Galaxy a confirmé la disparition de Colis 42, son retour en un seul exemplaire, un son entendu à son retour et l’ouverture de la fiche d’origine. [Résultats et conditions du test](RESULTATS.md)
+
+Android standard propose par défaut 15 min, 30 min, 1 h et 2 h dans la version étudiée. Reporter ajoute le choix de **3 h** et d’une **heure précise**. Le bouton facultatif des réglages rapides ouvre la liste de Reporter. Seule l’interface système fournit la commande directement sur une notification tierce. [Durées par défaut dans Android 16](https://android.googlesource.com/platform/frameworks/base/+/android16-qpr2-release/packages/SystemUI/res/values/config.xml#473) · [Boutons des réglages rapides](https://developer.android.com/develop/ui/views/quicksettings-tiles)
+
+## Installer la version de test
+
+**Sur le Galaxy testé, Play Protect bloque Reporter depuis Mes fichiers.** Pour vérifier le report natif en gardant cette protection active, installez uniquement Fictives si Android propose **Installer**, autorisez ses notifications et envoyez **Colis 42**. Utilisez ensuite la cloche Samsung décrite ci-dessus. Les étapes propres à Reporter ci-dessous concernent un environnement où son installation est autorisée.
+
+Les APK sont signés localement pour Android 14 à 16, avec Android 16 comme cible. Les résultats et les essais restant à faire figurent dans [RESULTATS.md](RESULTATS.md).
+
+1. Transférez [Reporter-test.apk](apk/Reporter-test.apk) par câble USB dans **Téléchargements** sur le téléphone. Pour les essais, transférez aussi [Fictives-test.apk](apk/Fictives-test.apk).
+2. Dans **Mes fichiers → Téléchargements**, ouvrez l’APK de Reporter puis choisissez **Installer**. Si Android demande d’autoriser cette source, vérifiez le nom du fichier et l’application utilisée pour l’ouvrir. Vous pouvez retirer cette autorisation après installation. En cas de blocage par la politique du téléphone, arrêtez cette installation et utilisez le report natif.
+3. Dans Reporter, ouvrez **Applications autorisées**, cochez les applications souhaitées et touchez **Enregistrer**. Vous pouvez commencer uniquement avec **Fictives** si vous avez installé l’APK de test.
+4. Touchez **Ouvrir les réglages d’accès**. Sélectionnez **Reporter** dans l’accès aux notifications, lisez l’avertissement Android et confirmez si vous acceptez. Revenez dans Reporter. Si le réglage est indisponible, respectez la restriction affichée par Android. [Paramètres restreints d’Android](https://support.google.com/android/answer/12623953?hl=fr)
+5. Facultatif, touchez **Ajouter le bouton Reporter** puis confirmez dans Android. Vous pouvez aussi modifier les boutons du panneau rapide avec le crayon. Si les volets Samsung sont séparés, ouvrez les réglages rapides depuis le coin supérieur droit.
+6. Pour essayer, lancez **Fictives**, accordez-lui l’autorisation de publier ses propres notifications et touchez **Colis 42**. Ouvrez Reporter, choisissez **15 min**, **1 h**, **3 h** ou **Choisir une heure**, puis confirmez avec **Reporter**. À l’échéance, touchez la notification d’origine pour vérifier l’ouverture de la fiche 42.
+
+**Sonde de test** est une application d’accessibilité indépendante, réservée à un environnement d’essai. Elle ne fait pas partie de l’installation de Reporter. Son protocole figure dans [RESULTATS.md](RESULTATS.md#essai-daccessibilite-separe).
+
+### Essai local par USB avec Android Debug Bridge
+
+L’installation de Reporter par ADB a réussi sur le Galaxy S23 FE testé. Connectez le téléphone déverrouillé par un câble de données, activez **Débogage USB** dans les **Options de développement** et acceptez la demande d’autorisation du PC sur le téléphone. Gardez Play Protect actif. Si une protection du Galaxy empêche le débogage ou l’installation, arrêtez l’essai et relevez son message. [Préparer un appareil de test](https://developer.android.com/studio/run/device) · [Installation avec ADB](https://developer.android.com/tools/adb#move)
+
+Depuis le dossier du projet sous PowerShell, si un seul appareil physique apparaît avec l’état `device`, installez Reporter avec ADB.
+
+```powershell
+& '.\.android-local\platform-tools\adb.exe' devices
+& '.\.android-local\platform-tools\adb.exe' -d install '.\apk\Reporter-test.apk'
+```
+
+Après une installation réussie, ouvrez Reporter et autorisez manuellement l’accès aux notifications dans les réglages Android. Pour le premier essai, sélectionnez uniquement Fictives et choisissez une heure quelques minutes plus tard. Vous pouvez désactiver le débogage USB après l’installation.
+
+## Choisir les applications et les groupes
+
+- **Applications autorisées** propose les applications du lanceur, celles déjà cochées et, après connexion, les émetteurs des notifications actives du profil courant. Le nom technique permet de distinguer deux applications homonymes. Une application sans icône peut apparaître à sa première notification.
+- **Report groupé** est une seconde sélection parmi les applications autorisées. Accepter une application dans la première liste permet de reporter ses notifications une par une. Pour un groupe entier, cochez-la également dans la seconde liste. Le bouton reste grisé tant que la première liste est vide.
+- Les deux écrans offrent **Tout sélectionner** et **Tout désélectionner**. Ces boutons portent sur les applications de la liste ouverte à cet instant. **Enregistrer** applique le choix. **Annuler** l’abandonne. Les nouvelles applications restent décochées.
+- Décocher une application dans la première liste retire également son droit de groupe et arrête le suivi de ses rappels sonores en attente. Un report déjà accepté reste géré par Android. Réautoriser l’application laisse le report groupé désactivé.
+- Une carte **Groupe · N notifications** apparaît pour un résumé Android compatible et au moins deux éléments. Les cartes individuelles restent disponibles. Un élément protégé ou déjà reporté bloque le report du groupe. Vérifiez le nombre affiché avant de confirmer. Si le groupe change entre le choix et la confirmation, refaites la sélection.
+
+## Heure et son
+
+L’heure choisie correspond à sa prochaine occurrence locale, dans la limite de **24 heures par report**. Vérifiez le jour, l’heure et le fuseau indiqués avant de confirmer. Une heure déjà passée est généralement proposée le lendemain. Les délais fixes partent de la confirmation. Si la notification expire avant l’échéance choisie, Reporter refuse le report.
+
+L’option **Son de rappel si le retour est silencieux** est décochée à chaque report. Elle peut jouer le son de notification par défaut au retour, y compris pour un canal habituellement silencieux. Reporter attend 1,5 seconde et vérifie les indications d’Android, le mode sonore, le volume et Ne pas déranger. Une vibration peut suffire à empêcher ce rappel. Un seul son supplémentaire est prévu par groupe. Le bouton **Couper les rappels sonores en attente** désactive ceux encore suivis.
+
+Le téléphone peut perdre un report au redémarrage. L’application source peut aussi actualiser, retirer ou invalider la notification. Le rappel facultatif nécessite que Reporter reste connecté au système. Les essais réels de son et de retour restent à effectuer.
+
+## Données et retrait
+
+L’accès Android aux notifications est large et peut exposer les messages de toutes les applications au service. Les listes de Reporter filtrent localement les cartes affichées et les demandes de report. Seuls les identifiants des applications choisies sont enregistrés dans les préférences privées. Les aperçus sont retirés de la vue lorsque l’activité passe en pause. Les clés techniques et échéances nécessaires au rappel restent en mémoire vive. L’application fonctionne sans compte, réseau, télémétrie ni historique du contenu. L’historique natif garde ses propres règles. [Accès aux notifications et report système](https://developer.android.com/reference/android/service/notification/NotificationListenerService)
+
+Depuis Reporter 0.4, les captures d’écran de l’application sont autorisées et peuvent inclure les aperçus affichés.
+
+Pour retirer l’accès, utilisez **Gérer l’accès aux notifications** dans Reporter et désactivez Reporter. Vous pouvez ensuite enlever le bouton des réglages rapides et désinstaller les APK dans **Paramètres → Applications**.
+
+## Recompiler sous Windows
+
+Avec PowerShell 7, un JDK 21, le SDK Android avec la plateforme 36 et les Build Tools 36.0.0, renseignez `JAVA_HOME` et `ANDROID_HOME`. Les outils extraits localement sous `.android-local` sont également reconnus en l’absence de ces variables. Le script génère une clé de test dans `build/test.jks`. Conservez-la pour mettre à jour une installation de test avec la même signature.
+
+```powershell
+./build.ps1
+./build.ps1 -Modules Fictives
+./build.ps1 -Modules Sonde
+```
+
+La première commande compile uniquement Reporter. Les deux autres compilent les outils indépendants. Pour relancer les tests JVM après compilation, utilisez Maven 3.9 et `./tests/run.ps1` pour Reporter, puis `./tests/run.ps1 -Module Fictives -Offline` pour l’émetteur. Ajoutez `-Offline` à la première commande si les dépendances sont déjà présentes dans `.android-local/deps`. Ces dépendances de test restent sur le PC.

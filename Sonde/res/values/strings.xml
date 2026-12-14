@@ -1,0 +1,3 @@
+<resources>
+    <string name="probe_description">Essai sur appareil de test. Après une action manuelle, ouvre le volet et cherche pendant 30 secondes les identifiants des commandes de report de System UI. Accès à la structure des fenêtres. Aucun clic, aucun enregistrement.</string>
+</resources>
