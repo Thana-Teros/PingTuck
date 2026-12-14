@@ -20,6 +20,8 @@ Android standard propose par défaut 15 min, 30 min, 1 h et 2 h dans la version 
 
 Les APK sont signés localement pour Android 14 à 16, avec Android 16 comme cible. Les résultats et les essais restant à faire figurent dans [RESULTATS.md](RESULTATS.md).
 
+Les APK antérieurs et leurs empreintes figurent dans l’[historique des versions](VERSIONS.md).
+
 1. Transférez [Reporter-test.apk](apk/Reporter-test.apk) par câble USB dans **Téléchargements** sur le téléphone. Pour les essais, transférez aussi [Fictives-test.apk](apk/Fictives-test.apk).
 2. Dans **Mes fichiers → Téléchargements**, ouvrez l’APK de Reporter puis choisissez **Installer**. Si Android demande d’autoriser cette source, vérifiez le nom du fichier et l’application utilisée pour l’ouvrir. Vous pouvez retirer cette autorisation après installation. En cas de blocage par la politique du téléphone, arrêtez cette installation et utilisez le report natif.
 3. Dans Reporter, ouvrez **Applications autorisées**, cochez les applications souhaitées et touchez **Enregistrer**. Vous pouvez commencer uniquement avec **Fictives** si vous avez installé l’APK de test.

@@ -1,0 +1,19 @@
+# Historique des versions de Reporter
+
+Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les empreintes correspondent aux fichiers distribués pendant les essais. L’historique du code dans Git commence à la version 0.4.
+
+| Version | Changements | APK de test |
+|---|---|---|
+| 0.1 | Prototype avec choix de l’heure, sélection des applications, report groupé et rappel sonore facultatif. | [Reporter 0.1](apk/archives/Reporter-0.1-test.apk) |
+| 0.2 | Correction du filtre qui masquait Colis 42 sur le Galaxy. Reporter accepte les notifications dotées d’une expiration lorsque le retour est prévu avant celle-ci. | [Reporter 0.2](apk/archives/Reporter-0.2-test.apk) |
+| 0.3 | Plafond de 24 heures par report. Le fonctionnement a été confirmé sur le Galaxy S23 FE. | [Reporter 0.3](apk/archives/Reporter-0.3-test.apk) |
+| 0.4 | Autorise les captures d’écran. La capture de l’écran principal a été confirmée sur le Galaxy S23 FE. | [Reporter 0.4](apk/Reporter-test.apk) |
+
+## Empreintes SHA-256
+
+| Version | Empreinte |
+|---|---|
+| 0.1 | `B08645F28A734F394E3C7A44BE4D8E2DE33F04F798E246266701B6FA104A39C1` |
+| 0.2 | `A359FCA2049198474FFD3C5504A2623F2067F9CEDB17289B4465125EE36C0B3F` |
+| 0.3 | `476ACA625D9F5977245E5FBA5D08C81E4E236ADAB295C6024DCFF4080EB03DAF` |
+| 0.4 | `A8B615FFF5DE9220892B421AB2E295064F41BE28BD4795DD042BF68FCDB8ACDB` |
