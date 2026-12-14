@@ -44,6 +44,12 @@ Depuis le dossier du projet sous PowerShell, si un seul appareil physique appara
 
 Après une installation réussie, ouvrez Reporter et autorisez manuellement l’accès aux notifications dans les réglages Android. Pour le premier essai, sélectionnez uniquement Fictives et choisissez une heure quelques minutes plus tard. Vous pouvez désactiver le débogage USB après l’installation.
 
+### Ouvrir Reporter depuis une notification
+
+Dans **Reporter → Depuis le volet**, activez **Notification de raccourci**, puis acceptez l’autorisation Android d’afficher les notifications. Une seule carte silencieuse **Notifications à reporter** apparaît dans le volet quand une notification compatible d’une application autorisée est disponible. Touchez-la pour ouvrir la liste et choisir manuellement quoi reporter.
+
+Le raccourci disparaît quand la liste se vide. Si vous le balayez, il revient à la prochaine nouvelle notification compatible. Il est désactivé par défaut, masqué sur l’écran verrouillé et affiche uniquement un libellé générique. [Autorisation de publier des notifications Android](https://developer.android.com/develop/ui/views/notifications/notification-permission)
+
 ## Choisir les applications et les groupes
 
 - **Applications autorisées** propose les applications du lanceur, celles déjà cochées et, après connexion, les émetteurs des notifications actives du profil courant. Le nom technique permet de distinguer deux applications homonymes. Une application sans icône peut apparaître à sa première notification.

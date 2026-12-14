@@ -1,5 +1,6 @@
 package ch.local.reporter;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.KeyguardManager;
@@ -39,6 +40,7 @@ import java.util.Set;
 import java.util.Locale;
 
 public final class MainActivity extends Activity {
+    private static final int SHORTCUT_PERMISSION = 20;
     private static final int INK = 0xff152f2c, MUTED = 0xff49635d, GREEN = 0xff00695e;
     private static final int MINT = 0xffd9f2e9, WHITE = 0xffffffff;
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
@@ -73,6 +75,7 @@ public final class MainActivity extends Activity {
             handler.removeCallbacks(render);
             handler.postDelayed(render, 100);
         };
+        if (ReportService.connected != null) ReportService.connected.shortcutChanged();
         render();
     }
 
@@ -145,9 +148,43 @@ public final class MainActivity extends Activity {
         }
         LinearLayout shortcuts = panel();
         text(shortcuts, "Depuis le volet", 18, INK, true);
-        text(shortcuts, "Le bouton des réglages rapides ouvre cette liste après déverrouillage.", 15, MUTED, false);
+        Switch shadeShortcut = new Switch(this);
+        shadeShortcut.setText("Notification de raccourci");
+        shadeShortcut.setMinHeight(dp(48));
+        shadeShortcut.setChecked(ShadeShortcut.requested(this));
+        shadeShortcut.setOnCheckedChangeListener((view, enabled) -> {
+            if (enabled && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, SHORTCUT_PERMISSION);
+            } else {
+                setShadeShortcut(enabled);
+            }
+        });
+        shortcuts.addView(shadeShortcut);
+        text(shortcuts, "Ouvre cette liste depuis une notification silencieuse quand un report est possible.", 15, MUTED, false);
+        if (ShadeShortcut.requested(this)
+                && !getSystemService(NotificationManager.class).areNotificationsEnabled()) {
+            shortcuts.addView(button("Autoriser les notifications de Reporter", false, v ->
+                    startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()))));
+        }
         shortcuts.addView(button("Ajouter le bouton Reporter", false, v -> addTile()));
         body.addView(button("Gérer l’accès aux notifications", false, v -> settings()));
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                                      int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == SHORTCUT_PERMISSION) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            setShadeShortcut(granted);
+        }
+    }
+
+    private void setShadeShortcut(boolean enabled) {
+        ShadeShortcut.setRequested(this, enabled);
+        if (ReportService.connected != null) ReportService.connected.shortcutChanged();
+        render();
     }
 
     private String nameOf(String app) {

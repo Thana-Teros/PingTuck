@@ -90,6 +90,43 @@ public class ReporterTest {
         new AppChoices(service).saveApps(ALLOWED);
     }
 
+    @Test public void shadeShortcutUsesOneSilentCardAndRespectsDismissal() {
+        allowIndividuals();
+        NotificationManager manager = service.getSystemService(NotificationManager.class);
+        Shadows.shadowOf(manager).setNotificationsEnabled(true);
+        listener.active = new StatusBarNotification[]{first};
+        service.onNotificationPosted(first, null);
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofMillis(250));
+        assertEquals(0, manager.getActiveNotifications().length);
+
+        ShadeShortcut.setRequested(service, true);
+        service.shortcutChanged();
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofMillis(250));
+        StatusBarNotification[] cards = manager.getActiveNotifications();
+        assertEquals(1, cards.length);
+        Notification shortcut = cards[0].getNotification();
+        assertEquals(Notification.VISIBILITY_SECRET, shortcut.visibility);
+        assertEquals("Notifications à reporter", shortcut.extras.getString(Notification.EXTRA_TITLE));
+        assertEquals(MainActivity.class.getName(),
+                Shadows.shadowOf(shortcut.contentIntent).getSavedIntent().getComponent().getClassName());
+        assertNull(manager.getNotificationChannel(ShadeShortcut.CHANNEL).getSound());
+
+        manager.cancel(ShadeShortcut.ID);
+        service.onNotificationPosted(first, null);
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofMillis(250));
+        assertEquals(0, manager.getActiveNotifications().length);
+        listener.active = new StatusBarNotification[]{first, second};
+        service.onNotificationPosted(second, null);
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofMillis(250));
+        assertEquals(1, manager.getActiveNotifications().length);
+        assertEquals(0, listener.count);
+
+        listener.active = new StatusBarNotification[]{fixture("other", 41, 100)};
+        service.onNotificationRemoved(first, null, NotificationListenerService.REASON_CANCEL);
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofMillis(250));
+        assertEquals(0, manager.getActiveNotifications().length);
+    }
+
     private void allowGroups() {
         allowIndividuals();
         new AppChoices(service).saveGroups(ALLOWED);

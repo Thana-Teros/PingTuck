@@ -27,6 +27,18 @@ public final class ReportService extends NotificationListenerService {
     static Runnable refresh;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Map<String, Request> pending = new HashMap<>();
+    private final ShadeShortcut shortcut = new ShadeShortcut(this);
+    private final Runnable refreshShortcut = () -> {
+        if (connected != this || !shortcut.enabled()) {
+            shortcut.clear();
+            return;
+        }
+        try {
+            shortcut.update(visible().keySet());
+        } catch (RuntimeException unavailable) {
+            shortcut.clear();
+        }
+    };
     private Ringtone playing;
 
     private static final class Request {
@@ -62,7 +74,10 @@ public final class ReportService extends NotificationListenerService {
     }
 
     private void disconnect() {
-        if (connected == this) connected = null;
+        if (connected == this) {
+            connected = null;
+            shortcut.clear();
+        }
         handler.removeCallbacksAndMessages(null);
         pending.clear();
         stopSound();
@@ -71,6 +86,12 @@ public final class ReportService extends NotificationListenerService {
 
     private void changed() {
         if (refresh != null) refresh.run();
+        shortcutChanged();
+    }
+
+    void shortcutChanged() {
+        handler.removeCallbacks(refreshShortcut);
+        handler.postDelayed(refreshShortcut, 200);
     }
 
     Map<StatusBarNotification, Selection> visible() {
@@ -84,6 +105,7 @@ public final class ReportService extends NotificationListenerService {
         // Android can snooze the summary together with the last remaining child.
         Set<String> protectedGroups = new HashSet<>();
         for (StatusBarNotification item : active) {
+            if (getPackageName().equals(item.getPackageName())) continue;
             if (!rules.apps.contains(item.getPackageName())) continue;
             if (!Selection.eligible(item)) {
                 if (Selection.isSummary(item)) protectedGroups.add(item.getGroupKey());
@@ -148,6 +170,7 @@ public final class ReportService extends NotificationListenerService {
     }
 
     @Override public void onNotificationRemoved(StatusBarNotification item, RankingMap map, int reason) {
+        if (getPackageName().equals(item.getPackageName())) return;
         if (!new AppChoices(this).apps.contains(item.getPackageName())) return;
         String key = item.getKey();
         Request request = pending.get(key);
@@ -164,6 +187,7 @@ public final class ReportService extends NotificationListenerService {
     }
 
     @Override public void onNotificationPosted(StatusBarNotification item, RankingMap map) {
+        if (getPackageName().equals(item.getPackageName())) return;
         if (!new AppChoices(this).apps.contains(item.getPackageName())) return;
         String key = item.getKey();
         Request request = pending.get(key);

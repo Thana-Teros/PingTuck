@@ -2,7 +2,7 @@
 
 État du 14 décembre 2026. Cible demandée, Samsung Galaxy S23 FE sous Android 16 et One UI 8.5.
 
-**20 tests JVM réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2. Les trois APK sont compilés, alignés et signés. Le report natif et un essai avec Reporter 0.3 ont été confirmés par l’utilisateur sur le Galaxy. La sonde d’accessibilité a uniquement été compilée et son manifeste vérifié. Elle n’a été ni activée ni exécutée.
+**21 tests JVM réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2. Les trois APK sont compilés, alignés et signés. Le report natif et un essai avec Reporter 0.3 ont été confirmés par l’utilisateur sur le Galaxy. La sonde d’accessibilité a uniquement été compilée et son manifeste vérifié. Elle n’a été ni activée ni exécutée.
 
 ## Environnement et portée
 
@@ -29,7 +29,7 @@ Sur le Galaxy S23 FE (SM-S711B), ADB a installé Reporter après autorisation du
 | Verrouillage | Le verrou simulé bloque toute nouvelle demande dans Reporter | Visibilité, son et action de la carte de retour sur écran verrouillé |
 | Redémarrage, historique et accessibilité | Lecture du code AOSP et contrôle des manifestes uniquement | Tous les scénarios de ces trois catégories |
 
-Les [17 tests de Reporter](tests/ReporterTest.java) et les [3 tests de Fictives](tests/FictivesTest.java) ont réussi. Robolectric a émis quatre messages `Invalid ID 0x00000000` pendant le chargement de l’interface de Reporter. Les contrôles de vues et de boutons ont réussi. Le rendu graphique, les tailles de police et les gestes sur One UI restent à vérifier.
+Les [18 tests de Reporter](tests/ReporterTest.java) et les [3 tests de Fictives](tests/FictivesTest.java) ont réussi. Robolectric a émis quatre messages `Invalid ID 0x00000000` pendant le chargement de l’interface de Reporter. Les contrôles de vues et de boutons ont réussi. Le test du raccourci couvre l’absence de carte par défaut, la carte unique après activation, sa destination, sa configuration sonore et sa réapparition après une nouvelle notification compatible. Le rendu du raccourci et son placement parmi les notifications silencieuses restent à vérifier sur le Galaxy.
 
 ## Comportement documenté et limites
 
@@ -81,10 +81,12 @@ La liaison est protégée par `BIND_ACCESSIBILITY_SERVICE`. La configuration dem
 
 Reporter 0.4 retire le blocage des captures dans la fenêtre principale et les dialogues. La mise à jour par ADB a réussi sur le Galaxy et les 17 tests de Reporter passent. L’utilisateur a fourni une capture du Galaxy montrant l’écran principal de Reporter avec Colis 42.
 
-Les trois signatures APK v3 et les alignements sur 4 octets ont été vérifiés. Les manifestes compilés ciblent l’API 36 et désactivent la sauvegarde. Aucun APK ne déclare l’accès Internet. Reporter contient le service d’écoute et la tuile. Fictives seule demande `POST_NOTIFICATIONS`. Seule la sonde déclare un service d’accessibilité.
+Reporter 0.5 a été installé par ADB et ouvert sur le Galaxy. L’activation et l’apparition de la notification de raccourci restent à confirmer sur le téléphone.
+
+Les trois signatures APK v3 et les alignements sur 4 octets ont été vérifiés. Les manifestes compilés ciblent l’API 36 et désactivent la sauvegarde. Aucun APK ne déclare l’accès Internet. Reporter contient le service d’écoute et la tuile. Reporter demande `POST_NOTIFICATIONS` à l’activation du raccourci. Fictives utilise cette permission pour publier les cartes de test. Seule la sonde déclare un service d’accessibilité.
 
 | APK | Empreinte SHA-256 du fichier fourni |
 |---|---|
-| Reporter-test.apk | `A8B615FFF5DE9220892B421AB2E295064F41BE28BD4795DD042BF68FCDB8ACDB` |
+| Reporter-test.apk | `5A56A692FC3D4AB7C059D6AFBDC150B755B72F5AE6E3AF50DD2CB19708CC8AF0` |
 | Fictives-test.apk | `83D6FB0C75B068D5680991A6C532C567A515106D0C1C2A17F39E2F282BB57C96` |
 | Sonde-test.apk | `996163768EDB9DEEA260CF75EC880C662A85A5AB9B3BDBCBC87E34565723BE53` |
