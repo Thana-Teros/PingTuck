@@ -2,6 +2,8 @@
 
 Prototype local en français, conçu pour le Galaxy S23 FE sous Android 16 et One UI 8.5. À la première ouverture, **aucune application n’est autorisée**. Chaque report demande un choix de durée et une confirmation.
 
+<img src="docs/reporter-galaxy-s23-fe.jpg" alt="Reporter sur le Galaxy S23 FE avec la notification fictive Colis 42" width="320">
+
 ## Essayer d’abord la cloche Samsung
 
 1. Dans **Paramètres → Notifications → Paramètres avancés**, activez **Affichage touche de répétition**. C’est le libellé observé sur le Galaxy testé. Le réglage voisin **Répéter alertes de notification** gère la répétition automatique des alertes des applications sélectionnées.
