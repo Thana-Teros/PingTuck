@@ -4,6 +4,8 @@ Prototype local conçu pour le Galaxy S23 FE sous Android 16 et One UI 8.5. Dans
 
 <img src="docs/reporter-galaxy-s23-fe.jpg" alt="Reporter 0.4 sur le Galaxy S23 FE avec la notification fictive Colis 42" width="320">
 
+[Voir les captures d’écran de l’application, ses thèmes, ses couleurs et ses langues](docs/captures-presentation/README.md).
+
 ## Essayer d’abord la cloche Samsung
 
 1. Dans **Paramètres → Notifications → Paramètres avancés**, activez **Affichage touche de répétition**. C’est le libellé observé sur le Galaxy testé. Le réglage voisin **Répéter alertes de notification** gère la répétition automatique des alertes des applications sélectionnées.
@@ -73,9 +75,9 @@ Les cartes se détachent du fond dans les deux thèmes. Reporter ajuste la coule
 
 ## Heure et son
 
-Dans **Paramètres → Durées de report → Personnaliser les trois durées**, saisissez une valeur et choisissez **Secondes**, **Minutes**, **Heures** ou **Jours** pour chaque bouton. La plage va de **1 seconde à 3 jours**. Les valeurs par défaut sont **15 min, 1 h et 3 h**. **Réinitialiser** rétablit les valeurs dans le formulaire. **Enregistrer** les applique aux cartes.
+Dans **Paramètres → Durées de report → Personnaliser les trois durées**, saisissez une valeur et choisissez **Secondes**, **Minutes**, **Heures** ou **Jours** pour chaque bouton. La plage va de **1 seconde à 71 h 30** (4 290 minutes). Un ancien bouton réglé sur 3 jours est ramené à ce maximum. Les valeurs par défaut sont **15 min, 1 h et 3 h**. **Réinitialiser** rétablit les valeurs dans le formulaire. **Enregistrer** les applique aux cartes.
 
-Avec **Choisir une date et une heure**, sélectionnez d’abord un jour dans la liste, puis l’heure sur le cadran. La liste se limite aux **72 prochaines heures** et tient compte de l’expiration de la notification. Le dernier jour affiche l’heure limite. Vérifiez le jour, l’heure et le fuseau indiqués avant de confirmer. Les délais fixes partent de la confirmation. Si la notification expire à l’échéance choisie ou avant, Reporter refuse le report et affiche le délai maximal disponible, arrondi à la minute inférieure ou à la seconde inférieure sous une minute. Pour un report groupé, l’expiration la plus proche fixe ce délai.
+Avec **Choisir une date et une heure**, sélectionnez d’abord un jour dans la liste, puis l’heure sur le cadran. La liste se limite aux **71 h 30 prochaines** et tient compte de l’expiration de la notification. Le dernier jour affiche l’heure limite. Vérifiez le jour, l’heure et le fuseau indiqués avant de confirmer. Les délais fixes partent de la confirmation. Si la notification expire à l’échéance choisie ou avant, Reporter refuse le report et affiche le délai maximal disponible, arrondi à la minute inférieure ou à la seconde inférieure sous une minute. Pour un report groupé, l’expiration la plus proche fixe ce délai.
 
 L’option **Son de rappel si le retour est silencieux** est décochée à chaque report. Elle peut jouer le son de notification par défaut au retour, y compris pour un canal habituellement silencieux. Reporter attend 1,5 seconde et vérifie les indications d’Android, le mode sonore, le volume et Ne pas déranger. Une vibration peut suffire à empêcher ce rappel. Un seul son supplémentaire est prévu par groupe. Le bouton **Couper les rappels sonores en attente** désactive ceux encore suivis.
 
@@ -83,7 +85,7 @@ Le téléphone peut perdre un report au redémarrage. L’application source peu
 
 ## Consulter ou modifier les reports en cours
 
-Depuis l’accueil, ouvrez **Notifications reportées**. La page affiche le contenu qu’Android expose pour les notifications encore reportées de vos applications autorisées, y compris celles reportées depuis le volet système si Android les transmet. **Modifier le report** permet de choisir une nouvelle date et une nouvelle heure, dans la limite de 72 h et avant l’expiration éventuelle de la notification.
+Depuis l’accueil, ouvrez **Notifications reportées**. La page affiche le contenu qu’Android expose pour les notifications encore reportées de vos applications autorisées, y compris celles reportées depuis le volet système si Android les transmet. **Modifier le report** permet de choisir une nouvelle date et une nouvelle heure, dans la limite de 71 h 30 et avant l’expiration éventuelle de la notification.
 
 À côté du nom de l’application, **Retour demandé le…** indique la dernière échéance connue de Reporter. Les reports effectués depuis le volet Samsung ou avant cette version affichent **Échéance inconnue**, jusqu’à ce qu’une échéance soit demandée dans Reporter. Android gère le retour et son API ne confirme pas la modification de l’heure.
 

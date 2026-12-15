@@ -391,7 +391,7 @@ public class ReporterTest {
     @Test public void finiteSystemTimeoutAllowsOnlyReportsBeforeExpiry() {
         allowIndividuals();
         first = fixture(APP, 51, System.currentTimeMillis());
-        first.getNotification().setTimeoutAfter(259200000);
+        first.getNotification().setTimeoutAfter(ReportService.MAX_DELAY_MS);
         listener.active = new StatusBarNotification[]{first};
         Selection choice = service.visible().get(first);
         assertNotNull(choice);
@@ -407,8 +407,8 @@ public class ReporterTest {
         first.getNotification().setTimeoutAfter(96 * 3600000L);
         assertFalse(service.request(choice, ReportService.MAX_DELAY_MS + 1, false, limit::set));
         assertEquals(ReportService.MAX_DELAY_MS, limit.get());
-        assertTrue(service.request(choice, 72 * 3600000L, false));
-        assertEquals(72 * 3600000L, listener.duration);
+        assertTrue(service.request(choice, (71 * 60L + 30) * 60000L, false));
+        assertEquals((71 * 60L + 30) * 60000L, listener.duration);
         assertEquals(1, listener.count);
     }
 
@@ -419,17 +419,17 @@ public class ReporterTest {
         assertEquals(4, window.days().size());
         assertEquals(monday, window.days().get(3));
         assertEquals(friday.plusHours(64), window.times(monday, 9, 0).get(0));
-        assertEquals(friday.plusHours(72), window.times(monday, 17, 0).get(0));
-        assertTrue(window.times(monday, 17, 1).isEmpty());
+        assertEquals(friday.plusHours(71).plusMinutes(30), window.times(monday, 16, 30).get(0));
+        assertTrue(window.times(monday, 16, 31).isEmpty());
         assertTrue(window.times(friday.toLocalDate(), 17, 0).isEmpty());
         assertEquals(2, new Schedule.Window(friday, 18 * 3600000L).days().size());
         assertTrue(new Schedule.Window(friday, 59000).days().isEmpty());
-        assertEquals(4320, ReportDurations.parse("4320", ReportDurations.Unit.MINUTES).value);
-        assertNull(ReportDurations.parse("4321", ReportDurations.Unit.MINUTES));
-        assertEquals(72 * 3600000L, ReportDurations.parse("3", ReportDurations.Unit.DAYS).millis());
-        assertNull(ReportDurations.parse("4", ReportDurations.Unit.DAYS));
+        assertEquals(4290, ReportDurations.parse("4290", ReportDurations.Unit.MINUTES).value);
+        assertNull(ReportDurations.parse("4291", ReportDurations.Unit.MINUTES));
+        assertEquals(48 * 3600000L, ReportDurations.parse("2", ReportDurations.Unit.DAYS).millis());
+        assertNull(ReportDurations.parse("3", ReportDurations.Unit.DAYS));
         assertEquals(36000000L, ReportDurations.parse("10", ReportDurations.Unit.HOURS).millis());
-        assertNull(ReportDurations.parse("73", ReportDurations.Unit.HOURS));
+        assertNull(ReportDurations.parse("72", ReportDurations.Unit.HOURS));
         ZonedDateTime spring = ZonedDateTime.parse("2026-03-29T01:50+01:00[Europe/Zurich]");
         Schedule.Window springWindow = new Schedule.Window(spring, ReportService.MAX_DELAY_MS);
         assertTrue(springWindow.times(spring.toLocalDate(), 2, 15).isEmpty());
@@ -439,6 +439,15 @@ public class ReporterTest {
         assertEquals("2026-10-25T02:15+01:00[Europe/Zurich]",
                 fallWindow.times(fall.toLocalDate(), 2, 15).get(0).toString());
         assertEquals(2, fallWindow.times(fall.toLocalDate(), 2, 55).size());
+    }
+
+    @Test public void previousThreeDayPresetIsLimitedToSeventyOneHoursThirty() {
+        service.getSharedPreferences("durations", 0).edit()
+                .putString("unit_0", "DAYS").putInt("value_0", 3).apply();
+        ReportDurations.Preset preset = ReportDurations.read(service)[0];
+        assertEquals(4290, preset.value);
+        assertEquals(ReportDurations.Unit.MINUTES, preset.unit);
+        assertEquals(ReportService.MAX_DELAY_MS, preset.millis());
     }
 
     private MainActivity launch() {

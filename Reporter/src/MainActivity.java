@@ -1012,8 +1012,10 @@ public final class MainActivity extends Activity {
         for (int i = 0; i < presets.length; i++) {
             ReportDurations.Preset duration = presets[i];
             String durationLabel = duration.value + " " + getResources().getStringArray(R.array.duration_abbreviations)[duration.unit.ordinal()];
+            if (duration.millis() == ReportService.MAX_DELAY_MS) durationLabel = "71 h 30";
+            final String displayedDuration = durationLabel;
             Button preset = button(durationLabel, false, v ->
-                    confirm(choice, duration.millis(), null, durationLabel, false));
+                    confirm(choice, duration.millis(), null, displayedDuration, false));
             LinearLayout.LayoutParams params = stacked ? new LinearLayout.LayoutParams(-1, -2)
                     : new LinearLayout.LayoutParams(0, -2, 1);
             if (i > 0) { if (stacked) params.topMargin = dp(8); else params.setMarginStart(dp(8)); }

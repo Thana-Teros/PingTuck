@@ -23,8 +23,7 @@ import java.util.Set;
 import java.util.function.LongConsumer;
 
 public final class ReportService extends NotificationListenerService {
-    static final int MAX_DELAY_HOURS = 72;
-    static final long MAX_DELAY_MS = MAX_DELAY_HOURS * 60 * 60 * 1000L;
+    static final long MAX_DELAY_MS = (71 * 60L + 30) * 60 * 1000;
     private static final long RETURN_SOON_MS = 1000L;
     // Activity and listener callbacks run on the main thread, in the same process.
     static ReportService connected;
