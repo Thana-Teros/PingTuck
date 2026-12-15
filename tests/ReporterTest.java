@@ -121,6 +121,16 @@ public class ReporterTest {
     @Test @Config(qualifiers = "pt-w320dp-h640dp") public void portugueseScreenIsLocalized() { verifyLocalizedScreen("Configurações", "Adiar"); }
     @Test @Config(qualifiers = "b+pt+PT-w320dp-h640dp") public void europeanPortugueseScreenIsLocalized() { verifyLocalizedScreen("Definições", "Adiar"); }
 
+    @Test @Config(qualifiers = "nl-w320dp-h640dp") public void unsupportedLanguageFallsBackToEnglish() {
+        assertEquals("Settings", service.getResources().getString(R.string.text_001));
+        assertEquals("Snooze", service.getResources().getString(R.string.action_snooze));
+    }
+
+    @Test @Config(qualifiers = "fr-w320dp-h640dp") public void frenchRemainsAvailable() {
+        assertEquals("Paramètres", service.getResources().getString(R.string.text_001));
+        assertEquals("Reporter", service.getResources().getString(R.string.action_snooze));
+    }
+
     @Test public void portugueseLanguageSelectionDistinguishesRegions() {
         String[] tags = service.getResources().getStringArray(R.array.language_tags);
         assertEquals(6, MainActivity.languageSelection(tags, android.os.LocaleList.forLanguageTags("pt-BR")));
