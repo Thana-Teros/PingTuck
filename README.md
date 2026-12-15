@@ -56,6 +56,8 @@ Dans **Paramètres → Apparence**, choisissez **Suivre le système**, **Clair**
 
 Touchez le code dans l’aperçu pour le saisir ou y coller une couleur hexadécimale à six caractères, avec ou sans `#`. Le bouton **Copier** place le code au format `#RRGGBB` dans le presse-papiers.
 
+Les commandes **Annuler**, **Réinitialiser** et **Enregistrer** restent au bas du sélecteur. Les curseurs RVB sont présentés sur une ligne par couleur. Sur un petit écran ou avec le clavier ouvert, la partie contenant la palette et les curseurs peut défiler.
+
 Sous **Mes couleurs**, touchez une case **+** pour y garder la couleur de l’aperçu, puis touchez la case remplie pour la réutiliser. Pour remplacer une couleur personnelle, **Enregistrer dans la palette** indique le code actuel et le nouveau code avant de vous demander de confirmer. **Rétablir la palette par défaut** demande confirmation avant d’effacer les quatre cases personnelles. Votre couleur d’accentuation appliquée reste sélectionnée jusqu’au prochain enregistrement.
 
 Les cartes se détachent du fond dans les deux thèmes. Reporter ajuste la couleur des libellés pour préserver le contraste avec la couleur sélectionnée.

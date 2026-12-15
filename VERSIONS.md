@@ -16,7 +16,8 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.7.3 | Ajoute douze couleurs d’accentuation visibles, ajustables avec les curseurs RVB. | [Reporter 0.7.3](apk/archives/Reporter-0.7.3-test.apk) |
 | 0.7.4 | Permet de saisir, coller et copier le code hexadécimal de la couleur d’accentuation. | [Reporter 0.7.4](apk/archives/Reporter-0.7.4-test.apk) |
 | 0.7.5 | Ajoute quatre couleurs personnelles réutilisables et une remise à zéro de la palette avec confirmation. | [Reporter 0.7.5](apk/archives/Reporter-0.7.5-test.apk) |
-| 0.7.6 | Réduit la palette prédéfinie à huit teintes, demande confirmation pour tout remplacement et clarifie les réglages rapides. | [Reporter 0.7.6](apk/Reporter-test.apk) |
+| 0.7.6 | Réduit la palette prédéfinie à huit teintes, demande confirmation pour tout remplacement et clarifie les réglages rapides. | [Reporter 0.7.6](apk/archives/Reporter-0.7.6-test.apk) |
+| 0.7.7 | Compacter les réglages RVB et garder les trois actions du sélecteur visibles en bas. | [Reporter 0.7.7](apk/archives/Reporter-0.7.7-test.apk) |
 
 ## Empreintes SHA-256
 
@@ -36,3 +37,4 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.7.4 | `50943239E50AB0BFD5C7A236D10AF7CD2F844278CDDD3F50B991C0327A447778` |
 | 0.7.5 | `80AE1A7A22132A93FA636D15D540D35E62B37432F1A0347BB0497D8FF545FE8B` |
 | 0.7.6 | `1B77AD00CC355864BF917C8322ADB1553CB5459B08A6DCF42A91F16E6B432F1C` |
+| 0.7.7 | `47B8437F5758B4F3FE7F6225D2E0F16D4D92AC0F8FF7467416290C8C7AAF3590` |

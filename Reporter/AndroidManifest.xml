@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ch.local.reporter"
-    android:versionCode="21" android:versionName="0.7.6">
+    android:versionCode="22" android:versionName="0.7.7">
     <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="36"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <queries>

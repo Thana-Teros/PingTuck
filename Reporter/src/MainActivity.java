@@ -463,7 +463,7 @@ public final class MainActivity extends Activity {
     }
 
     private void chooseAccent() {
-        LinearLayout content = column(18);
+        LinearLayout content = column(10);
         LinearLayout hexRow = row();
         content.addView(hexRow);
         EditText preview = new EditText(this);
@@ -473,7 +473,7 @@ public final class MainActivity extends Activity {
         preview.setHint("#RRGGBB");
         preview.setTextSize(18);
         preview.setGravity(Gravity.CENTER);
-        preview.setMinHeight(dp(56));
+        preview.setMinHeight(dp(48));
         preview.setSelectAllOnFocus(true);
         hexRow.addView(preview, new LinearLayout.LayoutParams(0, -2, 1));
         Button copy = button("Copier", false, v -> {
@@ -493,14 +493,17 @@ public final class MainActivity extends Activity {
         text(content, "Ajuster la couleur · RVB", 15, appearance.text, true).setAccessibilityHeading(true);
         TextView[] values = new TextView[names.length];
         for (int i = 0; i < names.length; i++) {
-            values[i] = text(content, names[i], 15, appearance.text, true);
+            LinearLayout channel = row();
+            content.addView(channel);
+            values[i] = text(channel, names[i], 15, appearance.text, true);
+            values[i].setMinWidth(dp(92));
             SeekBar slider = new SeekBar(this);
             slider.setMax(255);
             slider.setMinHeight(dp(48));
             slider.setContentDescription(names[i]);
             slider.setProgressTintList(ColorStateList.valueOf(appearance.accentText));
             slider.setThumbTintList(ColorStateList.valueOf(appearance.accentText));
-            content.addView(slider);
+            channel.addView(slider, new LinearLayout.LayoutParams(0, -2, 1));
             sliders[i] = slider;
         }
         Runnable updatePreview = () -> {
@@ -547,18 +550,22 @@ public final class MainActivity extends Activity {
         updatePreview.run();
         ScrollView form = new ScrollView(this);
         form.addView(content);
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.addView(form, new LinearLayout.LayoutParams(-1, -2, 1));
+        LinearLayout actions = row();
+        actions.setPadding(dp(10), dp(6), dp(10), dp(8));
+        layout.addView(actions);
         AlertDialog picker = new AlertDialog.Builder(this).setTitle("Couleur d’accentuation")
-                .setView(form).setNegativeButton("Annuler", null).setNeutralButton("Réinitialiser", null)
-                .setPositiveButton("Enregistrer", null).create();
+                .setView(layout).create();
         picker.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
                 | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         content.setFocusableInTouchMode(true);
         content.requestFocus();
         dialog = picker;
-        showDialog(picker);
-        picker.getButton(AlertDialog.BUTTON_NEUTRAL)
-                .setOnClickListener(v -> preview.setText(accentCode(Appearance.DEFAULT_ACCENT)));
-        picker.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+        addAccentAction(actions, "Annuler", false, v -> picker.dismiss());
+        addAccentAction(actions, "Réinitialiser", false, v -> preview.setText(accentCode(Appearance.DEFAULT_ACCENT)));
+        addAccentAction(actions, "Enregistrer", true, v -> {
             Integer color = readAccentCode(preview);
             if (color == null) return;
             Appearance.save(this, appearance.mode, color);
@@ -566,6 +573,16 @@ public final class MainActivity extends Activity {
             picker.dismiss();
             render();
         });
+        showDialog(picker);
+    }
+
+    private void addAccentAction(LinearLayout row, String label, boolean primary, View.OnClickListener action) {
+        Button button = button(label, primary, action);
+        button.setTextSize(13);
+        button.setPadding(dp(3), 0, dp(3), 0);
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(0, -2, 1);
+        if (row.getChildCount() > 0) size.setMarginStart(dp(6));
+        row.addView(button, size);
     }
 
     private static String accentCode(int color) {

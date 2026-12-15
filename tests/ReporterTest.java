@@ -487,7 +487,7 @@ public class ReporterTest {
         blue.setProgress(0xa0);
         assertFalse(indigo.isSelected());
         assertNotNull(find(form, "#4D46A0"));
-        picker.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        find(form, "Enregistrer").performClick();
         Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
         assertEquals(0xff4d46a0, Appearance.read(service).accent);
     }
@@ -509,14 +509,36 @@ public class ReporterTest {
         assertEquals("#66AAFF", clipboard.getPrimaryClip().getItemAt(0).getText().toString());
 
         hex.setText("#66AZFF");
-        picker.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        find(form, "Enregistrer").performClick();
         assertTrue(picker.isShowing());
         assertNotNull(hex.getError());
         assertEquals(Appearance.DEFAULT_ACCENT, Appearance.read(service).accent);
 
         hex.setText(" #66aaff ");
-        picker.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        find(form, "Enregistrer").performClick();
         assertEquals(0xff66aaff, Appearance.read(service).accent);
+    }
+
+    @Test public void accentActionsStayOutsideTheScrollableColorForm() {
+        View root = launch().getWindow().getDecorView();
+        find(root, "Paramètres").performClick();
+        find(root, "Couleur d’accentuation").performClick();
+        View form = ShadowAlertDialog.getLatestAlertDialog().getWindow().getDecorView();
+        View save = find(form, "Enregistrer");
+        View cancel = find(form, "Annuler");
+        View reset = find(form, "Réinitialiser");
+        assertNotNull(save);
+        assertSame(save.getParent(), cancel.getParent());
+        assertSame(save.getParent(), reset.getParent());
+        android.widget.LinearLayout actions = (android.widget.LinearLayout) save.getParent();
+        assertEquals(android.widget.LinearLayout.HORIZONTAL, actions.getOrientation());
+        android.view.ViewGroup panel = (android.view.ViewGroup) actions.getParent();
+        assertTrue(panel.getChildAt(0) instanceof android.widget.ScrollView);
+        assertSame(actions, panel.getChildAt(1));
+        assertTrue(((android.widget.LinearLayout.LayoutParams) save.getLayoutParams()).getMarginStart() > 0);
+        reset.performClick();
+        cancel.performClick();
+        assertEquals(Appearance.DEFAULT_ACCENT, Appearance.read(service).accent);
     }
 
     @Test public void personalColorsCanBeSavedReusedReplacedAndClearedAfterConfirmation() {
