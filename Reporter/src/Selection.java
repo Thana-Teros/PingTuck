@@ -86,8 +86,9 @@ final class Selection {
         return timeout <= 0 || posted > Long.MAX_VALUE - timeout ? Long.MAX_VALUE : posted + timeout;
     }
 
-    boolean canReturnAfter(long now, long duration) {
-        return duration < earliestExpiration - now;
+    long maximumDelay(long now) {
+        if (earliestExpiration == Long.MAX_VALUE) return ReportService.MAX_DELAY_MS;
+        return Math.max(0, Math.min(ReportService.MAX_DELAY_MS, earliestExpiration - now - 1));
     }
 
     private boolean belongs(StatusBarNotification item) {

@@ -27,9 +27,9 @@ Les APK antérieurs et leurs empreintes figurent dans l’[historique des versio
 3. Dans Reporter, ouvrez **Paramètres → Applications autorisées**, cochez les applications souhaitées et touchez **Enregistrer**. Vous pouvez commencer uniquement avec **Fictives** si vous avez installé l’APK de test.
 4. Dans **Paramètres**, touchez **Gérer l’accès aux notifications**. Sélectionnez **Reporter** dans l’accès aux notifications, lisez l’avertissement Android et confirmez si vous acceptez. Revenez dans Reporter. Si le réglage est indisponible, respectez la restriction affichée par Android. [Paramètres restreints d’Android](https://support.google.com/android/answer/12623953?hl=fr)
 5. Facultatif, dans **Paramètres → Depuis le volet**, touchez **Ajouter le bouton Reporter** puis confirmez dans Android. Vous pouvez aussi modifier les boutons du panneau rapide avec le crayon. Si les volets Samsung sont séparés, ouvrez les réglages rapides depuis le coin supérieur droit.
-6. Pour essayer, lancez **Fictives**, accordez-lui l’autorisation de publier ses propres notifications et touchez **Colis 42**. Ouvrez Reporter, choisissez **15 min**, **1 h**, **3 h** ou **Choisir une heure**, puis confirmez avec **Reporter**. À l’échéance, touchez la notification d’origine pour vérifier l’ouverture de la fiche 42.
+6. Pour essayer, lancez **Fictives**, accordez-lui l’autorisation de publier ses propres notifications et touchez **Colis 42**. Ouvrez Reporter, choisissez une durée ou touchez **Choisir une date et une heure**, puis confirmez avec **Reporter**. À l’échéance, touchez la notification d’origine pour vérifier l’ouverture de la fiche 42.
 
-**Sonde de test** est une application d’accessibilité indépendante, réservée à un environnement d’essai. Elle ne fait pas partie de l’installation de Reporter. Son protocole figure dans [RESULTATS.md](RESULTATS.md#essai-daccessibilite-separe).
+La piste d’accessibilité est close. La sonde indépendante est conservée comme [archive d’exploration](RESULTATS.md#essai-daccessibilite-separe).
 
 ### Essai local par USB avec Android Debug Bridge
 
@@ -61,9 +61,9 @@ Le raccourci disparaît quand la liste se vide. Si vous le balayez, il revient �
 
 ## Heure et son
 
-Dans **Paramètres → Durées de report → Personnaliser les trois durées**, chaque bouton accepte de **1 à 1 440 minutes**. Les valeurs par défaut sont **15 min, 1 h et 3 h**. **Réinitialiser** rétablit les valeurs dans le formulaire. **Enregistrer** les applique aux cartes.
+Dans **Paramètres → Durées de report → Personnaliser les trois durées**, saisissez une valeur et choisissez **Secondes**, **Minutes**, **Heures** ou **Jours** pour chaque bouton. La plage va de **1 seconde à 3 jours**. Les valeurs par défaut sont **15 min, 1 h et 3 h**. **Réinitialiser** rétablit les valeurs dans le formulaire. **Enregistrer** les applique aux cartes.
 
-L’heure choisie correspond à sa prochaine occurrence locale, dans la limite de **24 heures par report**. Vérifiez le jour, l’heure et le fuseau indiqués avant de confirmer. Une heure déjà passée est généralement proposée le lendemain. Les délais fixes partent de la confirmation. Si la notification expire avant l’échéance choisie, Reporter refuse le report.
+Avec **Choisir une date et une heure**, sélectionnez d’abord un jour dans la liste, puis l’heure sur le cadran. La liste se limite aux **72 prochaines heures** et tient compte de l’expiration de la notification. Le dernier jour affiche l’heure limite. Vérifiez le jour, l’heure et le fuseau indiqués avant de confirmer. Les délais fixes partent de la confirmation. Si la notification expire à l’échéance choisie ou avant, Reporter refuse le report et affiche le délai maximal disponible, arrondi à la minute inférieure ou à la seconde inférieure sous une minute. Pour un report groupé, l’expiration la plus proche fixe ce délai.
 
 L’option **Son de rappel si le retour est silencieux** est décochée à chaque report. Elle peut jouer le son de notification par défaut au retour, y compris pour un canal habituellement silencieux. Reporter attend 1,5 seconde et vérifie les indications d’Android, le mode sonore, le volume et Ne pas déranger. Une vibration peut suffire à empêcher ce rappel. Un seul son supplémentaire est prévu par groupe. Le bouton **Couper les rappels sonores en attente** désactive ceux encore suivis.
 

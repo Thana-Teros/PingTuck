@@ -2,7 +2,7 @@
 
 État du 15 décembre 2026. Cible demandée, Samsung Galaxy S23 FE sous Android 16 et One UI 8.5.
 
-**26 tests JVM réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2. Les trois APK sont compilés, alignés et signés. Le report natif et un essai avec Reporter 0.3 ont été confirmés par l’utilisateur sur le Galaxy. La sonde d’accessibilité a uniquement été compilée et son manifeste vérifié. Elle n’a été ni activée ni exécutée.
+**27 tests JVM réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2. Les trois APK sont compilés, alignés et signés. Le report natif et un essai avec Reporter 0.3 ont été confirmés par l’utilisateur sur le Galaxy. La sonde d’accessibilité a uniquement été compilée et son manifeste vérifié. Elle n’a été ni activée ni exécutée.
 
 ## Environnement et portée
 
@@ -27,9 +27,9 @@ Sur le Galaxy S23 FE (SM-S711B), ADB a installé Reporter après autorisation du
 | Son | Rappel facultatif, désactivation, retrait de l’autorisation, garde-fous pour silence, vibreur, volume nul et filtres Ne pas déranger. Canal fictif silencieux vérifié | Son réellement joué par l’original et par le rappel, vibration seule, éventuel double son |
 | Ouverture | Le `PendingIntent` de Colis 42 ouvre la fiche 42 de Fictives en simulation. Deux envois de Livre 17 avec le même identifiant donnent une seule notification simulée | Ouverture de la bonne fiche après le vrai report et après déverrouillage |
 | Verrouillage | Le verrou simulé bloque toute nouvelle demande dans Reporter | Visibilité, son et action de la carte de retour sur écran verrouillé |
-| Redémarrage, historique et accessibilité | Lecture du code AOSP et contrôle des manifestes uniquement | Tous les scénarios de ces trois catégories |
+| Redémarrage et historique | Lecture du code AOSP | Retour et apparence dans l’historique sur One UI |
 
-Les [23 tests de Reporter](tests/ReporterTest.java) et les [3 tests de Fictives](tests/FictivesTest.java) ont réussi. Dans la 0.6 corrigée, les tests vérifient le focus des deux champs de recherche et les propriétés de fenêtre nécessaires au clavier. Ils vérifient aussi le regroupement de notifications de différents groupes Android dans la même application, l’exclusion d’un autre émetteur et des groupes Android protégés, la validation avant report et le maintien des actions individuelles.
+Les [24 tests de Reporter](tests/ReporterTest.java) et les [3 tests de Fictives](tests/FictivesTest.java) ont réussi. Dans la 0.6 corrigée, les tests vérifient le focus des deux champs de recherche et les propriétés de fenêtre nécessaires au clavier. Ils vérifient aussi le regroupement de notifications de différents groupes Android dans la même application, l’exclusion d’un autre émetteur et des groupes Android protégés, la validation avant report et le maintien des actions individuelles.
 
 ## Comportement documenté et limites
 
@@ -67,13 +67,9 @@ Pour chaque plateforme, relever la version, l’heure demandée, l’heure du re
 6. **Redémarrage**. Sur un appareil de test, reporter Colis 42 de 15 min, redémarrer avant l’échéance et déverrouiller. Attendre l’échéance sans réémettre et noter le résultat. Dans un deuxième essai, réémettre le même identifiant après redémarrage, avant l’échéance. Distinguer cette nouvelle émission du retour spontané.
 
 <a id="essai-daccessibilite-separe"></a>
-## Essai d’accessibilité séparé
+## Piste d’accessibilité close
 
-**Environnement de test dédié uniquement**, avec des notifications fictives. L’APK [Sonde-test.apk](apk/Sonde-test.apk) est indépendant de Reporter et de Fictives. L’activation dans les paramètres Android est requise. Aucun essai de la sonde n’a pu être effectué sur cet ordinateur.
-
-1. Refaire le parcours natif sans sonde pour établir la référence. Installer la sonde sur le système de test, puis ouvrir **Paramètres → Accessibilité → Applications installées / Services téléchargés → Sonde de test**. Lire les capacités annoncées et activer explicitement. Si Android bloque cette autorisation, arrêter l’essai.
-2. Publier Colis 42, ouvrir la sonde et toucher **Ouvrir le volet et observer 30 s**. Déplier la notification et ouvrir manuellement la cloche. Revenir dans la sonde et relever le diagnostic. Refaire l’essai sur une version de test de One UI si disponible. Désactiver le service dans les paramètres et désinstaller la sonde.
-3. Comparer l’ouverture du volet, la présence d’un identifiant contenant `snooze`, son caractère cliquable et les options visibles. Un identifiant absent peut simplement être nommé autrement par Samsung. Un identifiant cliquable ne démontre pas la possibilité d’ajouter une durée personnalisée.
+Le 15 décembre 2026, l’utilisateur a clos cette exploration, satisfait du fonctionnement de Reporter. La [sonde indépendante](apk/Sonde-test.apk) a été compilée et son manifeste vérifié. Aucun essai d’activation ou d’exécution n’est prévu.
 
 La liaison est protégée par `BIND_ACCESSIBILITY_SERVICE`. La configuration demande l’accès à la structure des fenêtres, les identifiants des vues et deux types d’événements de `com.android.systemui`. Après l’action manuelle, la sonde demande l’ouverture du volet avec `GLOBAL_ACTION_NOTIFICATIONS` puis inspecte temporairement les identifiants visibles. Elle ne consulte ni titres ni textes, ne clique pas et ne demande aucun report. Android donne un accès potentiellement étendu aux fenêtres. Le bénéfice attendu est un raccourci d’ouverture et un diagnostic de l’interface. L’API ne fournit pas de mécanisme général pour injecter une commande dans chaque carte ou personnaliser les durées de System UI. [API AccessibilityService](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService) · [Configuration de la sonde](Sonde/res/xml/probe.xml)
 
@@ -89,10 +85,18 @@ La compilation corrective a ensuite été installée sur le Galaxy sous le même
 
 La compilation qui regroupe par application a été installée et ouverte sur le Galaxy sous le nom de version 0.6, code interne 8. Le report groupé de plusieurs notifications dans le volet reste à vérifier sur le téléphone.
 
+La compilation qui étend le report à 48 h a été installée et ouverte sur le Galaxy sous le nom de version 0.6, code interne 9. Les tests JVM couvrent l’acceptation de 48 h, le refus au-delà, le choix du surlendemain et le passage à l’heure d’été ou d’hiver. Un retour effectif à 48 h reste à vérifier sur le téléphone.
+
+Le plafond actuel de Reporter est de 72 h. La compilation qui affiche le délai maximal en cas de refus a été installée et ouverte sur le Galaxy sous le nom 0.6, code interne 12. Les tests JVM vérifient l’acceptation de 72 h avec une notification qui expire plus tard, le refus à égalité avec l’expiration et le calcul du délai maximal en cas de refus. Pour un groupe, Reporter prend la première expiration parmi les éléments sélectionnés. Les 72 h relevées pour Colis 42 correspondent à son expiration observée sur le Galaxy. L’affichage du message de refus reste à vérifier sur One UI.
+
+Le code interne 13 ajoute le choix de l’unité pour chaque durée personnalisée. Les tests JVM confirment la conservation d’un ancien réglage en minutes, le refus de 4 jours et la transmission de 25 secondes à Android après enregistrement depuis le formulaire.
+
+Le code interne 14 affiche les dates disponibles avant le cadran horaire. L’APK a été installé et ouvert sur le Galaxy. Les tests JVM suivent le parcours jusqu’à la confirmation d’un report le troisième jour. Ils vérifient aussi qu’une échéance au-delà de 72 h est refusée et qu’une expiration plus proche réduit la fenêtre de choix. Le parcours tactile reste à vérifier sur One UI.
+
 Les trois signatures APK v3 et les alignements sur 4 octets ont été vérifiés. Les manifestes compilés ciblent l’API 36 et désactivent la sauvegarde. Aucun APK ne déclare l’accès Internet. Reporter contient le service d’écoute et la tuile. Reporter demande `POST_NOTIFICATIONS` à l’activation du raccourci. Fictives utilise cette permission pour publier les cartes de test. Seule la sonde déclare un service d’accessibilité.
 
 | APK | Empreinte SHA-256 du fichier fourni |
 |---|---|
-| Reporter-test.apk | `2784DDA9A0C3A64AB22C6A7115CB5F584E0EA244684C4B89A82DA326F50A875D` |
+| Reporter-test.apk | `1139A449E791BF06175E65DB8D919C570B4C8DF40CF4F1D7C376F77EA87ACDC4` |
 | Fictives-test.apk | `83D6FB0C75B068D5680991A6C532C567A515106D0C1C2A17F39E2F282BB57C96` |
 | Sonde-test.apk | `996163768EDB9DEEA260CF75EC880C662A85A5AB9B3BDBCBC87E34565723BE53` |

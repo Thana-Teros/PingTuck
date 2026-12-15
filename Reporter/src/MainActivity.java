@@ -32,6 +32,7 @@ import android.view.WindowManager;
 import android.widget.*;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -50,6 +51,10 @@ public final class MainActivity extends Activity {
     private static final int INK = 0xff152f2c, MUTED = 0xff49635d, GREEN = 0xff00695e;
     private static final int MINT = 0xffd9f2e9, WHITE = 0xffffffff;
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter RETURN_DAY =
+            DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH);
+    private static final DateTimeFormatter RETURN_TIME =
+            DateTimeFormatter.ofPattern("EEE d MMM 'à' HH:mm (z)", Locale.FRENCH);
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable render = this::render;
     private LinearLayout body;
@@ -178,7 +183,7 @@ public final class MainActivity extends Activity {
             try {
                 Map<StatusBarNotification, Selection> items = service.visible();
                 text(body, items.isEmpty() ? "Aucune notification à reporter" : "Dans le volet", 18, INK, true);
-                int[] presets = ReportDurations.read(this);
+                ReportDurations.Preset[] presets = ReportDurations.read(this);
                 Map<String, Integer> appCounts = new HashMap<>();
                 for (Selection choice : items.values()) {
                     if (choice.group == null) appCounts.merge(choice.app, 1, Integer::sum);
@@ -213,7 +218,7 @@ public final class MainActivity extends Activity {
             return;
         }
         try {
-            int[] presets = ReportDurations.read(this);
+            ReportDurations.Preset[] presets = ReportDurations.read(this);
             boolean found = false;
             for (Map.Entry<StatusBarNotification, Selection> entry : service.visible().entrySet()) {
                 StatusBarNotification item = entry.getKey();
@@ -398,19 +403,32 @@ public final class MainActivity extends Activity {
 
     private void chooseDurations() {
         LinearLayout content = column(16);
-        text(content, "De 1 à 1 440 minutes par bouton", 15, MUTED, false);
-        int[] current = ReportDurations.read(this);
+        text(content, "De 1 seconde à 3 jours par bouton", 15, MUTED, false);
+        ReportDurations.Preset[] current = ReportDurations.read(this);
         EditText[] fields = new EditText[current.length];
+        Spinner[] units = new Spinner[current.length];
+        ArrayAdapter<ReportDurations.Unit> options = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, ReportDurations.Unit.values());
+        options.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         for (int i = 0; i < fields.length; i++) {
             EditText field = new EditText(this);
             field.setId(View.generateViewId());
-            TextView label = text(content, "Bouton " + (i + 1) + " · minutes", 15, INK, true);
+            TextView label = text(content, "Bouton " + (i + 1), 15, INK, true);
             label.setLabelFor(field.getId());
             field.setInputType(InputType.TYPE_CLASS_NUMBER);
-            field.setFilters(new InputFilter[]{new InputFilter.LengthFilter(4)});
-            field.setText(Integer.toString(current[i]));
-            content.addView(field);
+            field.setFilters(new InputFilter[]{new InputFilter.LengthFilter(6)});
+            field.setText(Integer.toString(current[i].value));
+            Spinner unit = new Spinner(this, Spinner.MODE_DROPDOWN);
+            unit.setContentDescription("Unité du bouton " + (i + 1));
+            unit.setMinimumHeight(dp(48));
+            unit.setAdapter(options);
+            unit.setSelection(current[i].unit.ordinal());
+            LinearLayout duration = row();
+            duration.addView(field, new LinearLayout.LayoutParams(0, -2, 1));
+            duration.addView(unit, new LinearLayout.LayoutParams(0, -2, 2));
+            content.addView(duration);
             fields[i] = field;
+            units[i] = unit;
         }
         ScrollView form = new ScrollView(this);
         form.addView(content);
@@ -421,26 +439,30 @@ public final class MainActivity extends Activity {
         dialog = picker;
         picker.show();
         picker.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
-            int[] defaults = ReportDurations.defaults();
-            for (int i = 0; i < fields.length; i++) fields[i].setText(Integer.toString(defaults[i]));
+            ReportDurations.Preset[] defaults = ReportDurations.defaults();
+            for (int i = 0; i < fields.length; i++) {
+                fields[i].setText(Integer.toString(defaults[i].value));
+                units[i].setSelection(defaults[i].unit.ordinal());
+            }
         });
         picker.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            int[] minutes = new int[fields.length];
+            ReportDurations.Preset[] presets = new ReportDurations.Preset[fields.length];
             for (int i = 0; i < fields.length; i++) {
-                minutes[i] = ReportDurations.parse(fields[i].getText().toString());
-                if (minutes[i] == 0) {
-                    fields[i].setError("Saisissez entre 1 et 1 440 minutes.");
+                ReportDurations.Unit unit = (ReportDurations.Unit) units[i].getSelectedItem();
+                presets[i] = ReportDurations.parse(fields[i].getText().toString(), unit);
+                if (presets[i] == null) {
+                    fields[i].setError("Saisissez une valeur de 1 à " + unit.maximumValue() + ".");
                     fields[i].requestFocus();
                     return;
                 }
             }
-            ReportDurations.save(this, minutes);
+            ReportDurations.save(this, presets);
             picker.dismiss();
             render();
         });
     }
 
-    private void notificationCard(StatusBarNotification item, Selection choice, int[] presets) {
+    private void notificationCard(StatusBarNotification item, Selection choice, ReportDurations.Preset[] presets) {
         String app = nameOf(choice.app);
         LinearLayout card = panel();
         String time = CLOCK.format(Instant.ofEpochMilli(item.getPostTime()).atZone(ZoneId.systemDefault()));
@@ -454,7 +476,7 @@ public final class MainActivity extends Activity {
         reportActions(card, choice, presets);
     }
 
-    private void applicationCard(String app, int count, Selection batch, int[] presets) {
+    private void applicationCard(String app, int count, Selection batch, ReportDurations.Preset[] presets) {
         LinearLayout card = panel();
         card.addView(button(nameOf(app) + " · " + count + " notifications", false, v -> navigate(false, app)));
         if (batch == null) {
@@ -467,19 +489,18 @@ public final class MainActivity extends Activity {
         reportActions(card, batch, presets);
     }
 
-    private void reportActions(LinearLayout card, Selection choice, int[] presets) {
+    private void reportActions(LinearLayout card, Selection choice, ReportDurations.Preset[] presets) {
         LinearLayout durations = row();
         for (int i = 0; i < presets.length; i++) {
-            int minutes = presets[i];
-            String label = ReportDurations.label(minutes);
-            Button preset = button(label, false, v ->
-                    confirm(choice, minutes * 60000L, null, label));
+            ReportDurations.Preset duration = presets[i];
+            Button preset = button(duration.label(), false, v ->
+                    confirm(choice, duration.millis(), null, duration.label()));
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, -2, 1);
             if (i > 0) params.setMarginStart(dp(8));
             durations.addView(preset, params);
         }
         card.addView(durations);
-        card.addView(button("Choisir une heure", true, v -> pickTime(choice)));
+        card.addView(button("Choisir une date et une heure", true, v -> pickDay(choice)));
     }
 
     private String preview(Notification notification, String field) {
@@ -488,17 +509,63 @@ public final class MainActivity extends Activity {
         return value.subSequence(0, Math.min(value.length(), 200)).toString().trim();
     }
 
-    private void pickTime(Selection choice) {
-        ZonedDateTime initial = ZonedDateTime.now().plusHours(1);
+    private Schedule.Window reportWindow(Selection choice, ZonedDateTime now) {
+        return new Schedule.Window(now, choice.maximumDelay(now.toInstant().toEpochMilli()));
+    }
+
+    private void pickDay(Selection choice) {
+        Schedule.Window window = reportWindow(choice, ZonedDateTime.now());
+        List<LocalDate> dates = window.days();
+        if (dates.isEmpty()) {
+            showReportLimit(choice.maximumDelay(System.currentTimeMillis()));
+            return;
+        }
+        String[] labels = new String[dates.size()];
+        for (int i = 0; i < dates.size(); i++) {
+            LocalDate date = dates.get(i);
+            labels[i] = RETURN_DAY.format(date);
+            if (date.equals(window.last.toLocalDate())) labels[i] += " · jusqu’à " + CLOCK.format(window.last);
+        }
+        dialog = new AlertDialog.Builder(this).setTitle("Choisir la date du retour")
+                .setItems(labels, (d, index) -> pickTime(choice, dates.get(index)))
+                .setNegativeButton("Annuler", null).show();
+    }
+
+    private void pickTime(Selection choice, LocalDate day) {
+        ZonedDateTime now = ZonedDateTime.now();
+        Schedule.Window window = reportWindow(choice, now);
+        if (!window.days().contains(day)) {
+            pickDay(choice);
+            return;
+        }
+        ZonedDateTime start = window.startOf(day);
+        ZonedDateTime end = window.endOf(day);
+        ZonedDateTime initial = day.atTime(now.plusHours(1).toLocalTime()).atZone(now.getZone());
+        if (initial.isBefore(start)) initial = start;
+        if (initial.isAfter(end)) initial = end;
         TimePickerDialog picker = new TimePickerDialog(this, (view, hour, minute) -> {
-            ZonedDateTime next = Schedule.next(ZonedDateTime.now(), hour, minute);
-            if (next.toInstant().toEpochMilli() - System.currentTimeMillis() > ReportService.MAX_DELAY_MS) {
-                toast("Choisissez une heure dans les prochaines 24 heures.");
-                pickTime(choice);
-                return;
+            Schedule.Window updated = reportWindow(choice, ZonedDateTime.now());
+            List<ZonedDateTime> times = updated.times(day, hour, minute);
+            if (times.size() == 1) {
+                confirm(choice, 0, times.get(0), null);
+            } else if (!times.isEmpty()) {
+                String[] labels = times.stream().map(RETURN_TIME::format).toArray(String[]::new);
+                dialog = new AlertDialog.Builder(this).setTitle("Choisir le fuseau du retour")
+                        .setItems(labels, (d, index) -> confirm(choice, 0, times.get(index), null))
+                        .setNegativeButton("Annuler", null).show();
+            } else {
+                String message = updated.days().contains(day)
+                        ? "Choisissez une heure valide entre " + CLOCK.format(updated.startOf(day))
+                            + " et " + CLOCK.format(updated.endOf(day)) + "."
+                        : "Cette date est hors du délai disponible pour cette notification.";
+                dialog = new AlertDialog.Builder(this).setTitle("Heure indisponible")
+                        .setMessage(message).setPositiveButton("Changer l’heure", (d, which) -> pickTime(choice, day))
+                        .setNeutralButton("Changer la date", (d, which) -> pickDay(choice))
+                        .setNegativeButton("Annuler", null).show();
             }
-            confirm(choice, 0, next, null);
         }, initial.getHour(), initial.getMinute(), true);
+        picker.setTitle(RETURN_DAY.format(day) + " · " + CLOCK.format(start) + " à " + CLOCK.format(end));
+        picker.setButton(AlertDialog.BUTTON_NEUTRAL, "Changer la date", (d, which) -> pickDay(choice));
         dialog = picker;
         picker.show();
     }
@@ -506,7 +573,7 @@ public final class MainActivity extends Activity {
     private void confirm(Selection choice, long duration, ZonedDateTime target, String label) {
         LinearLayout content = column(22);
         String pretty = target == null ? "dans " + label :
-                "le " + target.format(DateTimeFormatter.ofPattern("EEE d MMM 'à' HH:mm (z)", Locale.FRENCH));
+                "le " + target.format(RETURN_TIME);
         String subject = choice.grouped() ? "les " + choice.members.size() + " notifications sélectionnées"
                 : "cette notification";
         text(content, "Revoir " + subject + " " + pretty + " ?", 21, INK, true);
@@ -525,15 +592,35 @@ public final class MainActivity extends Activity {
                 .setPositiveButton("Reporter", (d, which) -> {
                     long delay = target == null ? duration : target.toInstant().toEpochMilli() - System.currentTimeMillis();
                     ReportService service = ReportService.connected;
+                    long[] limit = {-1};
                     try {
-                        if (service != null && service.request(choice, delay, sound.isChecked())) return;
+                        if (service != null && service.request(choice, delay, sound.isChecked(),
+                                maximum -> limit[0] = maximum)) return;
                     } catch (RuntimeException unavailable) {
                         // The notification or the listener may have disappeared since selection.
+                    }
+                    if (limit[0] >= 0) {
+                        showReportLimit(limit[0]);
+                        return;
                     }
                     toast("Report impossible. Vérifiez l’heure et la sélection.");
                     render();
                 }).create();
         dialog.show();
+    }
+
+    private void showReportLimit(long maximum) {
+        String message;
+        if (maximum == 0) {
+            message = "Aucun délai de report n’est encore disponible pour cette sélection.";
+        } else {
+            int minutes = (int) (maximum / 60000);
+            String length = minutes > 0 ? ReportDurations.label(minutes)
+                    : maximum >= 1000 ? (maximum / 1000) + " s" : "moins d’une seconde";
+            message = "Délai maximal disponible au moment du refus\n" + length;
+        }
+        dialog = new AlertDialog.Builder(this).setTitle("Durée de report indisponible")
+                .setMessage(message).setPositiveButton("OK", null).show();
     }
 
     private void settings() {

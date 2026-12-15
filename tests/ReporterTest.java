@@ -2,6 +2,7 @@ package ch.local.reporter;
 
 import android.app.KeyguardManager;
 import android.app.AlertDialog;
+import android.app.TimePickerDialog;
 import android.content.DialogInterface;
 import android.media.AudioManager;
 import android.app.Notification;
@@ -16,6 +17,7 @@ import android.widget.TextView;
 import android.widget.ListView;
 import android.widget.EditText;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.util.Collections;
 import java.util.Set;
@@ -243,23 +245,49 @@ public class ReporterTest {
         Selection choice = service.visible().get(first);
         assertNotNull(choice);
         assertFalse(service.request(choice, ReportService.MAX_DELAY_MS + 1, false));
-        assertTrue(choice.canReturnAfter(System.currentTimeMillis(), ReportService.MAX_DELAY_MS));
+        assertTrue(choice.maximumDelay(System.currentTimeMillis()) < ReportService.MAX_DELAY_MS);
+        java.util.concurrent.atomic.AtomicLong limit = new java.util.concurrent.atomic.AtomicLong(-1);
+        assertFalse(service.request(choice, ReportService.MAX_DELAY_MS, false, limit::set));
+        assertTrue(limit.get() > 71 * 3600000L && limit.get() < ReportService.MAX_DELAY_MS);
         first.getNotification().setTimeoutAfter(300000);
-        assertFalse(service.request(choice, 900000, false));
-        first.getNotification().setTimeoutAfter(259200000);
-        assertTrue(service.request(choice, 10800000, false));
+        assertFalse(service.request(choice, 900000, false, limit::set));
+        assertTrue(limit.get() > 0 && limit.get() < 300000);
+        assertEquals(0, listener.count);
+        first.getNotification().setTimeoutAfter(96 * 3600000L);
+        assertFalse(service.request(choice, ReportService.MAX_DELAY_MS + 1, false, limit::set));
+        assertEquals(ReportService.MAX_DELAY_MS, limit.get());
+        assertTrue(service.request(choice, 72 * 3600000L, false));
+        assertEquals(72 * 3600000L, listener.duration);
         assertEquals(1, listener.count);
     }
 
     @Test public void ordinaryAndDstDeadlines() {
-        ZonedDateTime now = ZonedDateTime.parse("2026-12-14T22:58:10+01:00[Europe/Zurich]");
-        assertEquals(15, Schedule.next(now, 7, 30).getDayOfMonth());
-        assertEquals(14, Schedule.next(now, 23, 0).getDayOfMonth());
-        assertEquals(15, Schedule.next(now, 22, 58).getDayOfMonth());
+        ZonedDateTime friday = ZonedDateTime.parse("2026-12-18T17:00:00+01:00[Europe/Zurich]");
+        Schedule.Window window = new Schedule.Window(friday, ReportService.MAX_DELAY_MS);
+        LocalDate monday = friday.toLocalDate().plusDays(3);
+        assertEquals(4, window.days().size());
+        assertEquals(monday, window.days().get(3));
+        assertEquals(friday.plusHours(64), window.times(monday, 9, 0).get(0));
+        assertEquals(friday.plusHours(72), window.times(monday, 17, 0).get(0));
+        assertTrue(window.times(monday, 17, 1).isEmpty());
+        assertTrue(window.times(friday.toLocalDate(), 17, 0).isEmpty());
+        assertEquals(2, new Schedule.Window(friday, 18 * 3600000L).days().size());
+        assertTrue(new Schedule.Window(friday, 59000).days().isEmpty());
+        assertEquals(4320, ReportDurations.parse("4320", ReportDurations.Unit.MINUTES).value);
+        assertNull(ReportDurations.parse("4321", ReportDurations.Unit.MINUTES));
+        assertEquals(72 * 3600000L, ReportDurations.parse("3", ReportDurations.Unit.DAYS).millis());
+        assertNull(ReportDurations.parse("4", ReportDurations.Unit.DAYS));
+        assertEquals(36000000L, ReportDurations.parse("10", ReportDurations.Unit.HOURS).millis());
+        assertNull(ReportDurations.parse("73", ReportDurations.Unit.HOURS));
         ZonedDateTime spring = ZonedDateTime.parse("2026-03-29T01:50+01:00[Europe/Zurich]");
-        assertEquals(30, Schedule.next(spring, 2, 15).getDayOfMonth());
+        Schedule.Window springWindow = new Schedule.Window(spring, ReportService.MAX_DELAY_MS);
+        assertTrue(springWindow.times(spring.toLocalDate(), 2, 15).isEmpty());
+        assertEquals(30, springWindow.times(spring.toLocalDate().plusDays(1), 2, 15).get(0).getDayOfMonth());
         ZonedDateTime fall = ZonedDateTime.parse("2026-10-25T02:45+02:00[Europe/Zurich]");
-        assertEquals("2026-10-25T02:15+01:00[Europe/Zurich]", Schedule.next(fall, 2, 15).toString());
+        Schedule.Window fallWindow = new Schedule.Window(fall, ReportService.MAX_DELAY_MS);
+        assertEquals("2026-10-25T02:15+01:00[Europe/Zurich]",
+                fallWindow.times(fall.toLocalDate(), 2, 15).get(0).toString());
+        assertEquals(2, fallWindow.times(fall.toLocalDate(), 2, 55).size());
     }
 
     private MainActivity launch() {
@@ -279,7 +307,7 @@ public class ReporterTest {
         assertNotNull(find(root, label));
         assertNull(find(root, "Fiche 51"));
         assertNull(find(root, "Fiche 52"));
-        assertNotNull(find(root, "Choisir une heure"));
+        assertNotNull(find(root, "Choisir une date et une heure"));
         find(root, label).performClick();
         assertNotNull(find(root, APP));
         assertNotNull(find(root, "Fiche 51"));
@@ -293,6 +321,27 @@ public class ReporterTest {
         assertEquals(otherGroup.getKey(), listener.key);
         find(root, "Retour aux notifications").performClick();
         assertNotNull(find(root, APP + " · 2 notifications"));
+    }
+
+    @Test public void datePickerCanReportOnTheThirdDay() {
+        allowIndividuals();
+        listener.active = new StatusBarNotification[]{first};
+        View root = launch().getWindow().getDecorView();
+        find(root, "Choisir une date et une heure").performClick();
+        ListView dates = ShadowAlertDialog.getLatestAlertDialog().getListView();
+        assertEquals(4, dates.getCount());
+        int last = dates.getCount() - 1;
+        dates.performItemClick(dates.getAdapter().getView(last, null, dates), last, dates.getItemIdAtPosition(last));
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        AlertDialog clock = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(clock instanceof TimePickerDialog);
+        clock.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals(0, listener.count);
+        ShadowAlertDialog.getLatestAlertDialog().getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals(1, listener.count);
+        assertTrue(listener.duration > 71 * 3600000L && listener.duration <= ReportService.MAX_DELAY_MS);
     }
 
     @Test public void applicationReportSpansNativeGroupsButNeverAnotherApp() {
@@ -467,21 +516,29 @@ public class ReporterTest {
 
     @Test public void customDurationsAreValidatedSavedAndUsed() {
         allowIndividuals();
+        service.getSharedPreferences("durations", android.content.Context.MODE_PRIVATE)
+                .edit().putInt("preset_0", 90).apply();
         View root = launch().getWindow().getDecorView();
+        assertNotNull(find(root, "90 min"));
         find(root, "Paramètres").performClick();
         find(root, "Personnaliser les trois durées").performClick();
         AlertDialog picker = ShadowAlertDialog.getLatestAlertDialog();
         EditText field = findField(picker.getWindow().getDecorView(), null);
-        field.setText("1441");
+        android.widget.Spinner unit = (android.widget.Spinner) ((ViewGroup) field.getParent()).getChildAt(1);
+        assertEquals(ReportDurations.Unit.MINUTES, unit.getSelectedItem());
+        unit.setSelection(ReportDurations.Unit.DAYS.ordinal());
+        field.setText("4");
         picker.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
         assertNotNull(field.getError());
-        field.setText("75");
+        unit.setSelection(ReportDurations.Unit.SECONDS.ordinal());
+        field.setText("25");
         picker.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
         find(root, "Retour aux notifications").performClick();
-        find(root, "1 h 15").performClick();
+        find(root, "25 s").performClick();
         ShadowAlertDialog.getLatestAlertDialog().getButton(DialogInterface.BUTTON_POSITIVE).performClick();
         Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
-        assertEquals(4500000, listener.duration);
+        assertEquals(25000, listener.duration);
+        assertEquals(ReportDurations.Unit.SECONDS, ReportDurations.read(service)[0].unit);
     }
 
     @Test public void manualConfirmationAndSimulatedReturn() {

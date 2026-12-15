@@ -20,9 +20,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.LongConsumer;
 
 public final class ReportService extends NotificationListenerService {
-    static final long MAX_DELAY_MS = 24 * 60 * 60 * 1000L;
+    static final int MAX_DELAY_HOURS = 72;
+    static final long MAX_DELAY_MS = MAX_DELAY_HOURS * 60 * 60 * 1000L;
     // Activity and listener callbacks run on the main thread, in the same process.
     static ReportService connected;
     static Runnable refresh;
@@ -166,14 +168,26 @@ public final class ReportService extends NotificationListenerService {
     }
 
     boolean request(Selection choice, long duration, boolean sound) {
-        if (connected != this || duration <= 0 || duration > MAX_DELAY_MS
+        return request(choice, duration, sound, maximum -> {});
+    }
+
+    boolean request(Selection choice, long duration, boolean sound, LongConsumer onLimit) {
+        if (connected != this || duration <= 0
                 || getSystemService(KeyguardManager.class).isKeyguardLocked()) return false;
-        long now = System.currentTimeMillis();
         Map<StatusBarNotification, Selection> available = visible();
         Selection current = choice.targets.isEmpty()
                 ? available.values().stream().filter(choice::unchanged).findFirst().orElse(null)
                 : applicationReport(choice.app, available);
-        if (!choice.unchanged(current) || !current.canReturnAfter(now, duration)) return false;
+        long now = System.currentTimeMillis();
+        if (!choice.unchanged(current)) {
+            if (choice.maximumDelay(now) == 0) onLimit.accept(0);
+            return false;
+        }
+        long maximum = current.maximumDelay(now);
+        if (duration > maximum) {
+            onLimit.accept(maximum);
+            return false;
+        }
         Request request = new Request(current, duration, sound);
         List<Selection> targets = current.targets.isEmpty()
                 ? Collections.singletonList(current) : current.targets;
