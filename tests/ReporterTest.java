@@ -544,11 +544,16 @@ public class ReporterTest {
         assertSame(save.getParent(), cancel.getParent());
         assertSame(save.getParent(), reset.getParent());
         android.widget.LinearLayout actions = (android.widget.LinearLayout) save.getParent();
-        assertEquals(android.widget.LinearLayout.HORIZONTAL, actions.getOrientation());
+        android.content.res.Configuration config = actions.getResources().getConfiguration();
+        int expectedOrientation = config.fontScale > 1.15f || config.screenWidthDp < 360
+                ? android.widget.LinearLayout.VERTICAL : android.widget.LinearLayout.HORIZONTAL;
+        assertEquals(expectedOrientation, actions.getOrientation());
         android.view.ViewGroup panel = (android.view.ViewGroup) actions.getParent();
         assertTrue(panel.getChildAt(0) instanceof android.widget.ScrollView);
         assertSame(actions, panel.getChildAt(1));
-        assertTrue(((android.widget.LinearLayout.LayoutParams) save.getLayoutParams()).getMarginStart() > 0);
+        android.widget.LinearLayout.LayoutParams saveParams = (android.widget.LinearLayout.LayoutParams) save.getLayoutParams();
+        assertTrue(expectedOrientation == android.widget.LinearLayout.VERTICAL
+                ? saveParams.topMargin > 0 : saveParams.getMarginStart() > 0);
         reset.performClick();
         cancel.performClick();
         assertEquals(Appearance.DEFAULT_ACCENT, Appearance.read(service).accent);

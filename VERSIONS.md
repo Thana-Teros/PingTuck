@@ -18,6 +18,8 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.7.5 | Ajoute quatre couleurs personnelles réutilisables et une remise à zéro de la palette avec confirmation. | [Reporter 0.7.5](apk/archives/Reporter-0.7.5-test.apk) |
 | 0.7.6 | Réduit la palette prédéfinie à huit teintes, demande confirmation pour tout remplacement et clarifie les réglages rapides. | [Reporter 0.7.6](apk/archives/Reporter-0.7.6-test.apk) |
 | 0.7.7 | Compacter les réglages RVB et garder les trois actions du sélecteur visibles en bas. | [Reporter 0.7.7](apk/archives/Reporter-0.7.7-test.apk) |
+| 0.8.0 | Ajoute l’anglais, le choix de langue et des adaptations pour les textes plus longs. | [Reporter 0.8.0](apk/archives/Reporter-0.8.0-test.apk) |
+| 0.8.1 | Espace les commandes des listes et adapte les boutons de la palette aux écrans étroits et aux polices agrandies. | [Reporter 0.8.1](apk/Reporter-test.apk) |
 
 ## Empreintes SHA-256
 
@@ -38,3 +40,5 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.7.5 | `80AE1A7A22132A93FA636D15D540D35E62B37432F1A0347BB0497D8FF545FE8B` |
 | 0.7.6 | `1B77AD00CC355864BF917C8322ADB1553CB5459B08A6DCF42A91F16E6B432F1C` |
 | 0.7.7 | `47B8437F5758B4F3FE7F6225D2E0F16D4D92AC0F8FF7467416290C8C7AAF3590` |
+| 0.8.0 | `CF534500041CF513B9F146E23CBE81B2935A9F2A46EAF14F9B7C44E7DC03D7B7` |
+| 0.8.1 | `4B955D312ADF19E9F407A7F48B49B822F5A4C1027B03A7217E0501596C4BEB5F` |

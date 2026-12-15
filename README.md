@@ -1,6 +1,6 @@
 # Reporter les notifications Android
 
-Prototype local en français, conçu pour le Galaxy S23 FE sous Android 16 et One UI 8.5. À la première ouverture, **aucune application n’est autorisée**. Chaque report demande un choix de durée et une confirmation.
+Prototype local en français et en anglais, conçu pour le Galaxy S23 FE sous Android 16 et One UI 8.5. Dans **Paramètres → Apparence → Langue**, choisissez le français, l’anglais ou la langue du système. À la première ouverture, **aucune application n’est autorisée**. Chaque report demande un choix de durée et une confirmation.
 
 <img src="docs/reporter-galaxy-s23-fe.jpg" alt="Reporter 0.4 sur le Galaxy S23 FE avec la notification fictive Colis 42" width="320">
 

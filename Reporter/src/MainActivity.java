@@ -571,6 +571,10 @@ public final class MainActivity extends Activity {
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.addView(form, new LinearLayout.LayoutParams(-1, -2, 1));
         LinearLayout actions = row();
+        if (getResources().getConfiguration().fontScale > 1.15f
+                || getResources().getConfiguration().screenWidthDp < 360) {
+            actions.setOrientation(LinearLayout.VERTICAL);
+        }
         actions.setPadding(dp(10), dp(6), dp(10), dp(8));
         layout.addView(actions);
         AlertDialog picker = new AlertDialog.Builder(this).setTitle(getString(R.string.text_051))
@@ -596,8 +600,12 @@ public final class MainActivity extends Activity {
     private void addAccentAction(LinearLayout row, String label, boolean primary, View.OnClickListener action) {
         Button button = button(label, primary, action);
         button.setPadding(dp(3), 0, dp(3), 0);
-        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(0, -2, 1);
-        if (row.getChildCount() > 0) size.setMarginStart(dp(6));
+        boolean stacked = row.getOrientation() == LinearLayout.VERTICAL;
+        LinearLayout.LayoutParams size = stacked ? new LinearLayout.LayoutParams(-1, -2)
+                : new LinearLayout.LayoutParams(0, -2, 1);
+        if (row.getChildCount() > 0) {
+            if (stacked) size.topMargin = dp(6); else size.setMarginStart(dp(6));
+        }
         row.addView(button, size);
     }
 
@@ -851,7 +859,9 @@ public final class MainActivity extends Activity {
                 else selected.removeAll(visibleApps);
                 for (int i = 0; i < visibleApps.size(); i++) list.setItemChecked(i, enable);
             });
-            bulk.addView(button, new LinearLayout.LayoutParams(-1, -2));
+            LinearLayout.LayoutParams spacing = new LinearLayout.LayoutParams(-1, -2);
+            if (bulk.getChildCount() > 0) spacing.topMargin = dp(6);
+            bulk.addView(button, spacing);
         }
         dialog = picker;
         showDialog(picker);
@@ -931,77 +941,319 @@ public final class MainActivity extends Activity {
         });
         picker.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             ReportDurations.Preset[] presets = new ReportDurations.Preset[fields.length];
-            for (int i = 0; i < fields.length; i++…12252 tokens truncated…string name="text_083">Décochez une application pour retirer aussi le report groupé. Les nouvelles applications resteront décochées.</string>
-    <string name="text_084">Aucune application disponible.</string>
-    <string name="text_085">Rechercher une application</string>
-    <string name="text_086">Aucun résultat</string>
-    <string name="text_087">Tout sélectionner</string>
-    <string name="text_088">Cocher les résultats</string>
-    <string name="text_089">Tout désélectionner</string>
-    <string name="text_090">Décocher les résultats</string>
-    <string name="text_091">De 1 seconde à 3 jours par bouton</string>
-    <string name="text_092">"Bouton "</string>
-    <string name="text_093">"Unité du bouton "</string>
-    <string name="text_094">"Saisissez une valeur de 1 à "</string>
-    <string name="text_095">"Ouvrir le détail de "</string>
-    <string name="text_096">Report individuel uniquement</string>
-    <string name="text_097">"Reporter "</string>
-    <string name="text_098">" notification"</string>
-    <string name="text_099">" notifications"</string>
-    <string name="text_100">Choisir une date et une heure</string>
-    <string name="text_101">"Aujourd’hui · "</string>
-    <string name="text_102">"Demain · "</string>
-    <string name="text_103">" · jusqu’à "</string>
-    <string name="text_104">Choisir la date du retour</string>
-    <string name="text_105">Choisir le fuseau du retour</string>
-    <string name="text_106">"Choisissez une heure valide entre "</string>
-    <string name="text_107">" et "</string>
-    <string name="text_108">Cette date est hors du délai disponible pour cette notification.</string>
-    <string name="text_109">Heure indisponible</string>
-    <string name="text_110">Changer l’heure</string>
-    <string name="text_111">Changer la date</string>
-    <string name="text_112">" à "</string>
-    <string name="text_113">"dans "</string>
-    <string name="text_114">"le "</string>
-    <string name="text_115">"les "</string>
-    <string name="text_116">" notifications sélectionnées"</string>
-    <string name="text_117">"Modifier le report de "</string>
-    <string name="text_118">Android gère le retour. La notification peut être perdue si l’application la retire ou si le téléphone redémarre.</string>
-    <string name="text_119">Son de rappel si le retour est silencieux</string>
-    <string name="text_120">Facultatif, même pour un canal silencieux. Une vibration peut suffire à éviter le rappel. Respecte le mode silencieux et Ne pas déranger.</string>
-    <string name="text_121">"Retour "</string>
-    <string name="text_122">Modifier</string>
-    <string name="text_123">Report impossible. Vérifiez l’heure et la sélection.</string>
-    <string name="text_124">Aucun délai de report n’est encore disponible pour cette sélection.</string>
-    <string name="text_125">moins d’une seconde</string>
-    <string name="text_126">Délai maximal disponible au moment du refus\\n</string>
-    <string name="text_127">Durée de report indisponible</string>
-    <string name="text_128">Recherchez « Accès aux notifications » dans les paramètres.</string>
-    <string name="text_129">Bouton ajouté</string>
-    <string name="text_130">Bouton déjà présent</string>
-    <string name="text_131">Vous pouvez modifier les boutons du volet manuellement.</string>
-    <string name="text_132">Ajoutez Reporter en modifiant les boutons du volet.</string>
-    <string name="text_133">Vert d’origine</string>
-    <string name="text_134">Vert forêt</string>
-    <string name="text_135">Cyan</string>
-    <string name="text_136">Indigo</string>
-    <string name="text_137">Violet</string>
-    <string name="text_138">Orange</string>
-    <string name="text_139">Jaune</string>
-    <string name="text_140">Gris ardoise</string>
-    <string name="text_141">Nouvelle échéance demandée à Android</string>
-    <string name="text_142">Retour demandé à Android</string>
-    <string name="text_143">Report partiel. Vérifiez les notifications restantes.</string>
-    <string name="text_144">Report incomplet ou non confirmé. Vérifiez le volet.</string>
-    <string name="text_145">Report confirmé par Android</string>
-    <string name="text_146">Notification modifiée. Vérifiez le volet.</string>
-    <string name="return_time_pattern">EEE d MMM \'à\' HH:mm (z)</string>
-    <string name="snoozed_time_pattern">dd/MM \'à\' HH:mm:ss</string>
-    <string-array name="theme_modes"><item>Suivre le système</item><item>Clair</item><item>Sombre</item></string-array>
-    <string-array name="duration_units"><item>Secondes</item><item>Minutes</item><item>Heures</item><item>Jours</item></string-array>
-    <string-array name="duration_abbreviations"><item>s</item><item>min</item><item>h</item><item>j</item></string-array>
-    <string name="action_snooze">Reporter</string>
-    <string name="maximum_delay">Délai maximal disponible au moment du refus\n%1$s</string>
-    <string name="language">Langue</string>
-    <string-array name="languages"><item>Suivre le système</item><item>Français</item><item>English</item></string-array>
-</resources>
+            for (int i = 0; i < fields.length; i++) {
+                ReportDurations.Unit unit = ReportDurations.Unit.values()[units[i].getSelectedItemPosition()];
+                presets[i] = ReportDurations.parse(fields[i].getText().toString(), unit);
+                if (presets[i] == null) {
+                    fields[i].setError(getString(R.string.text_094) + unit.maximumValue() + ".");
+                    fields[i].requestFocus();
+                    return;
+                }
+            }
+            ReportDurations.save(this, presets);
+            picker.dismiss();
+            render();
+        });
+    }
+
+    private void notificationCard(StatusBarNotification item, Selection choice, ReportDurations.Preset[] presets) {
+        String app = nameOf(choice.app);
+        LinearLayout card = panel();
+        String time = CLOCK.format(Instant.ofEpochMilli(item.getPostTime()).atZone(ZoneId.systemDefault()));
+        text(card, app + "  ·  " + time, 14, appearance.accentText, true).setMaxLines(1);
+        Notification n = item.getNotification();
+        String title = preview(n, Notification.EXTRA_TITLE);
+        String message = preview(n, Notification.EXTRA_TEXT);
+        if (title.isEmpty() && message.isEmpty()) title = getString(R.string.text_020);
+        if (!title.isEmpty()) text(card, title, 18, appearance.text, true).setMaxLines(2);
+        if (!message.isEmpty()) text(card, message, 15, appearance.muted, false).setMaxLines(2);
+        reportActions(card, choice, presets);
+    }
+
+    private void applicationCard(String app, int count, Selection batch, ReportDurations.Preset[] presets) {
+        LinearLayout card = panel();
+        String title = nameOf(app) + " · " + notificationCount(count);
+        Button details = quietButton(title + "  ›", v -> navigate(false, app));
+        details.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        details.setContentDescription(getString(R.string.text_095) + title);
+        card.addView(details);
+        if (batch == null) {
+            text(card, getString(R.string.text_096), 14, appearance.muted, false);
+            return;
+        }
+        text(card, getString(R.string.text_097) + notificationCount(batch.members.size()), 14, appearance.muted, true);
+        reportActions(card, batch, presets);
+    }
+
+    private String notificationCount(long count) {
+        return count + (count == 1 ? getString(R.string.text_098) : getString(R.string.text_099));
+    }
+
+    private void reportActions(LinearLayout card, Selection choice, ReportDurations.Preset[] presets) {
+        LinearLayout durations = row();
+        boolean stacked = getResources().getConfiguration().fontScale > 1.15f
+                || getResources().getConfiguration().screenWidthDp < 360;
+        if (stacked) durations.setOrientation(LinearLayout.VERTICAL);
+        for (int i = 0; i < presets.length; i++) {
+            ReportDurations.Preset duration = presets[i];
+            String durationLabel = duration.value + " " + getResources().getStringArray(R.array.duration_abbreviations)[duration.unit.ordinal()];
+            Button preset = button(durationLabel, false, v ->
+                    confirm(choice, duration.millis(), null, durationLabel, false));
+            LinearLayout.LayoutParams params = stacked ? new LinearLayout.LayoutParams(-1, -2)
+                    : new LinearLayout.LayoutParams(0, -2, 1);
+            if (i > 0) { if (stacked) params.topMargin = dp(8); else params.setMarginStart(dp(8)); }
+            durations.addView(preset, params);
+        }
+        card.addView(durations);
+        LinearLayout.LayoutParams dateSize = new LinearLayout.LayoutParams(-1, -2);
+        dateSize.topMargin = dp(12);
+        card.addView(button(getString(R.string.text_100), true, v -> pickDay(choice, false)), dateSize);
+    }
+
+    private String preview(Notification notification, String field) {
+        CharSequence value = notification.extras.getCharSequence(field);
+        if (value == null) return "";
+        return value.subSequence(0, Math.min(value.length(), 200)).toString().trim();
+    }
+
+    private Schedule.Window reportWindow(Selection choice, ZonedDateTime now) {
+        return new Schedule.Window(now, choice.maximumDelay(now.toInstant().toEpochMilli()));
+    }
+
+    private void pickDay(Selection choice, boolean rescheduling) {
+        ZonedDateTime now = ZonedDateTime.now();
+        Schedule.Window window = reportWindow(choice, now);
+        List<LocalDate> dates = window.days();
+        if (dates.isEmpty()) {
+            showReportLimit(choice.maximumDelay(System.currentTimeMillis()));
+            return;
+        }
+        String[] labels = new String[dates.size()];
+        for (int i = 0; i < dates.size(); i++) {
+            LocalDate date = dates.get(i);
+            labels[i] = returnDay().format(date);
+            if (date.equals(now.toLocalDate())) labels[i] = getString(R.string.text_101) + labels[i];
+            else if (date.equals(now.toLocalDate().plusDays(1))) labels[i] = getString(R.string.text_102) + labels[i];
+            if (date.equals(window.last.toLocalDate())) labels[i] += getString(R.string.text_103) + CLOCK.format(window.last);
+        }
+        dialog = new AlertDialog.Builder(this).setTitle(getString(R.string.text_104))
+                .setItems(labels, (d, index) -> pickTime(choice, dates.get(index), rescheduling))
+                .setNegativeButton(getString(R.string.text_031), null).create();
+        showDialog(dialog);
+    }
+
+    private void pickTime(Selection choice, LocalDate day, boolean rescheduling) {
+        ZonedDateTime now = ZonedDateTime.now();
+        Schedule.Window window = reportWindow(choice, now);
+        if (!window.days().contains(day)) {
+            pickDay(choice, rescheduling);
+            return;
+        }
+        ZonedDateTime start = window.startOf(day);
+        ZonedDateTime end = window.endOf(day);
+        ZonedDateTime initial = day.atTime(now.plusHours(1).toLocalTime()).atZone(now.getZone());
+        if (initial.isBefore(start)) initial = start;
+        if (initial.isAfter(end)) initial = end;
+        TimePickerDialog picker = new TimePickerDialog(this, (view, hour, minute) -> {
+            Schedule.Window updated = reportWindow(choice, ZonedDateTime.now());
+            List<ZonedDateTime> times = updated.times(day, hour, minute);
+            if (times.size() == 1) {
+                confirm(choice, 0, times.get(0), null, rescheduling);
+            } else if (!times.isEmpty()) {
+                String[] labels = times.stream().map(returnTime()::format).toArray(String[]::new);
+                dialog = new AlertDialog.Builder(this).setTitle(getString(R.string.text_105))
+                        .setItems(labels, (d, index) -> confirm(choice, 0, times.get(index), null, rescheduling))
+                        .setNegativeButton(getString(R.string.text_031), null).create();
+                showDialog(dialog);
+            } else {
+                String message = updated.days().contains(day)
+                        ? getString(R.string.text_106) + CLOCK.format(updated.startOf(day))
+                            + getString(R.string.text_107) + CLOCK.format(updated.endOf(day)) + "."
+                        : getString(R.string.text_108);
+                dialog = new AlertDialog.Builder(this).setTitle(getString(R.string.text_109))
+                        .setMessage(message).setPositiveButton(getString(R.string.text_110), (d, which) -> pickTime(choice, day, rescheduling))
+                        .setNeutralButton(getString(R.string.text_111), (d, which) -> pickDay(choice, rescheduling))
+                        .setNegativeButton(getString(R.string.text_031), null).create();
+                showDialog(dialog);
+            }
+        }, initial.getHour(), initial.getMinute(), true);
+        picker.setTitle(returnDay().format(day) + " · " + CLOCK.format(start) + getString(R.string.text_112) + CLOCK.format(end));
+        picker.setButton(AlertDialog.BUTTON_NEUTRAL, getString(R.string.text_111), (d, which) -> pickDay(choice, rescheduling));
+        dialog = picker;
+        showDialog(picker);
+    }
+
+    private void confirm(Selection choice, long duration, ZonedDateTime target, String label, boolean rescheduling) {
+        LinearLayout content = column(22);
+        String pretty = target == null ? getString(R.string.text_113) + label :
+                getString(R.string.text_114) + target.format(returnTime());
+        String subject = choice.grouped() ? getString(R.string.text_115) + choice.members.size() + getString(R.string.text_116)
+                : getString(R.string.text_029);
+        String heading = rescheduling ? getString(R.string.text_117) + (choice.grouped() ? getString(R.string.text_028) : subject)
+                : getString(R.string.text_097) + subject;
+        text(content, heading + " ?", 21, appearance.text, true);
+        text(content, nameOf(choice.app), 16, appearance.accentText, true);
+        text(content, getString(R.string.text_118), 15, appearance.muted, false);
+        CheckBox sound = new CheckBox(this);
+        sound.setButtonTintList(ColorStateList.valueOf(appearance.accentText));
+        sound.setText(getString(R.string.text_119));
+        sound.setTextColor(appearance.text);
+        sound.setMinHeight(dp(48));
+        content.addView(sound);
+        text(content, getString(R.string.text_120), 14, appearance.muted, false);
+        text(content, getString(R.string.text_121) + pretty, 16, appearance.text, true);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(content);
+        dialog = new AlertDialog.Builder(this).setView(scroll)
+                .setNegativeButton(getString(R.string.text_031), null)
+                .setPositiveButton(rescheduling ? getString(R.string.text_122) : getString(R.string.action_snooze), (d, which) -> {
+                    long delay = target == null ? duration : target.toInstant().toEpochMilli() - System.currentTimeMillis();
+                    ReportService service = ReportService.connected;
+                    long[] limit = {-1};
+                    try {
+                        if (service != null) {
+                            boolean submitted = rescheduling
+                                    ? service.reschedule(choice, delay, sound.isChecked(), maximum -> limit[0] = maximum)
+                                    : service.request(choice, delay, sound.isChecked(), maximum -> limit[0] = maximum);
+                            if (submitted) return;
+                        }
+                    } catch (RuntimeException unavailable) {
+                        // The notification or the listener may have disappeared since selection.
+                    }
+                    if (limit[0] >= 0) {
+                        showReportLimit(limit[0]);
+                        return;
+                    }
+                    toast(getString(R.string.text_123));
+                    render();
+                }).create();
+        showDialog(dialog);
+    }
+
+    private void showReportLimit(long maximum) {
+        String message;
+        if (maximum == 0) {
+            message = getString(R.string.text_124);
+        } else {
+            int minutes = (int) (maximum / 60000);
+            String length = minutes > 0 ? ReportDurations.label(minutes)
+                    : maximum >= 1000 ? (maximum / 1000) + " s" : getString(R.string.text_125);
+            message = getString(R.string.maximum_delay, length);
+        }
+        dialog = new AlertDialog.Builder(this).setTitle(getString(R.string.text_127))
+                .setMessage(message).setPositiveButton("OK", null).create();
+        showDialog(dialog);
+    }
+
+    private void settings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+        } catch (RuntimeException unavailable) {
+            toast(getString(R.string.text_128));
+        }
+    }
+
+    private void addTile() {
+        try {
+            getSystemService(StatusBarManager.class).requestAddTileService(
+                    new ComponentName(this, ReportTile.class), "Reporter",
+                    Icon.createWithResource(this, R.drawable.ic_tile), getMainExecutor(),
+                    result -> {
+                        if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED) toast(getString(R.string.text_129));
+                        else if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) toast(getString(R.string.text_130));
+                        else toast(getString(R.string.text_131));
+                    });
+        } catch (RuntimeException unavailable) {
+            toast(getString(R.string.text_132));
+        }
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private LinearLayout column(int padding) {
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(dp(padding), dp(padding), dp(padding), dp(padding));
+        return layout;
+    }
+
+    private LinearLayout row() {
+        LinearLayout layout = new LinearLayout(this);
+        layout.setGravity(Gravity.CENTER_VERTICAL);
+        return layout;
+    }
+
+    private LinearLayout panel() {
+        LinearLayout layout = column(13);
+        GradientDrawable background = shape(appearance.surface, 16);
+        background.setStroke(dp(1), appearance.outline);
+        layout.setBackground(background);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.setMargins(0, dp(7), 0, dp(7));
+        body.addView(layout, params);
+        return layout;
+    }
+
+    private TextView text(LinearLayout parent, String value, int size, int color, boolean bold) {
+        TextView view = new TextView(this);
+        view.setText(value);
+        view.setTextColor(color);
+        view.setTextSize(size);
+        view.setPadding(0, dp(2), 0, dp(5));
+        view.setEllipsize(TextUtils.TruncateAt.END);
+        if (bold) view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        parent.addView(view);
+        return view;
+    }
+
+    private Button button(String title, boolean primary, View.OnClickListener listener) {
+        return control(title, primary ? appearance.onAccent : appearance.accentText,
+                primary ? appearance.accent : appearance.subtle, listener);
+    }
+
+    private Button quietButton(String title, View.OnClickListener listener) {
+        return control(title, appearance.accentText, Color.TRANSPARENT, listener);
+    }
+
+    private Button control(String title, int foreground, int fill, View.OnClickListener listener) {
+        Button view = new Button(this);
+        view.setAllCaps(false);
+        view.setText(title);
+        view.setTextSize(15);
+        view.setTextColor(new ColorStateList(
+                new int[][]{new int[]{-android.R.attr.state_enabled}, new int[0]},
+                new int[]{appearance.muted, foreground}));
+        GradientDrawable background = shape(fill, 10);
+        if (fill == appearance.accent) background.setStroke(dp(1), appearance.outline);
+        int ripple = (foreground & 0xffffff) | 0x28000000;
+        view.setStateListAnimator(null);
+        view.setBackground(new RippleDrawable(ColorStateList.valueOf(ripple), background, shape(Color.WHITE, 10)));
+        view.setPadding(dp(9), dp(5), dp(9), dp(5));
+        view.setMinWidth(0);
+        view.setMinHeight(dp(48));
+        view.setOnClickListener(listener);
+        return view;
+    }
+
+    private GradientDrawable shape(int color, int radius) {
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(color);
+        background.setCornerRadius(dp(radius));
+        return background;
+    }
+
+    private void showDialog(AlertDialog picker) {
+        picker.show();
+        for (int role : new int[]{AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE,
+                AlertDialog.BUTTON_NEUTRAL}) {
+            Button action = picker.getButton(role);
+            if (action != null) action.setTextColor(appearance.accentText);
+        }
+    }
+
+    private void toast(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    }
+}
