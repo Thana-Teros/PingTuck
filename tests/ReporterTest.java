@@ -484,6 +484,19 @@ public class ReporterTest {
         assertNotNull(find(explanation.getWindow().getDecorView(), message));
     }
 
+    @Test public void useAndGroupsHelpOpen() {
+        View root = launch().getWindow().getDecorView();
+        find(root, "Paramètres").performClick();
+        for (String title : new String[]{"Reporter et retrouver une notification", "Groupes et notifications individuelles"}) {
+            View button = find(root, title);
+            assertNotNull(button);
+            button.performClick();
+            AlertDialog explanation = ShadowAlertDialog.getLatestAlertDialog();
+            assertTrue(explanation.isShowing());
+            explanation.dismiss();
+        }
+    }
+
     private MainActivity launch() {
         NotificationManager manager = service.getSystemService(NotificationManager.class);
         Shadows.shadowOf(manager).setNotificationListenerAccessGranted(
