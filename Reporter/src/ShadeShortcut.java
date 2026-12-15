@@ -53,7 +53,7 @@ final class ShadeShortcut {
         if (!hasNew) return;
 
         NotificationManager manager = context.getSystemService(NotificationManager.class);
-        NotificationChannel channel = new NotificationChannel(CHANNEL, "Raccourci vers Reporter",
+        NotificationChannel channel = new NotificationChannel(CHANNEL, context.getString(R.string.shortcut_channel),
                 NotificationManager.IMPORTANCE_LOW);
         channel.setSound(null, null);
         channel.enableVibration(false);
@@ -64,8 +64,8 @@ final class ShadeShortcut {
         PendingIntent action = PendingIntent.getActivity(context, ID, open, PendingIntent.FLAG_IMMUTABLE);
         manager.notify(ID, new Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_tile)
-                .setContentTitle("Notifications à reporter")
-                .setContentText("Ouvrir Reporter")
+                .setContentTitle(context.getString(R.string.shortcut_title))
+                .setContentText(context.getString(R.string.shortcut_open))
                 .setContentIntent(action)
                 .setVisibility(Notification.VISIBILITY_SECRET)
                 .setOnlyAlertOnce(true)

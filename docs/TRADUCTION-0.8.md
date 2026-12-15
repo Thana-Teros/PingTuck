@@ -1,0 +1,16 @@
+# Traduction française et anglaise
+
+Les textes de l’interface, les messages du service, le raccourci et les noms des unités sont disponibles dans les ressources Android françaises et anglaises. Le sélecteur dans Apparence permet de suivre la langue de l’appareil ou de choisir le français ou l’anglais. Le nom et l’identifiant de l’application restent inchangés.
+
+Les dates utilisent la langue de l’appareil. Les boutons de durée sont empilés lorsque la largeur est inférieure à 360 dp ou que la taille de police dépasse 115 %. Les commandes de sélection des applications sont empilées.
+
+## Vérifications
+
+- Compilation et signature de l’APK réussies.
+- Tests Robolectric exécutés hors ligne avec les ressources françaises. Une vérification de l’écran et de la confirmation anglaise utilise une configuration simulée de 320 dp. Résultat : 36 tests réussis.
+- Ces tests ne constituent pas une inspection visuelle. Les écrans étroits et la police agrandie restent à contrôler sur un appareil ou un émulateur, en particulier les dialogues et la palette de couleurs.
+- Le 15 décembre 2026, la version 0.8.0 a été installée sur le Galaxy S23 FE. Les textes visibles de l’accueil en français, du dialogue de report groupé et des paramètres en français puis en anglais ont été observés à la taille de police active.
+- Sur le Galaxy, avec des notifications Fictives et une police temporairement réglée à 130 %, les boutons de durée en anglais se sont empilés. Le dialogue de confirmation a été inspecté en anglais et en français, ainsi que la liste des dates en anglais. Les commandes apparaissaient dans la hiérarchie de l’interface avec des zones séparées. Aucun report n’a été confirmé au cours de cet essai.
+- La vérification visuelle complète, les autres dialogues et les écrans étroits restent à contrôler. Aucun émulateur n’a été utilisé. La police du téléphone a été remise à 100 %, Reporter a été réglé en français et son thème sur « Suivre le système ».
+- Essai supplémentaire sur le Galaxy avec une largeur simulée de 320 dp et une police à 130 % : la liste des dates en français, le cadran horaire et la personnalisation des durées ont été ouverts. Le cadran et les durées ont été inspectés visuellement et leurs boutons étaient visibles. Le téléphone s’est verrouillé avant l’essai de la palette et des autres sélecteurs. La densité d’origine de 450 et la police à 100 % ont été restaurées et vérifiées. La langue de Reporter était toujours le français.
+- Essai repris sur le Galaxy à 320 dp et 130 %. La palette a été inspectée en français et en anglais, l’avertissement de réinitialisation ouvert puis annulé, et le sélecteur de langue consulté. En français, les boutons « Réinitialiser » et « Enregistrer » de la palette coupent les mots sur deux lignes. En anglais, « Cancel », « Reset » et « Save » restent lisibles. Dans la liste des applications en anglais, les boutons « Select all » et « Deselect all » se touchent. La liste et le dialogue de report groupé ont été ouverts et le clavier de recherche s’est affiché. Les choix n’ont pas été enregistrés. Après l’essai, densité 450, police 100 % et langue française ont été vérifiées. Le thème était resté sur « Suivre le système » avant les essais et n’a pas été modifié.

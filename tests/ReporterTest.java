@@ -39,7 +39,7 @@ import org.robolectric.shadows.ShadowAlertDialog;
 import static org.junit.Assert.*;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 36, shadows = ReporterTest.Listener.class)
+@Config(sdk = 36, qualifiers = "fr", shadows = ReporterTest.Listener.class)
 public class ReporterTest {
     private static final String APP = "ch.local.fictives";
     private static final Set<String> ALLOWED = Collections.singleton(APP);
@@ -77,6 +77,19 @@ public class ReporterTest {
         first = fixture(APP, 51, 101);
         second = fixture(APP, 52, 102);
         listener.active = new StatusBarNotification[]{summary, first, second};
+    }
+
+    @Test @Config(qualifiers = "en-w320dp-h640dp")
+    public void englishScreenAndSnoozeConfirmationAreLocalized() {
+        allowIndividuals();
+        listener.active = new StatusBarNotification[]{first};
+        View root = launch().getWindow().getDecorView();
+        assertNotNull(find(root, "Settings"));
+        assertNotNull(find(root, "In the shade"));
+        assertNotNull(find(root, "Choose date and time"));
+        find(root, "1 h").performClick();
+        AlertDialog confirm = ShadowAlertDialog.getLatestAlertDialog();
+        assertEquals("Snooze", confirm.getButton(DialogInterface.BUTTON_POSITIVE).getText().toString());
     }
 
     @After public void stop() {
@@ -826,7 +839,7 @@ public class ReporterTest {
         AlertDialog picker = ShadowAlertDialog.getLatestAlertDialog();
         EditText field = findField(picker.getWindow().getDecorView(), null);
         android.widget.Spinner unit = (android.widget.Spinner) ((ViewGroup) field.getParent()).getChildAt(1);
-        assertEquals(ReportDurations.Unit.MINUTES, unit.getSelectedItem());
+        assertEquals(ReportDurations.Unit.MINUTES.ordinal(), unit.getSelectedItemPosition());
         unit.setSelection(ReportDurations.Unit.DAYS.ordinal());
         field.setText("4");
         picker.getButton(DialogInterface.BUTTON_POSITIVE).performClick();

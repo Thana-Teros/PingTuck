@@ -214,11 +214,11 @@ public final class ReportService extends NotificationListenerService {
     }
 
     boolean reschedule(Selection choice, long duration, boolean sound, LongConsumer onLimit) {
-        return reschedule(choice, duration, sound, onLimit, "Nouvelle échéance demandée à Android");
+        return reschedule(choice, duration, sound, onLimit, getString(R.string.text_141));
     }
 
     boolean returnSoon(Selection choice) {
-        return reschedule(choice, RETURN_SOON_MS, false, maximum -> {}, "Retour demandé à Android");
+        return reschedule(choice, RETURN_SOON_MS, false, maximum -> {}, getString(R.string.text_142));
     }
 
     long requestedDeadline(StatusBarNotification item, Selection choice) {
@@ -301,14 +301,14 @@ public final class ReportService extends NotificationListenerService {
         }
         if (submitted.isEmpty()) return false;
         if (submitted.size() < request.waiting.size()) {
-            feedback("Report partiel. Vérifiez les notifications restantes.");
+            feedback(getString(R.string.text_143));
         }
         request.waiting.retainAll(submitted);
         for (String member : submitted) pending.put(member, request);
         // The API has no success return value. Only REASON_SNOOZED confirms the request.
         handler.postDelayed(() -> {
             if (!request.waiting.isEmpty() && forget(request)) {
-                feedback("Report incomplet ou non confirmé. Vérifiez le volet.");
+                feedback(getString(R.string.text_144));
                 changed();
             }
         }, 5000);
@@ -345,11 +345,11 @@ public final class ReportService extends NotificationListenerService {
             if (reason == REASON_SNOOZED && request.waiting.remove(key)) {
                 deadlines.remember(item, request.deadline);
                 if (request.waiting.isEmpty()) {
-                    feedback("Report confirmé par Android");
+                    feedback(getString(R.string.text_145));
                     if (!request.sound) forget(request);
                 }
             } else if (reason != REASON_SNOOZED) {
-                if (!request.waiting.isEmpty()) feedback("Notification modifiée. Vérifiez le volet.");
+                if (!request.waiting.isEmpty()) feedback(getString(R.string.text_146));
                 forget(request);
             }
         }
