@@ -2,7 +2,7 @@
 
 État du 15 décembre 2026. Cible demandée, Samsung Galaxy S23 FE sous Android 16 et One UI 8.5.
 
-**33 tests JVM réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2, dont 30 pour Reporter et 3 pour Fictives. Les trois APK sont compilés, alignés et signés. Le report natif et un essai avec Reporter 0.3 ont été confirmés par l’utilisateur sur le Galaxy. La sonde d’accessibilité a uniquement été compilée et son manifeste vérifié. Elle n’a été ni activée ni exécutée.
+**34 tests JVM réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2, dont 31 pour Reporter et 3 pour Fictives. Les trois APK sont compilés, alignés et signés. Le report natif et un essai avec Reporter 0.3 ont été confirmés par l’utilisateur sur le Galaxy. La sonde d’accessibilité a uniquement été compilée et son manifeste vérifié. Elle n’a été ni activée ni exécutée.
 
 ## Environnement et portée
 

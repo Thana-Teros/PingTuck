@@ -464,6 +464,34 @@ public class ReporterTest {
         assertFalse(new Appearance(Appearance.Mode.LIGHT, restored.accent, true).dark);
     }
 
+    @Test public void accentPresetUpdatesSlidersAndCanBeAdjustedBeforeSaving() {
+        View root = launch().getWindow().getDecorView();
+        find(root, "Paramètres").performClick();
+        find(root, "Couleur d’accentuation").performClick();
+        AlertDialog picker = ShadowAlertDialog.getLatestAlertDialog();
+        View form = picker.getWindow().getDecorView();
+        java.util.ArrayList<View> indigoOptions = new java.util.ArrayList<>();
+        form.findViewsWithText(indigoOptions, "Indigo", View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+        assertEquals(1, indigoOptions.size());
+        View indigo = indigoOptions.get(0);
+        indigo.performClick();
+        assertTrue(indigo.isSelected());
+        assertNotNull(find(form, "#4D46B3"));
+        assertEquals(Appearance.DEFAULT_ACCENT, Appearance.read(service).accent);
+
+        java.util.ArrayList<View> blueOptions = new java.util.ArrayList<>();
+        form.findViewsWithText(blueOptions, "Bleu", View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+        android.widget.SeekBar blue = (android.widget.SeekBar) blueOptions.stream()
+                .filter(android.widget.SeekBar.class::isInstance).findFirst().orElseThrow();
+        assertEquals(0xb3, blue.getProgress());
+        blue.setProgress(0xa0);
+        assertFalse(indigo.isSelected());
+        assertNotNull(find(form, "#4D46A0"));
+        picker.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals(0xff4d46a0, Appearance.read(service).accent);
+    }
+
     @Test public void datePickerCanReportOnTheThirdDay() {
         allowIndividuals();
         listener.active = new StatusBarNotification[]{first};

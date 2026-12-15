@@ -52,7 +52,7 @@ Le raccourci disparaît quand la liste se vide. Si vous le balayez, il revient �
 
 ## Personnaliser l’apparence
 
-Dans **Paramètres → Apparence**, choisissez **Suivre le système**, **Clair** ou **Sombre**. Le thème suit le téléphone par défaut. Dans **Couleur d’accentuation**, les curseurs **Rouge**, **Vert** et **Bleu** affichent un aperçu. **Enregistrer** applique la couleur et **Réinitialiser** restaure le vert d’origine dans le sélecteur.
+Dans **Paramètres → Apparence**, choisissez **Suivre le système**, **Clair** ou **Sombre**. Le thème suit le téléphone par défaut. Dans **Couleur d’accentuation**, choisissez l’une des douze couleurs visibles ou utilisez les curseurs **Rouge**, **Vert** et **Bleu** pour l’ajuster. L’aperçu se met à jour à chaque choix. **Enregistrer** applique la couleur et **Réinitialiser** restaure le vert d’origine dans le sélecteur.
 
 Les cartes se détachent du fond dans les deux thèmes. Reporter ajuste la couleur des libellés pour préserver le contraste avec la couleur sélectionnée.
 

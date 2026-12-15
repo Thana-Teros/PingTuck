@@ -59,6 +59,16 @@ public final class MainActivity extends Activity {
             DateTimeFormatter.ofPattern("EEE d MMM 'à' HH:mm (z)", Locale.FRENCH);
     private static final DateTimeFormatter SNOOZED_TIME =
             DateTimeFormatter.ofPattern("dd/MM 'à' HH:mm:ss", Locale.FRENCH);
+    private static final int[] ACCENT_PRESETS = {
+            Appearance.DEFAULT_ACCENT, 0xff338045, 0xff6d831c, 0xff0288a0,
+            0xff2264ca, 0xff4d46b3, 0xff8b51c4, 0xffbc3e78,
+            0xffc23838, 0xffdf741c, 0xffd5a717, 0xff546473
+    };
+    private static final String[] ACCENT_PRESET_NAMES = {
+            "Vert d’origine", "Vert forêt", "Vert olive", "Cyan",
+            "Bleu", "Indigo", "Violet", "Rose",
+            "Rouge", "Orange", "Jaune", "Gris ardoise"
+    };
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable render = this::render;
     private LinearLayout body;
@@ -448,6 +458,8 @@ public final class MainActivity extends Activity {
         preview.setMinHeight(dp(56));
         String[] names = {"Rouge", "Vert", "Bleu"};
         SeekBar[] sliders = new SeekBar[names.length];
+        Button[] swatches = accentSwatches(content, sliders);
+        text(content, "Ajuster la couleur · RVB", 15, appearance.text, true).setAccessibilityHeading(true);
         TextView[] values = new TextView[names.length];
         for (int i = 0; i < names.length; i++) {
             values[i] = text(content, names[i], 15, appearance.text, true);
@@ -468,6 +480,12 @@ public final class MainActivity extends Activity {
             GradientDrawable background = shape(rgb, 10);
             background.setStroke(dp(1), appearance.outline);
             preview.setBackground(background);
+            for (int i = 0; i < swatches.length; i++) {
+                boolean selected = rgb == ACCENT_PRESETS[i];
+                swatches[i].setSelected(selected);
+                swatches[i].setText(selected ? "✓" : "");
+                swatches[i].setStateDescription(selected ? "Sélectionnée" : null);
+            }
             for (int i = 0; i < names.length; i++) {
                 values[i].setText(names[i] + " · " + sliders[i].getProgress());
             }
@@ -482,7 +500,7 @@ public final class MainActivity extends Activity {
         updatePreview.run();
         ScrollView form = new ScrollView(this);
         form.addView(content);
-        AlertDialog picker = new AlertDialog.Builder(this).setTitle("Couleur d’accentuation · RVB")
+        AlertDialog picker = new AlertDialog.Builder(this).setTitle("Couleur d’accentuation")
                 .setView(form).setNegativeButton("Annuler", null).setNeutralButton("Réinitialiser", null)
                 .setPositiveButton("Enregistrer", (d, i) -> {
                     Appearance.save(this, appearance.mode, sliderColor(sliders));
@@ -493,6 +511,34 @@ public final class MainActivity extends Activity {
         showDialog(picker);
         picker.getButton(AlertDialog.BUTTON_NEUTRAL)
                 .setOnClickListener(v -> setSliderColor(sliders, Appearance.DEFAULT_ACCENT));
+    }
+
+    private Button[] accentSwatches(LinearLayout content, SeekBar[] sliders) {
+        text(content, "Couleurs prédéfinies", 15, appearance.text, true).setAccessibilityHeading(true);
+        Button[] swatches = new Button[ACCENT_PRESETS.length];
+        int columns = 4;
+        for (int start = 0; start < swatches.length; start += columns) {
+            LinearLayout colors = row();
+            LinearLayout.LayoutParams rowSize = new LinearLayout.LayoutParams(-1, -2);
+            rowSize.bottomMargin = dp(6);
+            content.addView(colors, rowSize);
+            for (int i = start; i < start + columns; i++) {
+                int color = ACCENT_PRESETS[i];
+                int foreground = new Appearance(appearance.mode, color, appearance.dark).onAccent;
+                Button swatch = control("", foreground, color, v -> setSliderColor(sliders, color));
+                swatch.setContentDescription(ACCENT_PRESET_NAMES[i]);
+                swatch.setTextSize(21);
+                GradientDrawable fill = shape(color, 10);
+                fill.setStroke(dp(1), appearance.outline);
+                int ripple = (foreground & 0xffffff) | 0x28000000;
+                swatch.setBackground(new RippleDrawable(ColorStateList.valueOf(ripple), fill, shape(Color.WHITE, 10)));
+                LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(0, dp(48), 1);
+                if (i > start) size.setMarginStart(dp(6));
+                colors.addView(swatch, size);
+                swatches[i] = swatch;
+            }
+        }
+        return swatches;
     }
 
     private int sliderColor(SeekBar[] sliders) {
