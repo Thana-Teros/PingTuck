@@ -30,7 +30,8 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.8.9 | Précise dans l’aide les essais sur Galaxy et la raison de la marge. | [Reporter 0.8.9](apk/archives/Reporter-0.8.9-test.apk) |
 | 0.8.10 | Ajoute une aide pour autoriser l’accès et choisir les applications dont les notifications sont affichées. | [Reporter 0.8.10](apk/archives/Reporter-0.8.10-test.apk) |
 | 0.8.11 | Complète l’aide pour le report, le retour anticipé et les groupes. | [Reporter 0.8.11](apk/archives/Reporter-0.8.11-test.apk) |
-| 0.8.12 | Ajoute un accès direct à l’aide sur l’écran principal. | [Reporter 0.8.12](apk/Reporter-test.apk) |
+| 0.8.12 | Ajoute un accès direct à l’aide sur l’écran principal. | [Reporter 0.8.12](apk/archives/Reporter-0.8.12-test.apk) |
+| 0.8.13 | Agrandit le bouton d’aide et remplace le texte des paramètres par une roue dentée accessible. | [Reporter 0.8.13](apk/Reporter-test.apk) |
 
 ## Empreintes SHA-256
 
@@ -64,3 +65,4 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.8.10 | `783F98ED260344C2B6FCC2028FDFB2EF148E8FCF17D52A751CD86CC03DCACA9E` |
 | 0.8.11 | `15D7B62AE026AA446E4BE553C04DF6C841C770AAFFA5AC7679786DBE523B1B86` |
 | 0.8.12 | `C72F584ECA82263A801635C802FEA17DCD48584711D607DB7D843F8847341E24` |
+| 0.8.13 | `50DD3046A70C84220E247A60965265C8290447B542DF252D5B951E443C8E5A43` |

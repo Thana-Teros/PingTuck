@@ -503,6 +503,10 @@ public class ReporterTest {
         assertNotNull(help);
         assertEquals("Aide", help.getContentDescription());
         assertTrue(help.getMinimumWidth() >= 48 * service.getResources().getDisplayMetrics().density);
+        android.widget.Button settings = (android.widget.Button) find(root, "Paramètres");
+        assertNotNull(settings);
+        assertNotNull(settings.getCompoundDrawables()[0]);
+        assertTrue(settings.getMinimumWidth() >= 48 * service.getResources().getDisplayMetrics().density);
         help.performClick();
         AlertDialog menu = ShadowAlertDialog.getLatestAlertDialog();
         assertTrue(menu.isShowing());
@@ -1020,6 +1024,7 @@ public class ReporterTest {
 
     private View find(View view, String label) {
         if (view instanceof TextView && label.contentEquals(((TextView) view).getText())) return view;
+        if (view.getContentDescription() != null && label.contentEquals(view.getContentDescription())) return view;
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) {
