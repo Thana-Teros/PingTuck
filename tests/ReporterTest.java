@@ -109,7 +109,7 @@ public class ReporterTest {
         assertEquals(action, confirm.getButton(DialogInterface.BUTTON_POSITIVE).getText().toString());
         if (action.equals("Posponer")) assertNotNull(find(confirm.getWindow().getDecorView(), "¿Posponer esta notificación?"));
         if (action.equals("Zurückstellen")) assertNotNull(find(confirm.getWindow().getDecorView(), "Diese Benachrichtigung zurückstellen?"));
-        assertEquals(7, service.getResources().getStringArray(R.array.languages).length);
+        assertEquals(8, service.getResources().getStringArray(R.array.languages).length);
         String pattern = resources.getString(R.string.return_time_pattern);
         assertFalse(java.time.format.DateTimeFormatter.ofPattern(pattern).format(ZonedDateTime.now()).isEmpty());
         assertTrue(resources.getString(R.string.maximum_delay, "42").contains("42"));
@@ -119,6 +119,15 @@ public class ReporterTest {
     @Test @Config(qualifiers = "de-w320dp-h640dp") public void germanScreenIsLocalized() { verifyLocalizedScreen("Einstellungen", "Zurückstellen"); }
     @Test @Config(qualifiers = "it-w320dp-h640dp") public void italianScreenIsLocalized() { verifyLocalizedScreen("Impostazioni", "Posticipa"); }
     @Test @Config(qualifiers = "pt-w320dp-h640dp") public void portugueseScreenIsLocalized() { verifyLocalizedScreen("Configurações", "Adiar"); }
+    @Test @Config(qualifiers = "b+pt+PT-w320dp-h640dp") public void europeanPortugueseScreenIsLocalized() { verifyLocalizedScreen("Definições", "Adiar"); }
+
+    @Test public void portugueseLanguageSelectionDistinguishesRegions() {
+        String[] tags = service.getResources().getStringArray(R.array.language_tags);
+        assertEquals(6, MainActivity.languageSelection(tags, android.os.LocaleList.forLanguageTags("pt-BR")));
+        assertEquals(7, MainActivity.languageSelection(tags, android.os.LocaleList.forLanguageTags("pt-PT")));
+        assertEquals(6, MainActivity.languageSelection(tags, android.os.LocaleList.forLanguageTags("pt")));
+        assertEquals(0, MainActivity.languageSelection(tags, android.os.LocaleList.getEmptyLocaleList()));
+    }
 
     @After public void stop() {
         service.onListenerDisconnected();

@@ -22,7 +22,8 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.8.1 | Espace les commandes des listes et adapte les boutons de la palette aux écrans étroits et aux polices agrandies. | [Reporter 0.8.1](apk/archives/Reporter-0.8.1-test.apk) |
 | 0.8.2 | Ajoute l’espagnol, l’allemand, l’italien et le portugais du Brésil. | [Reporter 0.8.2](apk/archives/Reporter-0.8.2-test.apk) |
 | 0.8.3 | Corrige les confirmations individuelles et de groupe en espagnol et en allemand. | [Reporter 0.8.3](apk/archives/Reporter-0.8.3-test.apk) |
-| 0.8.4 | Relit et corrige les traductions espagnole, allemande, italienne et portugaise et clarifie les confirmations de modification d’un report. | [Reporter 0.8.4](apk/Reporter-test.apk) |
+| 0.8.4 | Relit et corrige les traductions espagnole, allemande, italienne et portugaise et clarifie les confirmations de modification d’un report. | [Reporter 0.8.4](apk/archives/Reporter-0.8.4-test.apk) |
+| 0.8.5 | Ajoute le portugais du Portugal en conservant le portugais du Brésil. | [Reporter 0.8.5](apk/Reporter-test.apk) |
 
 ## Empreintes SHA-256
 
@@ -48,3 +49,4 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.8.2 | `2D64352A5BD72C485E212244B959F0CBA3EB20013C17A1922D5AF2D7461E799F` |
 | 0.8.3 | `5DFE718CB111B7F4FA49568AB11339CBC69CF2558B22FC31D896C64FE9DF5498` |
 | 0.8.4 | `5674ECCD895599484CF002546D520C17C050847C1A679E3F6A237A2712D41E38` |
+| 0.8.5 | `573977ABBBD3D3E7CCA8999362C707E254CB21473A36D1F2814684B588442226` |

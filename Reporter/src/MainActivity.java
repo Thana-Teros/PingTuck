@@ -449,16 +449,7 @@ public final class MainActivity extends Activity {
         android.app.LocaleManager manager = getSystemService(android.app.LocaleManager.class);
         android.os.LocaleList current = manager.getApplicationLocales();
         String[] tags = getResources().getStringArray(R.array.language_tags);
-        int selected = 0;
-        if (!current.isEmpty()) {
-            String language = current.get(0).getLanguage();
-            for (int i = 1; i < tags.length; i++) {
-                if (Locale.forLanguageTag(tags[i]).getLanguage().equals(language)) {
-                    selected = i;
-                    break;
-                }
-            }
-        }
+        int selected = languageSelection(tags, current);
         dialog = new AlertDialog.Builder(this).setTitle(getString(R.string.language))
                 .setSingleChoiceItems(getResources().getStringArray(R.array.languages), selected, (d, index) -> {
                     d.dismiss();
@@ -466,6 +457,20 @@ public final class MainActivity extends Activity {
                             : android.os.LocaleList.forLanguageTags(tags[index]));
                 }).setNegativeButton(getString(R.string.text_031), null).create();
         showDialog(dialog);
+    }
+
+    static int languageSelection(String[] tags, android.os.LocaleList current) {
+        int selected = 0;
+        if (!current.isEmpty()) {
+            Locale locale = current.get(0);
+            for (int i = 1; i < tags.length; i++) {
+                if (Locale.forLanguageTag(tags[i]).toLanguageTag().equalsIgnoreCase(locale.toLanguageTag())) return i;
+            }
+            for (int i = 1; i < tags.length; i++) {
+                if (Locale.forLanguageTag(tags[i]).getLanguage().equals(locale.getLanguage())) return i;
+            }
+        }
+        return selected;
     }
 
     private void addSettingButton(LinearLayout section, Button action) {
