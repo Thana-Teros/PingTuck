@@ -167,4 +167,6 @@
     <string name="help_title">Help</string>
     <string name="help_snooze_limit_title">Why does 3 days mean 71 h 30?</string>
     <string name="help_snooze_limit_message">The 3-day shortcut requests 71 hours and 30 minutes. In tests on a Galaxy S23 FE, 72 hours was refused and 71 hours 59 minutes was the highest accepted duration. The 30-minute margin is intended to allow for a delay before the snooze is applied. Other devices or notifications may have shorter limits. The confirmation shows the exact requested duration.</string>
+    <string name="help_notifications_title">Show notifications in Reporter</string>
+    <string name="help_notifications_message">1. In Settings, open Manage notification access and allow Reporter in Android settings. This access lets Reporter read active notifications and ask Android to snooze one you choose. It can expose private messages from all apps.\n\n2. Return to Reporter. Under Allowed apps, select the apps you want and save.\n\n3. When an allowed app has an eligible notification in the shade, it appears on the home screen. Nothing is snoozed automatically. Calls, alarms and ongoing notifications are excluded.</string>
 </resources>

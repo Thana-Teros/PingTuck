@@ -188,4 +188,6 @@
     <string name="help_title">Ayuda</string>
     <string name="help_snooze_limit_title">¿Por qué 3 días son 71 h 30?</string>
     <string name="help_snooze_limit_message">El acceso rápido de 3 días solicita 71 horas y 30 minutos. En pruebas con un Galaxy S23 FE se rechazaron 72 horas y se aceptaron como máximo 71 horas y 59 minutos. El margen de 30 minutos busca compensar posibles demoras antes de aplicar el aplazamiento. Otros dispositivos o notificaciones pueden tener límites menores. La confirmación muestra la duración exacta solicitada.</string>
+    <string name="help_notifications_title">Mostrar notificaciones en Reporter</string>
+    <string name="help_notifications_message">1. En Ajustes, abre Gestionar acceso a notificaciones y autoriza Reporter en los ajustes de Android. Este acceso permite leer notificaciones activas y pedir a Android que posponga la que elijas. Puede dar acceso a mensajes privados de todas las aplicaciones.\n\n2. Vuelve a Reporter. En Aplicaciones autorizadas, selecciona las aplicaciones deseadas y guarda.\n\n3. Cuando una aplicación autorizada tenga una notificación compatible en el panel, aparecerá en la pantalla principal. No se pospone nada automáticamente. Se excluyen llamadas, alarmas y notificaciones persistentes.</string>
 </resources>

@@ -188,4 +188,6 @@
     <string name="help_title">Aiuto</string>
     <string name="help_snooze_limit_title">Perché 3 giorni corrispondono a 71 ore e 30?</string>
     <string name="help_snooze_limit_message">Il pulsante 3 giorni richiede 71 ore e 30 minuti. Nei test su un Galaxy S23 FE, 72 ore sono state rifiutate e il massimo accettato è stato di 71 ore e 59 minuti. Il margine di 30 minuti serve a considerare eventuali ritardi prima che il rinvio venga applicato. Altri dispositivi o notifiche possono avere limiti inferiori. La conferma mostra la durata richiesta.</string>
+    <string name="help_notifications_title">Mostrare le notifiche in Reporter</string>
+    <string name="help_notifications_message">1. Nelle impostazioni, apri la gestione degli accessi alle notifiche e autorizza Reporter nelle impostazioni Android. Questo accesso consente di leggere le notifiche attive e chiedere ad Android di posticipare quella scelta. Può dare accesso ai messaggi privati di tutte le app.\n\n2. Torna a Reporter. In App autorizzate, seleziona le app desiderate e salva.\n\n3. Le notifiche compatibili delle app autorizzate appaiono nella schermata iniziale quando sono nel pannello. Nulla viene posticipato automaticamente. Chiamate, allarmi e notifiche persistenti sono esclusi.</string>
 </resources>

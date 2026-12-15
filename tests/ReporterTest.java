@@ -470,6 +470,20 @@ public class ReporterTest {
         assertNotNull(find(explanation.getWindow().getDecorView(), service.getString(R.string.help_snooze_limit_message)));
     }
 
+    @Test public void notificationSetupHelpExplainsAccessAndAppSelection() {
+        View root = launch().getWindow().getDecorView();
+        find(root, "Paramètres").performClick();
+        View help = find(root, "Afficher les notifications dans Reporter");
+        assertNotNull(help);
+        help.performClick();
+        AlertDialog explanation = ShadowAlertDialog.getLatestAlertDialog();
+        String message = service.getString(R.string.help_notifications_message);
+        assertTrue(message.contains("accès aux notifications"));
+        assertTrue(message.contains("Applications autorisées"));
+        assertTrue(message.contains("Aucun report ne se fait automatiquement"));
+        assertNotNull(find(explanation.getWindow().getDecorView(), message));
+    }
+
     private MainActivity launch() {
         NotificationManager manager = service.getSystemService(NotificationManager.class);
         Shadows.shadowOf(manager).setNotificationListenerAccessGranted(

@@ -188,4 +188,6 @@
     <string name="help_title">Ajuda</string>
     <string name="help_snooze_limit_title">Porque correspondem 3 dias a 71 h 30?</string>
     <string name="help_snooze_limit_message">O atalho de 3 dias pede 71 horas e 30 minutos. Nos testes num Galaxy S23 FE, 72 horas foram recusadas e o máximo aceite foi de 71 horas e 59 minutos. A margem de 30 minutos procura ter em conta uma possível demora antes da aplicação do adiamento. Outros telemóveis ou notificações podem ter limites inferiores. A confirmação mostra a duração pedida.</string>
+    <string name="help_notifications_title">Mostrar notificações no Reporter</string>
+    <string name="help_notifications_message">1. Em Definições, abra a gestão do acesso às notificações e autorize o Reporter nas definições do Android. Este acesso permite ler as notificações ativas e pedir ao Android que adie a escolhida. Pode dar acesso a mensagens privadas de todas as aplicações.\n\n2. Regresse ao Reporter. Em Aplicações autorizadas, selecione as aplicações pretendidas e guarde.\n\n3. Uma notificação compatível de uma aplicação autorizada aparece no ecrã inicial quando está no painel. Nada é adiado automaticamente. Chamadas, alarmes e notificações persistentes ficam excluídas.</string>
 </resources>

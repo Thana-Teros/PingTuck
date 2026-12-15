@@ -446,6 +446,12 @@ public final class MainActivity extends Activity {
 
         LinearLayout help = panel();
         text(help, getString(R.string.help_title), 19, appearance.text, true);
+        addSettingButton(help, button(getString(R.string.help_notifications_title), false, v -> {
+            dialog = new AlertDialog.Builder(this).setTitle(getString(R.string.help_notifications_title))
+                    .setMessage(getString(R.string.help_notifications_message))
+                    .setPositiveButton(android.R.string.ok, null).create();
+            showDialog(dialog);
+        }));
         addSettingButton(help, button(getString(R.string.help_snooze_limit_title), false, v -> {
             dialog = new AlertDialog.Builder(this).setTitle(getString(R.string.help_snooze_limit_title))
                     .setMessage(getString(R.string.help_snooze_limit_message))
