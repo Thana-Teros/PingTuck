@@ -50,13 +50,19 @@ Dans **Reporter → Paramètres → Depuis le volet**, activez **Notification de
 
 Le raccourci disparaît quand la liste se vide. Si vous le balayez, il revient à la prochaine nouvelle notification compatible. Il est désactivé par défaut, masqué sur l’écran verrouillé et affiche uniquement un libellé générique. [Autorisation de publier des notifications Android](https://developer.android.com/develop/ui/views/notifications/notification-permission)
 
+## Personnaliser l’apparence
+
+Dans **Paramètres → Apparence**, choisissez **Suivre le système**, **Clair** ou **Sombre**. Le thème suit le téléphone par défaut. Dans **Couleur d’accentuation**, les curseurs **Rouge**, **Vert** et **Bleu** affichent un aperçu. **Enregistrer** applique la couleur et **Réinitialiser** restaure le vert d’origine dans le sélecteur.
+
+Les cartes se détachent du fond dans les deux thèmes. Reporter ajuste la couleur des libellés pour préserver le contraste avec la couleur sélectionnée.
+
 ## Choisir les applications et les groupes
 
 - **Applications autorisées** propose les applications du lanceur, celles déjà cochées et, après connexion, les émetteurs des notifications actives du profil courant. Le nom technique permet de distinguer deux applications homonymes. Une application sans icône peut apparaître à sa première notification.
 - **Report groupé** est une seconde sélection parmi les applications autorisées. Pour réunir les notifications d’une application sur une seule carte d’accueil et pouvoir les reporter ensemble, cochez aussi l’application dans cette liste. Le bouton reste grisé tant que la première liste est vide.
 - Les deux listes proposent une recherche par nom ou identifiant technique. Les cases cochées sont conservées quand la recherche change. **Tout sélectionner** et **Tout désélectionner** s’appliquent aux résultats affichés. **Enregistrer** applique le choix. **Annuler** l’abandonne. Les nouvelles applications restent décochées.
 - Décocher une application dans la première liste retire également son droit de groupe et arrête le suivi de ses rappels sonores en attente. Un report déjà accepté reste géré par Android. Réautoriser l’application laisse le report groupé désactivé.
-- Avec le report groupé activé, l’accueil réunit au moins deux notifications sous **Nom de l’application · N notifications**, quels que soient leurs libellés ou leurs groupes Android. Touchez le nom pour afficher les cartes individuelles. Les boutons de durée sur l’accueil reportent ensemble les éléments compatibles. Si Reporter doit écarter certains éléments pour préserver un groupe Android protégé, la carte indique le nombre reportable ensemble. Si Android n’accepte qu’une partie du report, Reporter invite à vérifier le volet.
+- Avec le report groupé activé, l’accueil réunit au moins deux notifications sous **Nom de l’application · N notifications**, quels que soient leurs libellés ou leurs groupes Android. Touchez le nom et son chevron pour afficher les cartes individuelles. La ligne **Reporter N notifications** indique combien de cartes seront reportées par les boutons de durée de l’accueil. Le retour depuis le détail retrouve la position de défilement de l’accueil. Si Android n’accepte qu’une partie du report, Reporter invite à vérifier le volet.
 - Reporter ignore les résumés automatiques signalés par Android et la carte système « N autres notifications » observée sur One UI en français. Les notifications individuelles compatibles restent disponibles selon les autorisations de leurs applications d’origine.
 
 ## Heure et son

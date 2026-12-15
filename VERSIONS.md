@@ -9,7 +9,8 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.3 | Plafond de 24 heures par report. Le fonctionnement a été confirmé sur le Galaxy S23 FE. | [Reporter 0.3](apk/archives/Reporter-0.3-test.apk) |
 | 0.4 | Autorise les captures d’écran. La capture de l’écran principal a été confirmée sur le Galaxy S23 FE. | [Reporter 0.4](apk/archives/Reporter-0.4-test.apk) |
 | 0.5 | Ajoute une notification silencieuse et facultative qui ouvre la liste des notifications à reporter. | [Reporter 0.5](apk/archives/Reporter-0.5-test.apk) |
-| 0.6 | Ajoute les paramètres, la recherche d’applications, les durées personnalisables et les applications récentes. Les mises à jour rétablissent le clavier, regroupent les notifications par application et permettent un report jusqu’à trois jours, avec un choix d’unité pour chaque bouton. Reporter indique le délai disponible quand la durée demandée dépasse la limite. | [Reporter 0.6 corrigé](apk/Reporter-test.apk) · [Compilation initiale](apk/archives/Reporter-0.6-test.apk) |
+| 0.6 | Ajoute les paramètres, la recherche d’applications, les durées personnalisables et les applications récentes. Les mises à jour rétablissent le clavier, regroupent les notifications par application et permettent un report jusqu’à trois jours, avec un choix d’unité pour chaque bouton. Reporter indique le délai disponible quand la durée demandée dépasse la limite. | [Reporter 0.6 corrigé](apk/archives/Reporter-0.6-final-test.apk) · [Compilation initiale](apk/archives/Reporter-0.6-test.apk) |
+| 0.7 | Améliore la navigation entre l’accueil, les groupes et les paramètres. Ajoute les thèmes système, clair et sombre, et la couleur d’accentuation RVB. | [Reporter 0.7](apk/Reporter-test.apk) |
 
 ## Empreintes SHA-256
 
@@ -22,3 +23,4 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.5 | `5A56A692FC3D4AB7C059D6AFBDC150B755B72F5AE6E3AF50DD2CB19708CC8AF0` |
 | 0.6 initiale | `10FFC628AD5707F05CD1FC8474ABB7510A2679C14160564125DD70A43E5512A1` |
 | 0.6 corrigée | `1139A449E791BF06175E65DB8D919C570B4C8DF40CF4F1D7C376F77EA87ACDC4` |
+| 0.7 | `18DD92212CF6899B69AA49A3A213F171DC4EC5CA0150F9E87A49412ECDF9B480` |

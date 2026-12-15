@@ -303,7 +303,7 @@ public class ReporterTest {
         listener.active = new StatusBarNotification[]{summary, first, second, otherGroup};
         MainActivity activity = launch();
         View root = activity.getWindow().getDecorView();
-        String label = APP + " · 3 notifications";
+        String label = APP + " · 3 notifications  ›";
         assertNotNull(find(root, label));
         assertNull(find(root, "Fiche 51"));
         assertNull(find(root, "Fiche 52"));
@@ -320,7 +320,57 @@ public class ReporterTest {
         assertEquals(1, listener.count);
         assertEquals(otherGroup.getKey(), listener.key);
         find(root, "Retour aux notifications").performClick();
-        assertNotNull(find(root, APP + " · 2 notifications"));
+        assertNotNull(find(root, APP + " · 2 notifications  ›"));
+    }
+
+    @Test public void groupNavigationRestoresTheHomeScrollPosition() {
+        allowGroups();
+        new AppChoices(service).saveApps(new java.util.HashSet<>(java.util.Arrays.asList(APP, "other")));
+        StatusBarNotification[] many = new StatusBarNotification[20];
+        many[0] = summary;
+        many[1] = first;
+        many[2] = second;
+        for (int i = 3; i < many.length; i++) many[i] = fixture("other", i, 200 + i, null);
+        listener.active = many;
+        MainActivity activity = launch();
+        View root = activity.getWindow().getDecorView();
+        android.widget.ScrollView page = (android.widget.ScrollView) ((ViewGroup)
+                activity.findViewById(android.R.id.content)).getChildAt(0);
+        measurePage(page);
+        page.scrollTo(0, 240);
+        assertEquals(240, page.getScrollY());
+        find(root, APP + " · 2 notifications  ›").performClick();
+        measurePage(page);
+        assertEquals(0, page.getScrollY());
+        find(root, "Retour aux notifications").performClick();
+        measurePage(page);
+        assertEquals(240, page.getScrollY());
+    }
+
+    private void measurePage(View page) {
+        page.measure(View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY));
+        page.layout(0, 0, 800, 1000);
+        page.getViewTreeObserver().dispatchOnGlobalLayout();
+    }
+
+    @Test public void customAccentRemainsReadableAcrossThemesAndIsSaved() {
+        for (int accent : new int[]{0xff000000, 0xffffffff, 0xffffff00, 0xff777777, Appearance.DEFAULT_ACCENT}) {
+            for (boolean dark : new boolean[]{false, true}) {
+                Appearance palette = new Appearance(Appearance.Mode.SYSTEM, accent, dark);
+                assertEquals(dark, palette.dark);
+                assertTrue(Appearance.contrast(palette.accent, palette.onAccent) >= 4.5);
+                assertTrue(Appearance.contrast(palette.accentText, palette.background) >= 4.5);
+                assertTrue(Appearance.contrast(palette.accentText, palette.surface) >= 4.5);
+                assertTrue(Appearance.contrast(palette.accentText, palette.subtle) >= 4.5);
+            }
+        }
+        Appearance.save(service, Appearance.Mode.DARK, 0xfffa5510);
+        Appearance restored = Appearance.read(service);
+        assertTrue(restored.dark);
+        assertEquals(Appearance.Mode.DARK, restored.mode);
+        assertEquals(0xfffa5510, restored.accent);
+        assertFalse(new Appearance(Appearance.Mode.LIGHT, restored.accent, true).dark);
     }
 
     @Test public void datePickerCanReportOnTheThirdDay() {

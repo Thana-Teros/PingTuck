@@ -12,9 +12,11 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Icon;
+import android.graphics.drawable.RippleDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -27,7 +29,9 @@ import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.widget.*;
 
@@ -48,8 +52,6 @@ import java.util.Locale;
 
 public final class MainActivity extends Activity {
     private static final int SHORTCUT_PERMISSION = 20;
-    private static final int INK = 0xff152f2c, MUTED = 0xff49635d, GREEN = 0xff00695e;
-    private static final int MINT = 0xffd9f2e9, WHITE = 0xffffffff;
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter RETURN_DAY =
             DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH);
@@ -59,35 +61,68 @@ public final class MainActivity extends Activity {
     private final Runnable render = this::render;
     private LinearLayout body;
     private ScrollView scroll;
+    private Appearance appearance;
     private AlertDialog dialog;
     private ComponentName listener;
     private boolean askedRebind;
     private boolean showingSettings;
     private String openApp;
+    private int homeScroll;
+    private Integer pendingScroll;
+    private final String[] appQueries = {"", ""};
+    private final android.view.ViewTreeObserver.OnGlobalLayoutListener restoreScroll = this::restoreScrollPosition;
+
+    private void restoreScrollPosition() {
+        scroll.getViewTreeObserver().removeOnGlobalLayoutListener(restoreScroll);
+        if (pendingScroll != null) {
+            int position = pendingScroll;
+            pendingScroll = null;
+            scroll.scrollTo(0, position);
+        }
+    }
     private final android.window.OnBackInvokedCallback homeBack = () -> navigate(false, null);
 
     @Override protected void onCreate(Bundle state) {
+        appearance = Appearance.read(this);
+        if (appearance.dark) setTheme(R.style.ThemeDark);
         super.onCreate(state);
         listener = new ComponentName(this, ReportService.class);
         setRecentsScreenshotEnabled(false);
         scroll = new ScrollView(this);
+        scroll.setBackgroundColor(appearance.background);
         scroll.setOnApplyWindowInsetsListener((view, insets) -> {
             android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars()
                     | WindowInsets.Type.displayCutout());
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
-        body = column(20);
+        body = column(16);
         body.setSaveEnabled(false);
         body.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         body.setImportantForContentCapture(View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS);
         scroll.addView(body);
         setContentView(scroll);
-        if (state != null && state.getBoolean("settings")) showSettings(true);
+        WindowInsetsController systemBars = getWindow().getInsetsController();
+        int lightBars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+        if (systemBars != null) systemBars.setSystemBarsAppearance(appearance.dark ? 0 : lightBars, lightBars);
+        if (state != null) {
+            homeScroll = state.getInt("homeScroll");
+            String[] queries = state.getStringArray("appQueries");
+            if (queries != null && queries.length == appQueries.length) {
+                System.arraycopy(queries, 0, appQueries, 0, appQueries.length);
+            }
+            navigate(state.getBoolean("settings"), state.getString("openApp"));
+            pendingScroll = state.getInt("scroll");
+        }
     }
 
     @Override protected void onSaveInstanceState(Bundle state) {
         state.putBoolean("settings", showingSettings);
+        state.putString("openApp", openApp);
+        state.putInt("homeScroll", homeScroll);
+        state.putStringArray("appQueries", appQueries);
+        state.putInt("scroll", pendingScroll == null ? scroll.getScrollY() : pendingScroll);
         super.onSaveInstanceState(state);
     }
 
@@ -104,6 +139,7 @@ public final class MainActivity extends Activity {
         boolean wasOnSubpage = showingSettings || openApp != null;
         boolean onSubpage = settings || app != null;
         if (onSubpage && !wasOnSubpage) {
+            homeScroll = pendingScroll == null ? scroll.getScrollY() : pendingScroll;
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, homeBack);
         } else if (!onSubpage && wasOnSubpage) {
@@ -111,7 +147,7 @@ public final class MainActivity extends Activity {
         }
         showingSettings = settings;
         openApp = app;
-        scroll.scrollTo(0, 0);
+        pendingScroll = onSubpage ? 0 : wasOnSubpage ? homeScroll : scroll.getScrollY();
         render();
     }
 
@@ -130,14 +166,23 @@ public final class MainActivity extends Activity {
         handler.removeCallbacksAndMessages(null);
         if (dialog != null) dialog.dismiss();
         dialog = null;
+        if (pendingScroll == null) pendingScroll = scroll.getScrollY();
+        scroll.getViewTreeObserver().removeOnGlobalLayoutListener(restoreScroll);
         body.removeAllViews();
         super.onPause();
     }
 
     private void render() {
+        if (pendingScroll == null) pendingScroll = scroll.getScrollY();
+        renderContent();
+        scroll.getViewTreeObserver().removeOnGlobalLayoutListener(restoreScroll);
+        scroll.getViewTreeObserver().addOnGlobalLayoutListener(restoreScroll);
+    }
+
+    private void renderContent() {
         body.removeAllViews();
         if (getSystemService(KeyguardManager.class).isKeyguardLocked()) {
-            text(body, "Déverrouillez pour continuer", 20, INK, true);
+            text(body, "Déverrouillez pour continuer", 20, appearance.text, true);
             handler.postDelayed(render, 500);
             return;
         }
@@ -151,20 +196,25 @@ public final class MainActivity extends Activity {
         }
         LinearLayout top = row();
         ImageView icon = new ImageView(this);
-        icon.setImageResource(R.drawable.ic_report);
-        top.addView(icon, dp(34), dp(34));
-        TextView title = text(top, "  Reporter", 26, INK, true);
-        title.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
-        top.addView(button("Paramètres", false, v -> showSettings(true)));
+        icon.setImageResource(R.drawable.ic_tile);
+        icon.setColorFilter(appearance.onAccent);
+        icon.setBackground(shape(appearance.accent, 32));
+        icon.setPadding(dp(6), dp(6), dp(6), dp(6));
+        top.addView(icon, dp(32), dp(32));
+        TextView title = text(top, "Reporter", 25, appearance.text, true);
+        LinearLayout.LayoutParams titleSize = new LinearLayout.LayoutParams(0, -2, 1);
+        titleSize.setMarginStart(dp(10));
+        title.setLayoutParams(titleSize);
+        top.addView(quietButton("Paramètres", v -> showSettings(true)));
         body.addView(top);
         AppChoices rules = new AppChoices(this);
         boolean granted = getSystemService(NotificationManager.class).isNotificationListenerAccessGranted(listener);
         if (!granted) {
             askedRebind = false;
             LinearLayout intro = panel();
-            text(intro, "Choisir quand la revoir", 22, INK, true);
-            text(intro, "L’accès aux notifications permet de lire les cartes du volet et de demander à Android de reporter celle que vous choisissez.", 16, MUTED, false);
-            text(intro, "Android peut transmettre des messages privés de toutes les applications. Reporter filtre la liste selon vos choix et ne conserve aucun contenu. Seules les autorisations par application sont mémorisées sur ce téléphone.", 15, MUTED, false);
+            text(intro, "Choisir quand la revoir", 22, appearance.text, true);
+            text(intro, "L’accès aux notifications permet de lire les cartes du volet et de demander à Android de reporter celle que vous choisissez.", 16, appearance.muted, false);
+            text(intro, "Android peut transmettre des messages privés de toutes les applications. Reporter filtre la liste selon vos choix et ne conserve aucun contenu. Seules les autorisations par application sont mémorisées sur ce téléphone.", 15, appearance.muted, false);
             intro.addView(button("Configurer l’accès", true, v -> showSettings(true)));
             return;
         }
@@ -174,15 +224,15 @@ public final class MainActivity extends Activity {
                 askedRebind = true;
                 try { ReportService.requestRebind(listener); } catch (RuntimeException ignored) {}
             }
-            text(body, "Connexion à Android en attente…", 17, INK, false);
+            text(body, "Connexion à Android en attente…", 17, appearance.text, false);
             body.addView(button("Réessayer", true, v -> { askedRebind = false; render(); }));
         } else if (rules.apps.isEmpty()) {
-            text(body, "Choisissez les applications à autoriser dans les paramètres.", 16, MUTED, false);
+            text(body, "Choisissez les applications à autoriser dans les paramètres.", 16, appearance.muted, false);
         } else {
             askedRebind = false;
             try {
                 Map<StatusBarNotification, Selection> items = service.visible();
-                text(body, items.isEmpty() ? "Aucune notification à reporter" : "Dans le volet", 18, INK, true);
+                text(body, items.isEmpty() ? "Aucune notification à reporter" : "Dans le volet", 18, appearance.text, true);
                 ReportDurations.Preset[] presets = ReportDurations.read(this);
                 Map<String, Integer> appCounts = new HashMap<>();
                 for (Selection choice : items.values()) {
@@ -200,47 +250,49 @@ public final class MainActivity extends Activity {
                     }
                 });
                 if (items.isEmpty()) {
-                    text(body, "Les nouvelles notifications compatibles apparaîtront ici. Les appels, alarmes et tâches en cours sont exclus.", 15, MUTED, false);
+                    text(body, "Les nouvelles notifications compatibles apparaîtront ici. Les appels, alarmes et tâches en cours sont exclus.", 15, appearance.muted, false);
                 }
             } catch (RuntimeException unavailable) {
-                text(body, "Liste momentanément indisponible.", 16, INK, false);
+                text(body, "Liste momentanément indisponible.", 16, appearance.text, false);
                 body.addView(button("Actualiser", false, v -> render()));
             }
         }
     }
 
     private void renderGroupDetails() {
-        body.addView(button("Retour aux notifications", false, v -> navigate(false, null)));
-        text(body, nameOf(openApp), 24, INK, true);
+        body.addView(quietButton("Retour aux notifications", v -> navigate(false, null)));
+        text(body, nameOf(openApp), 24, appearance.text, true);
         ReportService service = ReportService.connected;
         if (service == null) {
-            text(body, "Connexion à Android en attente…", 16, MUTED, false);
+            text(body, "Connexion à Android en attente…", 16, appearance.muted, false);
             return;
         }
         try {
             ReportDurations.Preset[] presets = ReportDurations.read(this);
-            boolean found = false;
-            for (Map.Entry<StatusBarNotification, Selection> entry : service.visible().entrySet()) {
+            Map<StatusBarNotification, Selection> available = service.visible();
+            long count = available.values().stream()
+                    .filter(choice -> choice.group == null && openApp.equals(choice.app)).count();
+            if (count > 0) text(body, notificationCount(count), 15, appearance.muted, false);
+            for (Map.Entry<StatusBarNotification, Selection> entry : available.entrySet()) {
                 StatusBarNotification item = entry.getKey();
                 Selection choice = entry.getValue();
                 if (choice.group == null && openApp.equals(choice.app)) {
                     notificationCard(item, choice, presets);
-                    found = true;
                 }
             }
-            if (!found) text(body, "Aucune notification à reporter pour cette application.", 16, MUTED, false);
+            if (count == 0) text(body, "Aucune notification à reporter pour cette application.", 16, appearance.muted, false);
         } catch (RuntimeException unavailable) {
-            text(body, "Liste momentanément indisponible.", 16, INK, false);
+            text(body, "Liste momentanément indisponible.", 16, appearance.text, false);
             body.addView(button("Actualiser", false, v -> render()));
         }
     }
 
     private void renderSettings() {
-        body.addView(button("Retour aux notifications", false, v -> showSettings(false)));
-        text(body, "Paramètres", 26, INK, true);
+        body.addView(quietButton("Retour aux notifications", v -> showSettings(false)));
+        text(body, "Paramètres", 26, appearance.text, true);
         AppChoices rules = new AppChoices(this);
         LinearLayout apps = panel();
-        text(apps, "Applications et accès", 19, INK, true);
+        text(apps, "Applications et accès", 19, appearance.text, true);
         apps.addView(button("Applications autorisées · " + rules.apps.size(), false, v -> chooseApps(false)));
         Button groups = button("Report groupé · " + rules.groups.size(), false, v -> chooseApps(true));
         groups.setEnabled(!rules.apps.isEmpty());
@@ -248,19 +300,22 @@ public final class MainActivity extends Activity {
         apps.addView(button("Gérer l’accès aux notifications", false, v -> settings()));
 
         LinearLayout timing = panel();
-        text(timing, "Durées de report", 19, INK, true);
+        text(timing, "Durées de report", 19, appearance.text, true);
         timing.addView(button("Personnaliser les trois durées", false, v -> chooseDurations()));
         ReportService service = ReportService.connected;
         if (service != null && service.hasSound()) {
             LinearLayout sound = panel();
-            text(sound, "Rappels sonores", 19, INK, true);
+            text(sound, "Rappels sonores", 19, appearance.text, true);
             sound.addView(button("Couper les rappels sonores en attente", false, v -> service.disableSounds()));
         }
         LinearLayout shortcuts = panel();
-        text(shortcuts, "Depuis le volet", 18, INK, true);
+        text(shortcuts, "Depuis le volet", 18, appearance.text, true);
         Switch shadeShortcut = new Switch(this);
         shadeShortcut.setText("Notification de raccourci");
         shadeShortcut.setMinHeight(dp(48));
+        shadeShortcut.setThumbTintList(new ColorStateList(
+                new int[][]{new int[]{android.R.attr.state_checked}, new int[0]},
+                new int[]{appearance.accentText, appearance.outline}));
         shadeShortcut.setChecked(ShadeShortcut.requested(this));
         shadeShortcut.setOnCheckedChangeListener((view, enabled) -> {
             if (enabled && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
@@ -271,7 +326,7 @@ public final class MainActivity extends Activity {
             }
         });
         shortcuts.addView(shadeShortcut);
-        text(shortcuts, "Ouvre cette liste depuis une notification silencieuse quand un report est possible.", 15, MUTED, false);
+        text(shortcuts, "Ouvre cette liste depuis une notification silencieuse quand un report est possible.", 15, appearance.muted, false);
         if (ShadeShortcut.requested(this)
                 && !getSystemService(NotificationManager.class).areNotificationsEnabled()) {
             shortcuts.addView(button("Autoriser les notifications de Reporter", false, v ->
@@ -279,6 +334,90 @@ public final class MainActivity extends Activity {
                             .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()))));
         }
         shortcuts.addView(button("Ajouter le bouton Reporter", false, v -> addTile()));
+
+        LinearLayout style = panel();
+        text(style, "Apparence", 19, appearance.text, true);
+        style.addView(button("Thème · " + appearance.mode.label, false, v -> chooseTheme()));
+        style.addView(button("Couleur d’accentuation", false, v -> chooseAccent()));
+    }
+
+    private void chooseTheme() {
+        Appearance.Mode[] modes = Appearance.Mode.values();
+        String[] labels = new String[modes.length];
+        for (int i = 0; i < modes.length; i++) labels[i] = modes[i].label;
+        dialog = new AlertDialog.Builder(this).setTitle("Thème")
+                .setSingleChoiceItems(labels, appearance.mode.ordinal(), (d, i) -> {
+                    d.dismiss();
+                    if (modes[i] != appearance.mode) {
+                        Appearance.save(this, modes[i], appearance.accent);
+                        recreate();
+                    }
+                }).setNegativeButton("Annuler", null).create();
+        showDialog(dialog);
+    }
+
+    private void chooseAccent() {
+        LinearLayout content = column(18);
+        TextView preview = text(content, "", 18, appearance.text, true);
+        preview.setGravity(Gravity.CENTER);
+        preview.setMinHeight(dp(56));
+        String[] names = {"Rouge", "Vert", "Bleu"};
+        SeekBar[] sliders = new SeekBar[names.length];
+        TextView[] values = new TextView[names.length];
+        for (int i = 0; i < names.length; i++) {
+            values[i] = text(content, names[i], 15, appearance.text, true);
+            SeekBar slider = new SeekBar(this);
+            slider.setMax(255);
+            slider.setMinHeight(dp(48));
+            slider.setContentDescription(names[i]);
+            slider.setProgressTintList(ColorStateList.valueOf(appearance.accentText));
+            slider.setThumbTintList(ColorStateList.valueOf(appearance.accentText));
+            content.addView(slider);
+            sliders[i] = slider;
+        }
+        Runnable updatePreview = () -> {
+            int rgb = sliderColor(sliders);
+            Appearance previewColors = new Appearance(appearance.mode, rgb, appearance.dark);
+            preview.setText(String.format(Locale.ROOT, "#%06X", rgb & 0xffffff));
+            preview.setTextColor(previewColors.onAccent);
+            GradientDrawable background = shape(rgb, 10);
+            background.setStroke(dp(1), appearance.outline);
+            preview.setBackground(background);
+            for (int i = 0; i < names.length; i++) {
+                values[i].setText(names[i] + " · " + sliders[i].getProgress());
+            }
+        };
+        SeekBar.OnSeekBarChangeListener listener = new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int value, boolean fromUser) { updatePreview.run(); }
+            @Override public void onStartTrackingTouch(SeekBar bar) {}
+            @Override public void onStopTrackingTouch(SeekBar bar) {}
+        };
+        for (SeekBar slider : sliders) slider.setOnSeekBarChangeListener(listener);
+        setSliderColor(sliders, appearance.accent);
+        updatePreview.run();
+        ScrollView form = new ScrollView(this);
+        form.addView(content);
+        AlertDialog picker = new AlertDialog.Builder(this).setTitle("Couleur d’accentuation · RVB")
+                .setView(form).setNegativeButton("Annuler", null).setNeutralButton("Réinitialiser", null)
+                .setPositiveButton("Enregistrer", (d, i) -> {
+                    Appearance.save(this, appearance.mode, sliderColor(sliders));
+                    appearance = Appearance.read(this);
+                    render();
+                }).create();
+        dialog = picker;
+        showDialog(picker);
+        picker.getButton(AlertDialog.BUTTON_NEUTRAL)
+                .setOnClickListener(v -> setSliderColor(sliders, Appearance.DEFAULT_ACCENT));
+    }
+
+    private int sliderColor(SeekBar[] sliders) {
+        return Color.rgb(sliders[0].getProgress(), sliders[1].getProgress(), sliders[2].getProgress());
+    }
+
+    private void setSliderColor(SeekBar[] sliders, int color) {
+        sliders[0].setProgress(Color.red(color));
+        sliders[1].setProgress(Color.green(color));
+        sliders[2].setProgress(Color.blue(color));
     }
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions,
@@ -317,18 +456,19 @@ public final class MainActivity extends Activity {
         Map<String, String> searchKeys = new HashMap<>();
         for (String app : apps) searchKeys.put(app, searchable(labels.get(app) + " " + app));
         LinearLayout header = column(14);
-        text(header, grouped ? "Report groupé" : "Applications autorisées", 20, INK, true);
+        text(header, grouped ? "Report groupé" : "Applications autorisées", 20, appearance.text, true);
         String help = grouped ? "Afficher une carte par application et autoriser le report de plusieurs notifications à la fois."
                 : "Décochez une application pour retirer aussi le report groupé. Les nouvelles applications resteront décochées.";
-        text(header, apps.isEmpty() ? "Aucune application disponible." : help, 14, MUTED, false);
+        text(header, apps.isEmpty() ? "Aucune application disponible." : help, 14, appearance.muted, false);
         EditText search = new EditText(this);
         search.setSingleLine(true);
         search.setHint("Rechercher une application");
         search.setInputType(InputType.TYPE_CLASS_TEXT);
+        search.setBackgroundTintList(ColorStateList.valueOf(appearance.accentText));
         header.addView(search);
         LinearLayout bulk = row();
         header.addView(bulk);
-        TextView empty = text(header, "Aucun résultat", 14, MUTED, false);
+        TextView empty = text(header, "Aucun résultat", 14, appearance.muted, false);
         AlertDialog picker = new AlertDialog.Builder(this).setCustomTitle(header)
                 .setMultiChoiceItems(new String[0], null, (d, index, enabled) -> {
                     String app = visibleApps.get(index);
@@ -342,10 +482,19 @@ public final class MainActivity extends Activity {
                     render();
                 }).create();
         ListView list = picker.getListView();
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_multiple_choice);
+        ArrayAdapter<String> adapter = new ArrayAdapter<String>(this, android.R.layout.simple_list_item_multiple_choice) {
+            @Override public View getView(int position, View view, ViewGroup parent) {
+                CheckedTextView row = (CheckedTextView) super.getView(position, view, parent);
+                row.setCheckMarkTintList(ColorStateList.valueOf(appearance.accentText));
+                return row;
+            }
+        };
+        int queryIndex = grouped ? 1 : 0;
+        search.setText(appQueries[queryIndex]);
         adapter.setNotifyOnChange(false);
         Runnable applySearch = () -> {
             String query = searchable(search.getText().toString().trim());
+            appQueries[queryIndex] = search.getText().toString();
             visibleApps.clear();
             adapter.clear();
             list.clearChoices();
@@ -360,6 +509,9 @@ public final class MainActivity extends Activity {
                 list.setItemChecked(i, selected.contains(visibleApps.get(i)));
             }
             empty.setVisibility(visibleApps.isEmpty() ? View.VISIBLE : View.GONE);
+            ((Button) bulk.getChildAt(0)).setText(query.isEmpty() ? "Tout sélectionner" : "Cocher les résultats");
+            ((Button) bulk.getChildAt(1)).setText(query.isEmpty() ? "Tout désélectionner" : "Décocher les résultats");
+            for (int i = 0; i < bulk.getChildCount(); i++) bulk.getChildAt(i).setEnabled(!visibleApps.isEmpty());
         };
         for (boolean enable : new boolean[]{true, false}) {
             Button button = button(enable ? "Tout sélectionner" : "Tout désélectionner", false, v -> {
@@ -371,7 +523,7 @@ public final class MainActivity extends Activity {
             bulk.addView(button, new LinearLayout.LayoutParams(0, -2, 1));
         }
         dialog = picker;
-        picker.show();
+        showDialog(picker);
         WindowManager.LayoutParams window = picker.getWindow().getAttributes();
         // AlertDialog can mark a custom title as non-editable before its views are installed.
         window.flags &= ~WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM;
@@ -403,7 +555,7 @@ public final class MainActivity extends Activity {
 
     private void chooseDurations() {
         LinearLayout content = column(16);
-        text(content, "De 1 seconde à 3 jours par bouton", 15, MUTED, false);
+        text(content, "De 1 seconde à 3 jours par bouton", 15, appearance.muted, false);
         ReportDurations.Preset[] current = ReportDurations.read(this);
         EditText[] fields = new EditText[current.length];
         Spinner[] units = new Spinner[current.length];
@@ -413,9 +565,10 @@ public final class MainActivity extends Activity {
         for (int i = 0; i < fields.length; i++) {
             EditText field = new EditText(this);
             field.setId(View.generateViewId());
-            TextView label = text(content, "Bouton " + (i + 1), 15, INK, true);
+            TextView label = text(content, "Bouton " + (i + 1), 15, appearance.text, true);
             label.setLabelFor(field.getId());
             field.setInputType(InputType.TYPE_CLASS_NUMBER);
+            field.setBackgroundTintList(ColorStateList.valueOf(appearance.accentText));
             field.setFilters(new InputFilter[]{new InputFilter.LengthFilter(6)});
             field.setText(Integer.toString(current[i].value));
             Spinner unit = new Spinner(this, Spinner.MODE_DROPDOWN);
@@ -437,7 +590,7 @@ public final class MainActivity extends Activity {
                 .setNeutralButton("Réinitialiser", null)
                 .setPositiveButton("Enregistrer", null).create();
         dialog = picker;
-        picker.show();
+        showDialog(picker);
         picker.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
             ReportDurations.Preset[] defaults = ReportDurations.defaults();
             for (int i = 0; i < fields.length; i++) {
@@ -466,27 +619,33 @@ public final class MainActivity extends Activity {
         String app = nameOf(choice.app);
         LinearLayout card = panel();
         String time = CLOCK.format(Instant.ofEpochMilli(item.getPostTime()).atZone(ZoneId.systemDefault()));
-        text(card, app + "  ·  " + time, 14, GREEN, true).setMaxLines(1);
+        text(card, app + "  ·  " + time, 14, appearance.accentText, true).setMaxLines(1);
         Notification n = item.getNotification();
         String title = preview(n, Notification.EXTRA_TITLE);
         String message = preview(n, Notification.EXTRA_TEXT);
         if (title.isEmpty() && message.isEmpty()) title = "Aperçu indisponible";
-        if (!title.isEmpty()) text(card, title, 18, INK, true).setMaxLines(2);
-        if (!message.isEmpty()) text(card, message, 15, MUTED, false).setMaxLines(2);
+        if (!title.isEmpty()) text(card, title, 18, appearance.text, true).setMaxLines(2);
+        if (!message.isEmpty()) text(card, message, 15, appearance.muted, false).setMaxLines(2);
         reportActions(card, choice, presets);
     }
 
     private void applicationCard(String app, int count, Selection batch, ReportDurations.Preset[] presets) {
         LinearLayout card = panel();
-        card.addView(button(nameOf(app) + " · " + count + " notifications", false, v -> navigate(false, app)));
+        String title = nameOf(app) + " · " + notificationCount(count);
+        Button details = quietButton(title + "  ›", v -> navigate(false, app));
+        details.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        details.setContentDescription("Ouvrir le détail de " + title);
+        card.addView(details);
         if (batch == null) {
-            text(card, "Report individuel uniquement", 14, MUTED, false);
+            text(card, "Report individuel uniquement", 14, appearance.muted, false);
             return;
         }
-        if (batch.members.size() < count) {
-            text(card, batch.members.size() + " notifications disponibles pour le report groupé", 14, MUTED, false);
-        }
+        text(card, "Reporter " + notificationCount(batch.members.size()), 14, appearance.muted, true);
         reportActions(card, batch, presets);
+    }
+
+    private String notificationCount(long count) {
+        return count + (count == 1 ? " notification" : " notifications");
     }
 
     private void reportActions(LinearLayout card, Selection choice, ReportDurations.Preset[] presets) {
@@ -514,7 +673,8 @@ public final class MainActivity extends Activity {
     }
 
     private void pickDay(Selection choice) {
-        Schedule.Window window = reportWindow(choice, ZonedDateTime.now());
+        ZonedDateTime now = ZonedDateTime.now();
+        Schedule.Window window = reportWindow(choice, now);
         List<LocalDate> dates = window.days();
         if (dates.isEmpty()) {
             showReportLimit(choice.maximumDelay(System.currentTimeMillis()));
@@ -524,11 +684,14 @@ public final class MainActivity extends Activity {
         for (int i = 0; i < dates.size(); i++) {
             LocalDate date = dates.get(i);
             labels[i] = RETURN_DAY.format(date);
+            if (date.equals(now.toLocalDate())) labels[i] = "Aujourd’hui · " + labels[i];
+            else if (date.equals(now.toLocalDate().plusDays(1))) labels[i] = "Demain · " + labels[i];
             if (date.equals(window.last.toLocalDate())) labels[i] += " · jusqu’à " + CLOCK.format(window.last);
         }
         dialog = new AlertDialog.Builder(this).setTitle("Choisir la date du retour")
                 .setItems(labels, (d, index) -> pickTime(choice, dates.get(index)))
-                .setNegativeButton("Annuler", null).show();
+                .setNegativeButton("Annuler", null).create();
+        showDialog(dialog);
     }
 
     private void pickTime(Selection choice, LocalDate day) {
@@ -552,7 +715,8 @@ public final class MainActivity extends Activity {
                 String[] labels = times.stream().map(RETURN_TIME::format).toArray(String[]::new);
                 dialog = new AlertDialog.Builder(this).setTitle("Choisir le fuseau du retour")
                         .setItems(labels, (d, index) -> confirm(choice, 0, times.get(index), null))
-                        .setNegativeButton("Annuler", null).show();
+                        .setNegativeButton("Annuler", null).create();
+                showDialog(dialog);
             } else {
                 String message = updated.days().contains(day)
                         ? "Choisissez une heure valide entre " + CLOCK.format(updated.startOf(day))
@@ -561,13 +725,14 @@ public final class MainActivity extends Activity {
                 dialog = new AlertDialog.Builder(this).setTitle("Heure indisponible")
                         .setMessage(message).setPositiveButton("Changer l’heure", (d, which) -> pickTime(choice, day))
                         .setNeutralButton("Changer la date", (d, which) -> pickDay(choice))
-                        .setNegativeButton("Annuler", null).show();
+                        .setNegativeButton("Annuler", null).create();
+                showDialog(dialog);
             }
         }, initial.getHour(), initial.getMinute(), true);
         picker.setTitle(RETURN_DAY.format(day) + " · " + CLOCK.format(start) + " à " + CLOCK.format(end));
         picker.setButton(AlertDialog.BUTTON_NEUTRAL, "Changer la date", (d, which) -> pickDay(choice));
         dialog = picker;
-        picker.show();
+        showDialog(picker);
     }
 
     private void confirm(Selection choice, long duration, ZonedDateTime target, String label) {
@@ -576,15 +741,17 @@ public final class MainActivity extends Activity {
                 "le " + target.format(RETURN_TIME);
         String subject = choice.grouped() ? "les " + choice.members.size() + " notifications sélectionnées"
                 : "cette notification";
-        text(content, "Revoir " + subject + " " + pretty + " ?", 21, INK, true);
-        text(content, nameOf(choice.app), 16, GREEN, true);
-        text(content, "Android gère le retour. La notification peut être perdue si l’application la retire ou si le téléphone redémarre.", 15, MUTED, false);
+        text(content, "Reporter " + subject + " ?", 21, appearance.text, true);
+        text(content, nameOf(choice.app), 16, appearance.accentText, true);
+        text(content, "Android gère le retour. La notification peut être perdue si l’application la retire ou si le téléphone redémarre.", 15, appearance.muted, false);
         CheckBox sound = new CheckBox(this);
+        sound.setButtonTintList(ColorStateList.valueOf(appearance.accentText));
         sound.setText("Son de rappel si le retour est silencieux");
-        sound.setTextColor(INK);
+        sound.setTextColor(appearance.text);
         sound.setMinHeight(dp(48));
         content.addView(sound);
-        text(content, "Facultatif, même pour un canal silencieux. Une vibration peut suffire à éviter le rappel. Respecte le mode silencieux et Ne pas déranger.", 14, MUTED, false);
+        text(content, "Facultatif, même pour un canal silencieux. Une vibration peut suffire à éviter le rappel. Respecte le mode silencieux et Ne pas déranger.", 14, appearance.muted, false);
+        text(content, "Retour " + pretty, 16, appearance.text, true);
         ScrollView scroll = new ScrollView(this);
         scroll.addView(content);
         dialog = new AlertDialog.Builder(this).setView(scroll)
@@ -606,7 +773,7 @@ public final class MainActivity extends Activity {
                     toast("Report impossible. Vérifiez l’heure et la sélection.");
                     render();
                 }).create();
-        dialog.show();
+        showDialog(dialog);
     }
 
     private void showReportLimit(long maximum) {
@@ -620,7 +787,8 @@ public final class MainActivity extends Activity {
             message = "Délai maximal disponible au moment du refus\n" + length;
         }
         dialog = new AlertDialog.Builder(this).setTitle("Durée de report indisponible")
-                .setMessage(message).setPositiveButton("OK", null).show();
+                .setMessage(message).setPositiveButton("OK", null).create();
+        showDialog(dialog);
     }
 
     private void settings() {
@@ -664,13 +832,12 @@ public final class MainActivity extends Activity {
     }
 
     private LinearLayout panel() {
-        LinearLayout layout = column(16);
-        GradientDrawable background = new GradientDrawable();
-        background.setCornerRadius(dp(22));
-        background.setColor(WHITE);
+        LinearLayout layout = column(13);
+        GradientDrawable background = shape(appearance.surface, 16);
+        background.setStroke(dp(1), appearance.outline);
         layout.setBackground(background);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
-        params.setMargins(0, dp(12), 0, dp(10));
+        params.setMargins(0, dp(7), 0, dp(7));
         body.addView(layout, params);
         return layout;
     }
@@ -680,7 +847,7 @@ public final class MainActivity extends Activity {
         view.setText(value);
         view.setTextColor(color);
         view.setTextSize(size);
-        view.setPadding(0, dp(4), 0, dp(8));
+        view.setPadding(0, dp(2), 0, dp(5));
         view.setEllipsize(TextUtils.TruncateAt.END);
         if (bold) view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         parent.addView(view);
@@ -688,15 +855,48 @@ public final class MainActivity extends Activity {
     }
 
     private Button button(String title, boolean primary, View.OnClickListener listener) {
+        return control(title, primary ? appearance.onAccent : appearance.accentText,
+                primary ? appearance.accent : appearance.subtle, listener);
+    }
+
+    private Button quietButton(String title, View.OnClickListener listener) {
+        return control(title, appearance.accentText, Color.TRANSPARENT, listener);
+    }
+
+    private Button control(String title, int foreground, int fill, View.OnClickListener listener) {
         Button view = new Button(this);
         view.setAllCaps(false);
         view.setText(title);
         view.setTextSize(15);
-        view.setTextColor(primary ? WHITE : GREEN);
-        view.setBackgroundTintList(ColorStateList.valueOf(primary ? GREEN : MINT));
-        view.setMinHeight(dp(52));
+        view.setTextColor(new ColorStateList(
+                new int[][]{new int[]{-android.R.attr.state_enabled}, new int[0]},
+                new int[]{appearance.muted, foreground}));
+        GradientDrawable background = shape(fill, 10);
+        if (fill == appearance.accent) background.setStroke(dp(1), appearance.outline);
+        int ripple = (foreground & 0xffffff) | 0x28000000;
+        view.setStateListAnimator(null);
+        view.setBackground(new RippleDrawable(ColorStateList.valueOf(ripple), background, shape(Color.WHITE, 10)));
+        view.setPadding(dp(9), dp(5), dp(9), dp(5));
+        view.setMinWidth(0);
+        view.setMinHeight(dp(48));
         view.setOnClickListener(listener);
         return view;
+    }
+
+    private GradientDrawable shape(int color, int radius) {
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(color);
+        background.setCornerRadius(dp(radius));
+        return background;
+    }
+
+    private void showDialog(AlertDialog picker) {
+        picker.show();
+        for (int role : new int[]{AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE,
+                AlertDialog.BUTTON_NEUTRAL}) {
+            Button action = picker.getButton(role);
+            if (action != null) action.setTextColor(appearance.accentText);
+        }
     }
 
     private void toast(String message) {

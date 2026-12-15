@@ -2,7 +2,7 @@
 
 État du 15 décembre 2026. Cible demandée, Samsung Galaxy S23 FE sous Android 16 et One UI 8.5.
 
-**27 tests JVM réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2. Les trois APK sont compilés, alignés et signés. Le report natif et un essai avec Reporter 0.3 ont été confirmés par l’utilisateur sur le Galaxy. La sonde d’accessibilité a uniquement été compilée et son manifeste vérifié. Elle n’a été ni activée ni exécutée.
+**29 tests JVM réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2. Les trois APK sont compilés, alignés et signés. Le report natif et un essai avec Reporter 0.3 ont été confirmés par l’utilisateur sur le Galaxy. La sonde d’accessibilité a uniquement été compilée et son manifeste vérifié. Elle n’a été ni activée ni exécutée.
 
 ## Environnement et portée
 
@@ -29,7 +29,7 @@ Sur le Galaxy S23 FE (SM-S711B), ADB a installé Reporter après autorisation du
 | Verrouillage | Le verrou simulé bloque toute nouvelle demande dans Reporter | Visibilité, son et action de la carte de retour sur écran verrouillé |
 | Redémarrage et historique | Lecture du code AOSP | Retour et apparence dans l’historique sur One UI |
 
-Les [24 tests de Reporter](tests/ReporterTest.java) et les [3 tests de Fictives](tests/FictivesTest.java) ont réussi. Dans la 0.6 corrigée, les tests vérifient le focus des deux champs de recherche et les propriétés de fenêtre nécessaires au clavier. Ils vérifient aussi le regroupement de notifications de différents groupes Android dans la même application, l’exclusion d’un autre émetteur et des groupes Android protégés, la validation avant report et le maintien des actions individuelles.
+Les [26 tests de Reporter](tests/ReporterTest.java) et les [3 tests de Fictives](tests/FictivesTest.java) ont réussi. Dans la 0.6 corrigée, les tests vérifient le focus des deux champs de recherche et les propriétés de fenêtre nécessaires au clavier. Ils vérifient aussi le regroupement de notifications de différents groupes Android dans la même application, l’exclusion d’un autre émetteur et des groupes Android protégés, la validation avant report et le maintien des actions individuelles. Pour la 0.7, ils couvrent la restauration du défilement au retour d’un groupe, la sauvegarde du thème et de l’accent, ainsi qu’un contraste d’au moins 4,5 pour les libellés avec les accents testés en clair et en sombre.
 
 ## Comportement documenté et limites
 
@@ -93,10 +93,12 @@ Le code interne 13 ajoute le choix de l’unité pour chaque durée personnalis�
 
 Le code interne 14 affiche les dates disponibles avant le cadran horaire. L’APK a été installé et ouvert sur le Galaxy. Les tests JVM suivent le parcours jusqu’à la confirmation d’un report le troisième jour. Ils vérifient aussi qu’une échéance au-delà de 72 h est refusée et qu’une expiration plus proche réduit la fenêtre de choix. Le parcours tactile reste à vérifier sur One UI.
 
+Reporter 0.7, code interne 15, a été installé et ouvert sur le Galaxy. Le rendu des thèmes, le sélecteur RVB et les tailles de texte restent à vérifier visuellement sur One UI.
+
 Les trois signatures APK v3 et les alignements sur 4 octets ont été vérifiés. Les manifestes compilés ciblent l’API 36 et désactivent la sauvegarde. Aucun APK ne déclare l’accès Internet. Reporter contient le service d’écoute et la tuile. Reporter demande `POST_NOTIFICATIONS` à l’activation du raccourci. Fictives utilise cette permission pour publier les cartes de test. Seule la sonde déclare un service d’accessibilité.
 
 | APK | Empreinte SHA-256 du fichier fourni |
 |---|---|
-| Reporter-test.apk | `1139A449E791BF06175E65DB8D919C570B4C8DF40CF4F1D7C376F77EA87ACDC4` |
+| Reporter-test.apk | `18DD92212CF6899B69AA49A3A213F171DC4EC5CA0150F9E87A49412ECDF9B480` |
 | Fictives-test.apk | `83D6FB0C75B068D5680991A6C532C567A515106D0C1C2A17F39E2F282BB57C96` |
 | Sonde-test.apk | `996163768EDB9DEEA260CF75EC880C662A85A5AB9B3BDBCBC87E34565723BE53` |
