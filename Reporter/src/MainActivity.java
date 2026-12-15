@@ -8,6 +8,8 @@ import android.app.Notification;
 import android.app.NotificationManager;
 import android.app.StatusBarManager;
 import android.app.TimePickerDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -453,12 +455,30 @@ public final class MainActivity extends Activity {
 
     private void chooseAccent() {
         LinearLayout content = column(18);
-        TextView preview = text(content, "", 18, appearance.text, true);
+        LinearLayout hexRow = row();
+        content.addView(hexRow);
+        EditText preview = new EditText(this);
+        preview.setSingleLine(true);
+        preview.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        preview.setContentDescription("Code couleur hexadécimal");
+        preview.setHint("#RRGGBB");
+        preview.setTextSize(18);
         preview.setGravity(Gravity.CENTER);
         preview.setMinHeight(dp(56));
+        preview.setSelectAllOnFocus(true);
+        hexRow.addView(preview, new LinearLayout.LayoutParams(0, -2, 1));
+        Button copy = button("Copier", false, v -> {
+            Integer color = readAccentCode(preview);
+            if (color != null) getSystemService(ClipboardManager.class)
+                    .setPrimaryClip(ClipData.newPlainText("Couleur d’accentuation", accentCode(color)));
+        });
+        copy.setContentDescription("Copier le code couleur");
+        LinearLayout.LayoutParams copySize = new LinearLayout.LayoutParams(-2, -2);
+        copySize.setMarginStart(dp(8));
+        hexRow.addView(copy, copySize);
         String[] names = {"Rouge", "Vert", "Bleu"};
         SeekBar[] sliders = new SeekBar[names.length];
-        Button[] swatches = accentSwatches(content, sliders);
+        Button[] swatches = accentSwatches(content, color -> preview.setText(accentCode(color)));
         text(content, "Ajuster la couleur · RVB", 15, appearance.text, true).setAccessibilityHeading(true);
         TextView[] values = new TextView[names.length];
         for (int i = 0; i < names.length; i++) {
@@ -475,7 +495,6 @@ public final class MainActivity extends Activity {
         Runnable updatePreview = () -> {
             int rgb = sliderColor(sliders);
             Appearance previewColors = new Appearance(appearance.mode, rgb, appearance.dark);
-            preview.setText(String.format(Locale.ROOT, "#%06X", rgb & 0xffffff));
             preview.setTextColor(previewColors.onAccent);
             GradientDrawable background = shape(rgb, 10);
             background.setStroke(dp(1), appearance.outline);
@@ -490,30 +509,76 @@ public final class MainActivity extends Activity {
                 values[i].setText(names[i] + " · " + sliders[i].getProgress());
             }
         };
+        setSliderColor(sliders, appearance.accent);
+        preview.setText(accentCode(appearance.accent));
+        boolean[] updatingSliders = {false};
+        preview.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable input) {
+                preview.setError(null);
+                Integer color = parseAccentCode(input.toString());
+                if (color == null || color == sliderColor(sliders)) return;
+                updatingSliders[0] = true;
+                setSliderColor(sliders, color);
+                updatingSliders[0] = false;
+                updatePreview.run();
+            }
+        });
         SeekBar.OnSeekBarChangeListener listener = new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar bar, int value, boolean fromUser) { updatePreview.run(); }
+            @Override public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
+                if (updatingSliders[0]) return;
+                preview.setText(accentCode(sliderColor(sliders)));
+                updatePreview.run();
+            }
             @Override public void onStartTrackingTouch(SeekBar bar) {}
             @Override public void onStopTrackingTouch(SeekBar bar) {}
         };
         for (SeekBar slider : sliders) slider.setOnSeekBarChangeListener(listener);
-        setSliderColor(sliders, appearance.accent);
         updatePreview.run();
         ScrollView form = new ScrollView(this);
         form.addView(content);
         AlertDialog picker = new AlertDialog.Builder(this).setTitle("Couleur d’accentuation")
                 .setView(form).setNegativeButton("Annuler", null).setNeutralButton("Réinitialiser", null)
-                .setPositiveButton("Enregistrer", (d, i) -> {
-                    Appearance.save(this, appearance.mode, sliderColor(sliders));
-                    appearance = Appearance.read(this);
-                    render();
-                }).create();
+                .setPositiveButton("Enregistrer", null).create();
+        picker.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
+                | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        content.setFocusableInTouchMode(true);
+        content.requestFocus();
         dialog = picker;
         showDialog(picker);
         picker.getButton(AlertDialog.BUTTON_NEUTRAL)
-                .setOnClickListener(v -> setSliderColor(sliders, Appearance.DEFAULT_ACCENT));
+                .setOnClickListener(v -> preview.setText(accentCode(Appearance.DEFAULT_ACCENT)));
+        picker.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            Integer color = readAccentCode(preview);
+            if (color == null) return;
+            Appearance.save(this, appearance.mode, color);
+            appearance = Appearance.read(this);
+            picker.dismiss();
+            render();
+        });
     }
 
-    private Button[] accentSwatches(LinearLayout content, SeekBar[] sliders) {
+    private static String accentCode(int color) {
+        return String.format(Locale.ROOT, "#%06X", color & 0xffffff);
+    }
+
+    private static Integer parseAccentCode(String input) {
+        String hex = input.trim();
+        if (!hex.matches("#?[0-9a-fA-F]{6}")) return null;
+        return Color.parseColor(hex.startsWith("#") ? hex : "#" + hex);
+    }
+
+    private static Integer readAccentCode(EditText preview) {
+        Integer color = parseAccentCode(preview.getText().toString());
+        if (color == null) {
+            preview.requestFocus();
+            preview.setError("Saisissez six chiffres hexadécimaux, par exemple #00695E.");
+        }
+        return color;
+    }
+
+    private Button[] accentSwatches(LinearLayout content, java.util.function.IntConsumer selectColor) {
         text(content, "Couleurs prédéfinies", 15, appearance.text, true).setAccessibilityHeading(true);
         Button[] swatches = new Button[ACCENT_PRESETS.length];
         int columns = 4;
@@ -525,7 +590,7 @@ public final class MainActivity extends Activity {
             for (int i = start; i < start + columns; i++) {
                 int color = ACCENT_PRESETS[i];
                 int foreground = new Appearance(appearance.mode, color, appearance.dark).onAccent;
-                Button swatch = control("", foreground, color, v -> setSliderColor(sliders, color));
+                Button swatch = control("", foreground, color, v -> selectColor.accept(color));
                 swatch.setContentDescription(ACCENT_PRESET_NAMES[i]);
                 swatch.setTextSize(21);
                 GradientDrawable fill = shape(color, 10);

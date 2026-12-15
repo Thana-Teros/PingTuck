@@ -492,6 +492,33 @@ public class ReporterTest {
         assertEquals(0xff4d46a0, Appearance.read(service).accent);
     }
 
+    @Test public void hexAccentCanBePastedCopiedAndValidatedBeforeSaving() {
+        View root = launch().getWindow().getDecorView();
+        find(root, "Paramètres").performClick();
+        find(root, "Couleur d’accentuation").performClick();
+        AlertDialog picker = ShadowAlertDialog.getLatestAlertDialog();
+        View form = picker.getWindow().getDecorView();
+        EditText hex = (EditText) find(form, "#00695E");
+        android.content.ClipboardManager clipboard = service.getSystemService(android.content.ClipboardManager.class);
+        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Test", "66aaff"));
+        hex.requestFocus();
+        hex.selectAll();
+        assertTrue(hex.onTextContextMenuItem(android.R.id.paste));
+        assertNotNull(find(form, "Bleu · 255"));
+        find(form, "Copier").performClick();
+        assertEquals("#66AAFF", clipboard.getPrimaryClip().getItemAt(0).getText().toString());
+
+        hex.setText("#66AZFF");
+        picker.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        assertTrue(picker.isShowing());
+        assertNotNull(hex.getError());
+        assertEquals(Appearance.DEFAULT_ACCENT, Appearance.read(service).accent);
+
+        hex.setText(" #66aaff ");
+        picker.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        assertEquals(0xff66aaff, Appearance.read(service).accent);
+    }
+
     @Test public void datePickerCanReportOnTheThirdDay() {
         allowIndividuals();
         listener.active = new StatusBarNotification[]{first};
