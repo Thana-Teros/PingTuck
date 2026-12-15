@@ -6,8 +6,8 @@
   <string name="text_000">Zum Fortfahren entsperren</string>
   <string name="text_001">Einstellungen</string>
   <string name="text_002">Wählen Sie aus, wann sie erneut angezeigt werden soll</string>
-  <string name="text_003">Mit dem Zugriff auf Benachrichtigungen kann Reporter den Benachrichtigungsbereich lesen und Android auffordern, die von Ihnen ausgewählte Benachrichtigung zu pausieren.</string>
-  <string name="text_004">Android kann private Nachrichten aus allen Apps teilen. Reporter filtert die Liste basierend auf Ihren Auswahlmöglichkeiten und speichert keine Inhalte. Auf diesem Gerät werden nur Ihre App-Berechtigungen gespeichert.</string>
+  <string name="text_003">Mit dem Benachrichtigungszugriff kann Reporter das Benachrichtigungsfeld lesen und Android bitten, die ausgewählte Benachrichtigung zurückzustellen.</string>
+  <string name="text_004">Android kann private Nachrichten aus allen Apps übermitteln. Reporter filtert die Liste nach Ihrer Auswahl und speichert keine Inhalte. Auf diesem Gerät wird nur Ihre App-Auswahl gespeichert.</string>
   <string name="text_005">Zugriff einrichten</string>
   <string name="text_006">Zurückgestellte Benachrichtigungen</string>
   <string name="text_007">Warten auf Android …</string>
@@ -40,7 +40,7 @@
   <string name="text_034">Keine Benachrichtigungen von dieser App, die Sie verschieben können.</string>
   <string name="text_035">Apps und Zugriff</string>
   <string name="text_036">"Zugelassene Apps · "</string>
-  <string name="text_037">"Gruppen-Snooze · "</string>
+  <string name="text_037">"Gruppenweise zurückstellen · "</string>
   <string name="text_038">Zugriff auf Benachrichtigungen verwalten</string>
   <string name="text_039">Dauer der Zurückstellung</string>
   <string name="text_040">Die drei Zeitdauern anpassen</string>
@@ -85,8 +85,8 @@
   <string name="text_079">Ausgewählt</string>
   <string name="text_080">Gruppenweise zurückstellen</string>
   <string name="text_081">Zugelassene Apps</string>
-  <string name="text_082">Eine Karte pro App anzeigen und das Schlummern mehrerer Benachrichtigungen gleichzeitig zulassen.</string>
-  <string name="text_083">Heben Sie die Auswahl einer App auf, um auch die Gruppenpause zu deaktivieren. Neue Apps bleiben abgewählt.</string>
+  <string name="text_082">Eine Karte pro App anzeigen und das gleichzeitige Zurückstellen mehrerer Benachrichtigungen erlauben.</string>
+  <string name="text_083">Wenn Sie eine App abwählen, wird auch das gruppenweise Zurückstellen für diese App deaktiviert. Neue Apps bleiben abgewählt.</string>
   <string name="text_084">Keine Apps verfügbar.</string>
   <string name="text_085">Apps suchen</string>
   <string name="text_086">Keine Ergebnisse</string>
@@ -99,7 +99,7 @@
   <string name="text_093">"Einheit für Schaltfläche "</string>
   <string name="text_094">"Geben Sie einen Wert von 1 bis "</string>
   <string name="text_095">"Details öffnen für "</string>
-  <string name="text_096">Nur individuelles Pausieren</string>
+  <string name="text_096">Nur einzeln zurückstellen</string>
   <string name="text_097">"Zurückstellen: "</string>
   <string name="text_098">" Benachrichtigung"</string>
   <string name="text_099">" Benachrichtigungen"</string>
@@ -111,7 +111,7 @@
   <string name="text_105">Rückkehrzeitzone auswählen</string>
   <string name="text_106">"Wählen Sie eine gültige Uhrzeit zwischen "</string>
   <string name="text_107">" und "</string>
-  <string name="text_108">Dieses Datum liegt außerhalb des verfügbaren Pausenzeitraums.</string>
+  <string name="text_108">Dieses Datum liegt außerhalb des verfügbaren Zurückstellungszeitraums.</string>
   <string name="text_109">Zeit nicht verfügbar</string>
   <string name="text_110">Uhrzeit ändern</string>
   <string name="text_111">Datum ändern</string>
@@ -127,7 +127,7 @@
   <string name="text_121">"Rückkehr "</string>
   <string name="text_122">Ändern</string>
   <string name="text_123">Zurückstellen nicht möglich. Prüfen Sie Uhrzeit und Auswahl.</string>
-  <string name="text_124">Für diese Auswahl ist derzeit keine Schlummerzeit verfügbar.</string>
+  <string name="text_124">Für diese Auswahl ist derzeit keine Zurückstellungsdauer verfügbar.</string>
   <string name="text_125">weniger als eine Sekunde</string>
   <string name="text_126">Maximal verfügbare Zeit bei Ablehnung\</string>
   <string name="text_127">Dauer der Zurückstellung nicht verfügbar</string>
@@ -183,4 +183,6 @@
   </string-array>
   <string name="confirm_snooze_single">Diese Benachrichtigung zurückstellen?</string>
   <string name="confirm_snooze_group">Die %1$d ausgewählten Benachrichtigungen zurückstellen?</string>
+  <string name="confirm_reschedule_single">Zurückstellung dieser Benachrichtigung ändern?</string>
+  <string name="confirm_reschedule_group">Zurückstellung dieser Gruppe ändern?</string>
 </resources>

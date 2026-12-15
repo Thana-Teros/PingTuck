@@ -162,4 +162,6 @@
     <string-array name="languages"><item>System default</item><item>Français</item><item>English</item><item>Español</item><item>Deutsch</item><item>Italiano</item><item>Português</item></string-array>
     <string name="confirm_snooze_single">Snooze this notification?</string>
     <string name="confirm_snooze_group">Snooze the %1$d selected notifications?</string>
+    <string name="confirm_reschedule_single">Change the snooze for this notification?</string>
+    <string name="confirm_reschedule_group">Change the snooze for this group?</string>
 </resources>

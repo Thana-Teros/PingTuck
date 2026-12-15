@@ -7,13 +7,13 @@
   <string name="text_001">Impostazioni</string>
   <string name="text_002">Scegli quando visualizzarla di nuovo</string>
   <string name="text_003">L\'accesso alle notifiche consente a Reporter di leggere il pannello delle notifiche e di chiedere ad Android di posticipare la notifica che scegli.</string>
-  <string name="text_004">Android potrebbe condividere i messaggi privati di tutte le app. Reporter filtra l\'elenco in base alle tue scelte e non memorizza alcun contenuto. Su questo dispositivo vengono salvate solo le autorizzazioni delle tue app.</string>
+  <string name="text_004">Android può trasmettere messaggi privati da tutte le app. Reporter filtra l\'elenco in base alle tue scelte e non memorizza contenuti. Su questo dispositivo vengono salvate solo le app che hai autorizzato.</string>
   <string name="text_005">Configura l\'accesso</string>
   <string name="text_006">Notifiche posticipate</string>
   <string name="text_007">In attesa di Android…</string>
   <string name="text_008">Riprova</string>
   <string name="text_009">Scegli le app consentite nelle Impostazioni.</string>
-  <string name="text_010">Nessuna notifica da disattivare temporaneamente</string>
+  <string name="text_010">Nessuna notifica da posticipare</string>
   <string name="text_011">Nel pannello di notifica</string>
   <string name="text_012">Qui vengono visualizzate le nuove notifiche idonee. Sono escluse chiamate, sveglie e attività in corso.</string>
   <string name="text_013">Elenco temporaneamente non disponibile.</string>
@@ -29,7 +29,7 @@
   <string name="text_023">Ripristina gruppo</string>
   <string name="text_024">Riattiva ora</string>
   <string name="text_025">Le modifiche individuali non sono disponibili per questa notifica raggruppata.</string>
-  <string name="text_026">Terminare la sospensione?</string>
+  <string name="text_026">Terminare il posticipo?</string>
   <string name="text_027">"Reporter chiede ad Android di ripristinare "</string>
   <string name="text_028">questo gruppo</string>
   <string name="text_029">questa notifica</string>
@@ -40,7 +40,7 @@
   <string name="text_034">Nessuna notifica da posticipare da questa app.</string>
   <string name="text_035">App e accesso</string>
   <string name="text_036">"App consentite · "</string>
-  <string name="text_037">"Disattiva temporaneamente le notifiche del gruppo · "</string>
+  <string name="text_037">"Posticipo di gruppo · "</string>
   <string name="text_038">Gestisci l\'accesso alle notifiche</string>
   <string name="text_039">Durate del posticipo</string>
   <string name="text_040">Personalizza le tre durate</string>
@@ -86,7 +86,7 @@
   <string name="text_080">Posticipa gruppo</string>
   <string name="text_081">App consentite</string>
   <string name="text_082">Mostra una scheda per app e consenti di posticipare più notifiche contemporaneamente.</string>
-  <string name="text_083">Deseleziona un\'app per disattivare anche la sospensione del gruppo. Le nuove app rimangono deselezionate.</string>
+  <string name="text_083">Deseleziona un\'app per disattivare anche il posticipo di gruppo per quell\'app. Le nuove app restano deselezionate.</string>
   <string name="text_084">Nessuna app disponibile.</string>
   <string name="text_085">Cerca app</string>
   <string name="text_086">Nessun risultato</string>
@@ -99,19 +99,19 @@
   <string name="text_093">"Unità per pulsante "</string>
   <string name="text_094">"Inserisci un valore compreso tra 1 e "</string>
   <string name="text_095">"Apri i dettagli per "</string>
-  <string name="text_096">Solo sospensione individuale</string>
+  <string name="text_096">Solo posticipo individuale</string>
   <string name="text_097">"Posticipa "</string>
   <string name="text_098">" notifica"</string>
   <string name="text_099">" notifiche"</string>
   <string name="text_100">Scegli data e ora</string>
   <string name="text_101">"Oggi · "</string>
   <string name="text_102">"Domani · "</string>
-  <string name="text_103">" · fino al "</string>
+  <string name="text_103">" · fino alle "</string>
   <string name="text_104">Scegli la data di ritorno</string>
   <string name="text_105">Scegli il fuso orario di ritorno</string>
   <string name="text_106">"Scegli un orario valido compreso tra le "</string>
   <string name="text_107">" e "</string>
-  <string name="text_108">Questa data non rientra nel periodo di sospensione disponibile.</string>
+  <string name="text_108">Questa data non rientra nel periodo di posticipo disponibile.</string>
   <string name="text_109">Orario non disponibile</string>
   <string name="text_110">Modifica l\'orario</string>
   <string name="text_111">Modifica la data</string>
@@ -145,7 +145,7 @@
   <string name="text_139">Giallo</string>
   <string name="text_140">Grigio ardesia</string>
   <string name="text_141">Nuovo orario di ritorno richiesto ad Android</string>
-  <string name="text_142">Richiesta di ritorno da Android</string>
+  <string name="text_142">Ripristino richiesto ad Android</string>
   <string name="text_143">Posticipato parzialmente. Controlla le notifiche rimanenti.</string>
   <string name="text_144">Posticipo incompleto o non confermato. Controlla la tendina.</string>
   <string name="text_145">Posticipo confermato da Android</string>
@@ -183,4 +183,6 @@
   </string-array>
   <string name="confirm_snooze_single">Posticipare questa notifica?</string>
   <string name="confirm_snooze_group">Posticipare le %1$d notifiche selezionate?</string>
+  <string name="confirm_reschedule_single">Modificare il posticipo di questa notifica?</string>
+  <string name="confirm_reschedule_group">Modificare il posticipo di questo gruppo?</string>
 </resources>

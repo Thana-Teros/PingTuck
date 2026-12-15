@@ -163,4 +163,6 @@
     <string-array name="language_tags" translatable="false"><item></item><item>fr</item><item>en</item><item>es</item><item>de</item><item>it</item><item>pt</item></string-array>
     <string name="confirm_snooze_single">Reporter cette notification ?</string>
     <string name="confirm_snooze_group">Reporter les %1$d notifications sélectionnées ?</string>
+    <string name="confirm_reschedule_single">Modifier le report de cette notification ?</string>
+    <string name="confirm_reschedule_group">Modifier le report de ce groupe ?</string>
 </resources>

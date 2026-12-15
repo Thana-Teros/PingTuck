@@ -7,7 +7,7 @@
   <string name="text_001">Configurações</string>
   <string name="text_002">Escolha quando vê-la novamente</string>
   <string name="text_003">O acesso às notificações permite que o Reporter leia a barra de notificações e peça ao Android para adiar a notificação que você escolher.</string>
-  <string name="text_004">O Android pode compartilhar mensagens privadas de todos os aplicativos. O Reporter filtra a lista com base nas suas escolhas e não armazena nenhum conteúdo. Apenas as permissões do seu aplicativo são salvas neste dispositivo.</string>
+  <string name="text_004">O Android pode compartilhar mensagens privadas de todos os aplicativos. O Reporter filtra a lista conforme suas escolhas e não armazena conteúdo. Apenas os aplicativos que você autorizou são salvos neste dispositivo.</string>
   <string name="text_005">Configurar acesso</string>
   <string name="text_006">Notificações adiadas</string>
   <string name="text_007">Aguardando o Android…</string>
@@ -40,7 +40,7 @@
   <string name="text_034">Não há notificações para adiar neste aplicativo.</string>
   <string name="text_035">Aplicativos e acesso</string>
   <string name="text_036">"Aplicativos permitidos · "</string>
-  <string name="text_037">"Pausar grupo · "</string>
+  <string name="text_037">"Adiamento em grupo · "</string>
   <string name="text_038">Gerenciar acesso às notificações</string>
   <string name="text_039">Durações do adiamento</string>
   <string name="text_040">Personalize as três durações</string>
@@ -86,7 +86,7 @@
   <string name="text_080">Adiar grupo</string>
   <string name="text_081">Aplicativos permitidos</string>
   <string name="text_082">Mostrar um cartão por aplicativo e permitir adiar várias notificações ao mesmo tempo.</string>
-  <string name="text_083">Desmarque um aplicativo para também desativar a pausa de notificações do grupo. Os novos aplicativos permanecem desmarcados.</string>
+  <string name="text_083">Desmarque um aplicativo para desativar também o adiamento em grupo para ele. Os novos aplicativos permanecem desmarcados.</string>
   <string name="text_084">Nenhum aplicativo disponível.</string>
   <string name="text_085">Buscar aplicativos</string>
   <string name="text_086">Nenhum resultado</string>
@@ -99,7 +99,7 @@
   <string name="text_093">"Unidade para o botão "</string>
   <string name="text_094">"Insira um valor de 1 a "</string>
   <string name="text_095">"Abrir detalhes para "</string>
-  <string name="text_096">Apenas pausa individual</string>
+  <string name="text_096">Apenas adiamento individual</string>
   <string name="text_097">"Adiar "</string>
   <string name="text_098">" notificação"</string>
   <string name="text_099">" notificações"</string>
@@ -111,7 +111,7 @@
   <string name="text_105">Escolha o fuso horário de retorno</string>
   <string name="text_106">"Escolha um horário válido entre "</string>
   <string name="text_107">" e "</string>
-  <string name="text_108">Esta data está fora do período de pausa disponível.</string>
+  <string name="text_108">Esta data está fora do período de adiamento disponível.</string>
   <string name="text_109">Horário indisponível</string>
   <string name="text_110">Alterar horário</string>
   <string name="text_111">Alterar data</string>
@@ -183,4 +183,6 @@
   </string-array>
   <string name="confirm_snooze_single">Adiar esta notificação?</string>
   <string name="confirm_snooze_group">Adiar as %1$d notificações selecionadas?</string>
+  <string name="confirm_reschedule_single">Alterar o adiamento desta notificação?</string>
+  <string name="confirm_reschedule_group">Alterar o adiamento deste grupo?</string>
 </resources>

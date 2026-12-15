@@ -7,7 +7,7 @@
   <string name="text_001">Ajustes</string>
   <string name="text_002">Elige cuándo volver a verla</string>
   <string name="text_003">El acceso a las notificaciones permite a Reporter leer el panel de notificaciones y pedirle a Android que posponga la notificación que elijas.</string>
-  <string name="text_004">Android puede compartir mensajes privados de todas las aplicaciones. Reporter filtra la lista en función de tus elecciones y no almacena ningún contenido. Solo se guardan en este dispositivo los permisos de tu aplicación.</string>
+  <string name="text_004">Android puede compartir mensajes privados de todas las aplicaciones. Reporter filtra la lista según tus elecciones y no guarda contenido. Solo se guardan en este dispositivo las aplicaciones que has autorizado.</string>
   <string name="text_005">Configurar el acceso</string>
   <string name="text_006">Notificaciones pospuestas</string>
   <string name="text_007">Esperando a Android...</string>
@@ -29,7 +29,7 @@
   <string name="text_023">Restaurar grupo</string>
   <string name="text_024">Restaurar ahora</string>
   <string name="text_025">Los cambios individuales no están disponibles para esta notificación agrupada.</string>
-  <string name="text_026">¿Finalizar la pausa?</string>
+  <string name="text_026">¿Finalizar el aplazamiento?</string>
   <string name="text_027">"Reporter solicita a Android que vuelva a mostrar "</string>
   <string name="text_028">este grupo</string>
   <string name="text_029">esta notificación</string>
@@ -51,7 +51,7 @@
   <string name="text_045">Abre esta lista desde una notificación silenciosa cuando la opción de posponer está disponible.</string>
   <string name="text_046">Permitir notificaciones de Reporter</string>
   <string name="text_047">Añadir botón de Reporter</string>
-  <string name="text_048">Añade un acceso directo a los ajustes rápidos de Android. Púlselo para abrir Reporter después de desbloquear el dispositivo.</string>
+  <string name="text_048">Añade un acceso directo a los ajustes rápidos de Android. Púlsalo para abrir Reporter después de desbloquear el dispositivo.</string>
   <string name="text_049">Apariencia</string>
   <string name="text_050">"Tema · "</string>
   <string name="text_051">Color de acento</string>
@@ -65,7 +65,7 @@
   <string name="text_059">Ajustar color · RGB</string>
   <string name="text_060">Restablecer</string>
   <string name="text_061">Guardar</string>
-  <string name="text_062">Introduzca seis dígitos hexadecimales, por ejemplo, #00695E.</string>
+  <string name="text_062">Introduce seis dígitos hexadecimales, por ejemplo, #00695E.</string>
   <string name="text_063">Colores predefinidos</string>
   <string name="text_064">Mis colores</string>
   <string name="text_065">"Color personalizado "</string>
@@ -86,7 +86,7 @@
   <string name="text_080">Posponer grupo</string>
   <string name="text_081">Aplicaciones permitidas</string>
   <string name="text_082">Mostrar una tarjeta por aplicación y permitir posponer varias notificaciones a la vez.</string>
-  <string name="text_083">Deselecciona una aplicación para desactivar también la pausa de notificaciones del grupo. Las nuevas aplicaciones permanecen sin seleccionar.</string>
+  <string name="text_083">Deselecciona una aplicación para desactivar también el aplazamiento de sus grupos. Las nuevas aplicaciones permanecen sin seleccionar.</string>
   <string name="text_084">No hay aplicaciones disponibles.</string>
   <string name="text_085">Buscar aplicaciones</string>
   <string name="text_086">No hay resultados</string>
@@ -97,9 +97,9 @@
   <string name="text_091">De 1 segundo a 3 días por botón</string>
   <string name="text_092">"Botón "</string>
   <string name="text_093">"Unidad para el botón "</string>
-  <string name="text_094">"Introduzca un valor de 1 a "</string>
+  <string name="text_094">"Introduce un valor de 1 a "</string>
   <string name="text_095">"Abrir detalles de "</string>
-  <string name="text_096">Solo pausa individual</string>
+  <string name="text_096">Solo aplazamiento individual</string>
   <string name="text_097">"Posponer "</string>
   <string name="text_098">" notificación"</string>
   <string name="text_099">" notificaciones"</string>
@@ -111,7 +111,7 @@
   <string name="text_105">Elige la zona horaria de vuelta</string>
   <string name="text_106">"Elige una hora válida entre las "</string>
   <string name="text_107">" y "</string>
-  <string name="text_108">Esta fecha está fuera del periodo de pausa disponible.</string>
+  <string name="text_108">Esta fecha está fuera del periodo de aplazamiento disponible.</string>
   <string name="text_109">Hora no disponible</string>
   <string name="text_110">Cambiar la hora</string>
   <string name="text_111">Cambiar fecha</string>
@@ -124,7 +124,7 @@
   <string name="text_118">Android gestiona la reactivación. La notificación puede perderse si su aplicación la elimina o si el teléfono se reinicia.</string>
   <string name="text_119">Recordatorio sonoro si la reactivación es silenciosa</string>
   <string name="text_120">Opcional, incluso para un canal en silencio. Una vibración puede impedir el recordatorio. Respeta el modo silencioso y el modo No molestar.</string>
-  <string name="text_121">"Volver "</string>
+  <string name="text_121">"Reaparición "</string>
   <string name="text_122">Cambiar</string>
   <string name="text_123">No se ha podido posponer. Comprueba la hora y la selección.</string>
   <string name="text_124">Actualmente no hay ningún tiempo de posposición disponible para esta selección.</string>
@@ -134,7 +134,7 @@
   <string name="text_128">Busca «Acceso a las notificaciones» en los ajustes.</string>
   <string name="text_129">Botón añadido</string>
   <string name="text_130">Botón ya añadido</string>
-  <string name="text_131">Puede editar los botones de ajustes rápidos manualmente.</string>
+  <string name="text_131">Puedes editar los botones de ajustes rápidos manualmente.</string>
   <string name="text_132">Añade Reporter desde los ajustes rápidos.</string>
   <string name="text_133">Verde original</string>
   <string name="text_134">Verde bosque</string>
@@ -146,7 +146,7 @@
   <string name="text_140">Gris pizarra</string>
   <string name="text_141">Se ha solicitado a Android una nueva hora de retorno</string>
   <string name="text_142">Se ha solicitado a Android que vuelva a mostrar la notificación</string>
-  <string name="text_143">Pausado parcialmente. Comprueba las notificaciones restantes.</string>
+  <string name="text_143">Aplazamiento parcial. Comprueba las notificaciones restantes.</string>
   <string name="text_144">Posposición incompleta o no confirmada. Comprueba el panel de notificaciones.</string>
   <string name="text_145">Aplazamiento confirmado por Android</string>
   <string name="text_146">La notificación ha cambiado. Comprueba el panel de notificaciones.</string>
@@ -183,4 +183,6 @@
   </string-array>
   <string name="confirm_snooze_single">¿Posponer esta notificación?</string>
   <string name="confirm_snooze_group">¿Posponer las %1$d notificaciones seleccionadas?</string>
+  <string name="confirm_reschedule_single">¿Cambiar el aplazamiento de esta notificación?</string>
+  <string name="confirm_reschedule_group">¿Cambiar el aplazamiento de este grupo?</string>
 </resources>
