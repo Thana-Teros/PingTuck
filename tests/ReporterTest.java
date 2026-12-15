@@ -503,9 +503,9 @@ public class ReporterTest {
         assertNotNull(help);
         assertEquals("Aide", help.getContentDescription());
         assertTrue(help.getMinimumWidth() >= 48 * service.getResources().getDisplayMetrics().density);
-        android.widget.Button settings = (android.widget.Button) find(root, "Paramètres");
+        android.widget.ImageButton settings = (android.widget.ImageButton) find(root, "Paramètres");
         assertNotNull(settings);
-        assertNotNull(settings.getCompoundDrawables()[0]);
+        assertNotNull(settings.getDrawable());
         assertTrue(settings.getMinimumWidth() >= 48 * service.getResources().getDisplayMetrics().density);
         help.performClick();
         AlertDialog menu = ShadowAlertDialog.getLatestAlertDialog();
