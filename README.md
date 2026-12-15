@@ -75,9 +75,17 @@ L’option **Son de rappel si le retour est silencieux** est décochée à chaqu
 
 Le téléphone peut perdre un report au redémarrage. L’application source peut aussi actualiser, retirer ou invalider la notification. Le rappel facultatif nécessite que Reporter reste connecté au système. Les essais réels de son et de retour restent à effectuer.
 
+## Consulter ou modifier les reports en cours
+
+Depuis l’accueil, ouvrez **Notifications reportées**. La page affiche le contenu qu’Android expose pour les notifications encore reportées de vos applications autorisées, y compris celles reportées depuis le volet système si Android les transmet. **Modifier le report** permet de choisir une nouvelle date et une nouvelle heure, dans la limite de 72 h et avant l’expiration éventuelle de la notification.
+
+À côté du nom de l’application, **Retour demandé le…** indique la dernière échéance connue de Reporter. Les reports effectués depuis le volet Samsung ou avant cette version affichent **Échéance inconnue**, jusqu’à ce qu’une échéance soit demandée dans Reporter. Android gère le retour et son API ne confirme pas la modification de l’heure.
+
+**Faire revenir maintenant** demande à Android un nouveau délai d’une seconde pour la notification d’origine. Android peut prendre plus de temps. Pour un groupe natif entièrement reporté, les deux commandes sont disponibles sur le résumé si l’application est autorisée au report groupé. Un élément qui dépend encore d’un résumé Android peut rester consultable avec la modification individuelle indisponible.
+
 ## Données et retrait
 
-L’accès Android aux notifications est large et peut exposer les messages de toutes les applications au service. Les listes de Reporter filtrent localement les cartes affichées et les demandes de report. Seuls les identifiants des applications choisies sont enregistrés dans les préférences privées. Les aperçus sont retirés de la vue lorsque l’activité passe en pause. Les clés techniques et échéances nécessaires au rappel restent en mémoire vive. L’application fonctionne sans compte, réseau, télémétrie ni historique du contenu. L’historique natif garde ses propres règles. [Accès aux notifications et report système](https://developer.android.com/reference/android/service/notification/NotificationListenerService)
+L’accès Android aux notifications est large et peut exposer les messages de toutes les applications au service. Les listes de Reporter filtrent localement les cartes affichées et les demandes de report. Les préférences privées enregistrent les réglages et, pour les reports en cours, l’échéance demandée associée à une empreinte de la clé technique. Reporter retire ces échéances au retour observé ou lors de la prochaine consultation si Android ne liste plus le report. Les aperçus sont retirés de la vue lorsque l’activité passe en pause. Les clés techniques utilisées pour le rappel sonore restent en mémoire vive. L’application fonctionne sans compte, réseau, télémétrie ni historique du contenu. L’historique natif garde ses propres règles. [Accès aux notifications et report système](https://developer.android.com/reference/android/service/notification/NotificationListenerService)
 
 Depuis Reporter 0.4, les captures d’écran de l’application sont autorisées et peuvent inclure les aperçus affichés.
 

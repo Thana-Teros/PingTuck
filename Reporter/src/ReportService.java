@@ -25,11 +25,13 @@ import java.util.function.LongConsumer;
 public final class ReportService extends NotificationListenerService {
     static final int MAX_DELAY_HOURS = 72;
     static final long MAX_DELAY_MS = MAX_DELAY_HOURS * 60 * 60 * 1000L;
+    private static final long RETURN_SOON_MS = 1000L;
     // Activity and listener callbacks run on the main thread, in the same process.
     static ReportService connected;
     static Runnable refresh;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Map<String, Request> pending = new HashMap<>();
+    private ReportDeadlines deadlines;
     private final ShadeShortcut shortcut = new ShadeShortcut(this);
     private final Runnable refreshShortcut = () -> {
         if (connected != this || !shortcut.enabled()) {
@@ -47,6 +49,7 @@ public final class ReportService extends NotificationListenerService {
     private static final class Request {
         final long due;
         final long started = System.currentTimeMillis();
+        final long deadline;
         final Set<String> waiting;
         final String app;
         final boolean grouped;
@@ -59,6 +62,7 @@ public final class ReportService extends NotificationListenerService {
             grouped = selection.grouped();
             waiting = new HashSet<>(selection.members.keySet());
             due = SystemClock.elapsedRealtime() + duration;
+            deadline = started + duration;
             this.sound = sound;
         }
     }
@@ -97,6 +101,7 @@ public final class ReportService extends NotificationListenerService {
     }
 
     @Override public void onListenerConnected() {
+        deadlines = new ReportDeadlines(this);
         connected = this;
         changed();
     }
@@ -165,6 +170,99 @@ public final class ReportService extends NotificationListenerService {
             if (choice != null) choices.put(item, choice);
         }
         return choices;
+    }
+
+    // A null choice means the original can be read, but its timer cannot safely be changed alone.
+    Map<StatusBarNotification, Selection> snoozed() {
+        AppChoices rules = new AppChoices(this);
+        Map<StatusBarNotification, Selection> choices = new LinkedHashMap<>();
+        StatusBarNotification[] hidden = getSnoozedNotifications();
+        StatusBarNotification[] active = getActiveNotifications();
+        if (hidden == null || active == null) throw new IllegalStateException();
+        deadlines.retain(hidden);
+
+        Set<String> activeKeys = new HashSet<>();
+        Set<String> activeGroups = new HashSet<>();
+        Set<String> summaryGroups = new HashSet<>();
+        for (StatusBarNotification item : active) {
+            activeKeys.add(item.getKey());
+            activeGroups.add(item.getGroupKey());
+            if (Selection.isSummary(item)) summaryGroups.add(item.getGroupKey());
+        }
+        for (StatusBarNotification item : hidden) {
+            if (Selection.isSummary(item)) summaryGroups.add(item.getGroupKey());
+        }
+        List<StatusBarNotification> items = new ArrayList<>();
+        for (StatusBarNotification item : hidden) {
+            if (!getPackageName().equals(item.getPackageName()) && rules.apps.contains(item.getPackageName())
+                    && !activeKeys.contains(item.getKey()) && Selection.eligible(item)) items.add(item);
+        }
+        items.sort((a, b) -> Long.compare(b.getPostTime(), a.getPostTime()));
+        for (StatusBarNotification item : items) {
+            Selection choice = null;
+            if (Selection.isSummary(item)) {
+                if (activeGroups.contains(item.getGroupKey())) continue;
+                choice = Selection.forGroup(item, hidden, new StatusBarNotification[0], rules.groups,
+                        Collections.emptySet());
+                if (choice == null) continue;
+            } else if (!summaryGroups.contains(item.getGroupKey())) {
+                choice = new Selection(item);
+            }
+            choices.put(item, choice);
+        }
+        return choices;
+    }
+
+    boolean reschedule(Selection choice, long duration, boolean sound, LongConsumer onLimit) {
+        return reschedule(choice, duration, sound, onLimit, "Nouvelle échéance demandée à Android");
+    }
+
+    boolean returnSoon(Selection choice) {
+        return reschedule(choice, RETURN_SOON_MS, false, maximum -> {}, "Retour demandé à Android");
+    }
+
+    long requestedDeadline(StatusBarNotification item, Selection choice) {
+        return choice != null && choice.grouped() ? deadlines.getGroup(choice) : deadlines.get(item);
+    }
+
+    private boolean reschedule(Selection choice, long duration, boolean sound, LongConsumer onLimit, String message) {
+        if (connected != this || duration <= 0
+                || getSystemService(KeyguardManager.class).isKeyguardLocked()) return false;
+        Selection current = snoozed().values().stream().filter(choice::unchanged).findFirst().orElse(null);
+        long now = System.currentTimeMillis();
+        if (current == null) {
+            if (choice.maximumDelay(now) == 0) onLimit.accept(0);
+            return false;
+        }
+        long maximum = current.maximumDelay(now);
+        if (duration > maximum) {
+            onLimit.accept(maximum);
+            return false;
+        }
+        snoozeNotification(current.key, duration);
+        deadlines.remember(current, now + duration);
+        for (String member : current.members.keySet()) {
+            Request old = pending.remove(member);
+            // Disable the old sound for the whole request to avoid a reminder at the replaced time.
+            if (old != null) {
+                old.sound = false;
+                old.waiting.remove(member);
+                if (old.waiting.isEmpty()) forget(old);
+            }
+        }
+        if (sound) {
+            Request replacement = new Request(current, duration, true);
+            // An already-snoozed original has no new removal callback.
+            replacement.waiting.clear();
+            if (current.group != null) replacement.summaries.add(current.key);
+            for (String member : current.members.keySet()) pending.put(member, replacement);
+            handler.postDelayed(() -> {
+                if (forget(replacement)) changed();
+            }, duration + 300000);
+        }
+        feedback(message);
+        changed();
+        return true;
     }
 
     boolean request(Selection choice, long duration, boolean sound) {
@@ -244,9 +342,12 @@ public final class ReportService extends NotificationListenerService {
         String key = item.getKey();
         Request request = pending.get(key);
         if (request != null) {
-            if (reason == REASON_SNOOZED && request.waiting.remove(key) && request.waiting.isEmpty()) {
-                feedback("Report confirmé par Android");
-                if (!request.sound) forget(request);
+            if (reason == REASON_SNOOZED && request.waiting.remove(key)) {
+                deadlines.remember(item, request.deadline);
+                if (request.waiting.isEmpty()) {
+                    feedback("Report confirmé par Android");
+                    if (!request.sound) forget(request);
+                }
             } else if (reason != REASON_SNOOZED) {
                 if (!request.waiting.isEmpty()) feedback("Notification modifiée. Vérifiez le volet.");
                 forget(request);
@@ -257,6 +358,7 @@ public final class ReportService extends NotificationListenerService {
 
     @Override public void onNotificationPosted(StatusBarNotification item, RankingMap map) {
         if (getPackageName().equals(item.getPackageName())) return;
+        if (deadlines != null) deadlines.forget(item);
         if (!new AppChoices(this).apps.contains(item.getPackageName())) return;
         String key = item.getKey();
         Request request = pending.get(key);
@@ -313,6 +415,7 @@ public final class ReportService extends NotificationListenerService {
             for (Map.Entry<String, Request> entry : pending.entrySet()) {
                 if (entry.getValue() != request) continue;
                 String key = entry.getKey();
+                if (request.summaries.contains(key)) continue;
                 StatusBarNotification item = activeItem(key);
                 if (item == null || !Selection.eligible(item) || Selection.isSummary(item)
                         || !quiet(map, key, request.started)) return;

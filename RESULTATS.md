@@ -2,7 +2,7 @@
 
 État du 15 décembre 2026. Cible demandée, Samsung Galaxy S23 FE sous Android 16 et One UI 8.5.
 
-**29 tests JVM réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2. Les trois APK sont compilés, alignés et signés. Le report natif et un essai avec Reporter 0.3 ont été confirmés par l’utilisateur sur le Galaxy. La sonde d’accessibilité a uniquement été compilée et son manifeste vérifié. Elle n’a été ni activée ni exécutée.
+**33 tests JVM réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2, dont 30 pour Reporter et 3 pour Fictives. Les trois APK sont compilés, alignés et signés. Le report natif et un essai avec Reporter 0.3 ont été confirmés par l’utilisateur sur le Galaxy. La sonde d’accessibilité a uniquement été compilée et son manifeste vérifié. Elle n’a été ni activée ni exécutée.
 
 ## Environnement et portée
 
@@ -14,6 +14,18 @@
 - **Galaxy S23 FE, report natif de 15 minutes**. À 18 h 34, le volet propose quatre durées fixes de 15 minutes, 30 minutes, 1 heure et 2 heures. L’utilisateur a choisi 15 minutes et confirmé que Colis 42 avait disparu du volet, était revenu une seule fois avec un son et ouvrait la fiche 42. L’heure exacte du retour et l’état de la répétition automatique des alertes pendant cet essai n’ont pas été relevés. Le verrouillage, le redémarrage et l’historique restent à vérifier.
 
 ## Tests réellement exécutés
+
+### Consultation et modification des reports (0.7.1)
+
+Les tests JVM vérifient que l’écran affiche les originaux reportés des applications autorisées, que le bouton de modification ouvre le choix de date et qu’aucun report n’est envoyé avant validation. Ils couvrent l’envoi avec la clé d’origine, le refus au-delà de 72 h, le refus si la notification est déjà revenue et les restrictions d’édition des groupes.
+
+Le code d’Android 16 QPR2 montre que le service système recherche aussi les clés déjà reportées et remplace leur alarme de retour. L’API de consultation ne fournit ni l’heure actuelle du retour ni un accusé de réception de la nouvelle échéance. [API Android](https://developer.android.com/reference/android/service/notification/NotificationListenerService#getSnoozedNotifications()) · [Service système AOSP](https://android.googlesource.com/platform/frameworks/base/+/android16-qpr2-release/services/core/java/com/android/server/notification/NotificationManagerService.java) · [Planification AOSP](https://android.googlesource.com/platform/frameworks/base/+/android16-qpr2-release/services/core/java/com/android/server/notification/SnoozeHelper.java)
+
+La 0.7.1 a été installée sur le Galaxy S23 FE. L’essai de bout en bout du changement d’échéance et du retour unique de l’original reste à faire sur One UI.
+
+La 0.7.2 mémorise la dernière échéance demandée par Reporter et permet un retour anticipé en demandant un délai d’une seconde via la même API publique. Le test JVM couvre la confirmation, la demande avec la clé d’origine, la mise à jour de l’échéance locale et son retrait au retour simulé. Le gestionnaire de paquets du Galaxy S23 FE confirme l’installation de la 0.7.2. L’utilisateur a validé cette version sur son téléphone sans préciser les mesures du retour anticipé. [API du service d’écoute](https://developer.android.com/reference/android/service/notification/NotificationListenerService#snoozeNotification(java.lang.String,long))
+
+### Autres essais
 
 Sur le Galaxy S23 FE (SM-S711B), ADB a installé Reporter après autorisation du débogage USB. Android a connecté le service autorisé. Reporter recevait Colis 42 et Fictives était cochée. La version initiale écartait la carte à cause de son expiration de 72 h. La version 0.3, installée par ADB et confirmée par le gestionnaire de paquets, permet un report avant l’expiration et fixe un plafond de 24 h. Le test JVM couvre la carte à expiration de 72 h, un report de 3 h, un refus au-delà de 24 h et un refus lorsque l’expiration devance le retour. Après l’installation du correctif et la proposition d’un essai court avec « Choisir une heure », l’utilisateur a confirmé que cela fonctionnait. Le délai précis et les observations détaillées de cet essai n’ont pas été communiqués.
 

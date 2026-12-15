@@ -99,6 +99,97 @@ public class ReporterTest {
         new AppChoices(service).saveApps(ALLOWED);
     }
 
+    @Test public void snoozedListOnlyIncludesAllowedOriginalsAndReschedulesTheSameKey() {
+        StatusBarNotification other = fixture("other", 53, 103, null);
+        StatusBarNotification standalone = fixture(APP, 54, 104, null);
+        listener.active = new StatusBarNotification[]{first};
+        listener.hidden = new StatusBarNotification[]{first, other, standalone};
+        assertTrue(service.snoozed().isEmpty());
+        allowIndividuals();
+
+        assertEquals(Set.of(standalone), service.snoozed().keySet());
+        Selection choice = service.snoozed().get(standalone);
+        long[] maximum = {-1};
+        assertFalse(service.reschedule(choice, ReportService.MAX_DELAY_MS + 1, false, value -> maximum[0] = value));
+        assertEquals(ReportService.MAX_DELAY_MS, maximum[0]);
+        assertEquals(0, listener.count);
+        assertTrue(service.reschedule(choice, 60000, false, value -> fail()));
+        assertEquals(standalone.getKey(), listener.key);
+        assertEquals(60000, listener.duration);
+
+        listener.hidden = new StatusBarNotification[0];
+        listener.active = new StatusBarNotification[]{standalone};
+        assertFalse(service.reschedule(choice, 60000, false, value -> fail()));
+        assertEquals(1, listener.count);
+    }
+
+    @Test public void snoozedGroupRequiresExplicitPermissionAndNoActiveSiblings() {
+        allowIndividuals();
+        listener.active = new StatusBarNotification[0];
+        listener.hidden = new StatusBarNotification[]{summary, first, second};
+        assertEquals(Set.of(first, second), service.snoozed().keySet());
+        assertNull(service.snoozed().get(first));
+
+        new AppChoices(service).saveGroups(ALLOWED);
+        Selection group = service.snoozed().get(summary);
+        assertNotNull(group);
+        assertTrue(service.reschedule(group, 60000, false, value -> fail()));
+        assertEquals(summary.getKey(), listener.key);
+
+        listener.active = new StatusBarNotification[]{second};
+        listener.hidden = new StatusBarNotification[]{summary, first};
+        assertFalse(service.reschedule(group, 60000, false, value -> fail()));
+        assertNull(service.snoozed().get(first));
+        assertEquals(1, listener.count);
+    }
+
+    @Test public void snoozedScreenShowsOriginalAndOpensDatePickerWithoutRescheduling() {
+        allowIndividuals();
+        listener.active = new StatusBarNotification[0];
+        listener.hidden = new StatusBarNotification[]{first};
+        View root = launch().getWindow().getDecorView();
+        assertNull(find(root, "Fiche 51"));
+        find(root, "Notifications reportées").performClick();
+        assertNotNull(find(root, "Fiche 51"));
+        find(root, "Modifier le report").performClick();
+        AlertDialog picker = ShadowAlertDialog.getLatestAlertDialog();
+        assertNotNull(find(picker.getWindow().getDecorView(), "Choisir la date du retour"));
+        picker.dismiss();
+        assertEquals(0, listener.count);
+        find(root, "Retour aux notifications").performClick();
+        assertNull(find(root, "Fiche 51"));
+    }
+
+    @Test public void earlyReturnUsesOriginalKeyAndRequestedDeadlineIsClearedOnReturn() {
+        allowIndividuals();
+        listener.active = new StatusBarNotification[]{first};
+        assertTrue(service.request(service.visible().get(first), 60000, false));
+        assertEquals(0, service.requestedDeadline(first, null));
+        listener.active = new StatusBarNotification[0];
+        listener.hidden = new StatusBarNotification[]{first};
+        service.onNotificationRemoved(first, null, NotificationListenerService.REASON_SNOOZED);
+        long deadline = service.requestedDeadline(first, null);
+        assertTrue(deadline > System.currentTimeMillis());
+        assertEquals(deadline, new ReportDeadlines(service).get(first));
+
+        View root = launch().getWindow().getDecorView();
+        find(root, "Notifications reportées").performClick();
+        find(root, "Faire revenir maintenant").performClick();
+        assertEquals(1, listener.count);
+        ShadowAlertDialog.getLatestAlertDialog().getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals(2, listener.count);
+        assertEquals(first.getKey(), listener.key);
+        assertEquals(1000, listener.duration);
+        assertTrue(service.requestedDeadline(first, null) < deadline);
+        assertFalse(service.hasSound());
+
+        listener.hidden = new StatusBarNotification[0];
+        listener.active = new StatusBarNotification[]{first};
+        service.onNotificationPosted(first, null);
+        assertEquals(0, new ReportDeadlines(service).get(first));
+    }
+
     @Test public void shadeShortcutUsesOneSilentCardAndRespectsDismissal() {
         allowIndividuals();
         NotificationManager manager = service.getSystemService(NotificationManager.class);

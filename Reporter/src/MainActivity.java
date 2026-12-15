@@ -57,6 +57,8 @@ public final class MainActivity extends Activity {
             DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH);
     private static final DateTimeFormatter RETURN_TIME =
             DateTimeFormatter.ofPattern("EEE d MMM 'à' HH:mm (z)", Locale.FRENCH);
+    private static final DateTimeFormatter SNOOZED_TIME =
+            DateTimeFormatter.ofPattern("dd/MM 'à' HH:mm:ss", Locale.FRENCH);
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable render = this::render;
     private LinearLayout body;
@@ -66,6 +68,7 @@ public final class MainActivity extends Activity {
     private ComponentName listener;
     private boolean askedRebind;
     private boolean showingSettings;
+    private boolean showingSnoozed;
     private String openApp;
     private int homeScroll;
     private Integer pendingScroll;
@@ -112,13 +115,14 @@ public final class MainActivity extends Activity {
             if (queries != null && queries.length == appQueries.length) {
                 System.arraycopy(queries, 0, appQueries, 0, appQueries.length);
             }
-            navigate(state.getBoolean("settings"), state.getString("openApp"));
+            navigate(state.getBoolean("settings"), state.getString("openApp"), state.getBoolean("snoozed"));
             pendingScroll = state.getInt("scroll");
         }
     }
 
     @Override protected void onSaveInstanceState(Bundle state) {
         state.putBoolean("settings", showingSettings);
+        state.putBoolean("snoozed", showingSnoozed);
         state.putString("openApp", openApp);
         state.putInt("homeScroll", homeScroll);
         state.putStringArray("appQueries", appQueries);
@@ -136,8 +140,12 @@ public final class MainActivity extends Activity {
     }
 
     private void navigate(boolean settings, String app) {
-        boolean wasOnSubpage = showingSettings || openApp != null;
-        boolean onSubpage = settings || app != null;
+        navigate(settings, app, false);
+    }
+
+    private void navigate(boolean settings, String app, boolean snoozed) {
+        boolean wasOnSubpage = showingSettings || openApp != null || showingSnoozed;
+        boolean onSubpage = settings || app != null || snoozed;
         if (onSubpage && !wasOnSubpage) {
             homeScroll = pendingScroll == null ? scroll.getScrollY() : pendingScroll;
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
@@ -146,6 +154,7 @@ public final class MainActivity extends Activity {
             getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(homeBack);
         }
         showingSettings = settings;
+        showingSnoozed = snoozed;
         openApp = app;
         pendingScroll = onSubpage ? 0 : wasOnSubpage ? homeScroll : scroll.getScrollY();
         render();
@@ -190,6 +199,10 @@ public final class MainActivity extends Activity {
             renderSettings();
             return;
         }
+        if (showingSnoozed) {
+            renderSnoozed();
+            return;
+        }
         if (openApp != null) {
             renderGroupDetails();
             return;
@@ -218,6 +231,7 @@ public final class MainActivity extends Activity {
             intro.addView(button("Configurer l’accès", true, v -> showSettings(true)));
             return;
         }
+        body.addView(quietButton("Notifications reportées", v -> navigate(false, null, true)));
         ReportService service = ReportService.connected;
         if (service == null) {
             if (!askedRebind) {
@@ -257,6 +271,77 @@ public final class MainActivity extends Activity {
                 body.addView(button("Actualiser", false, v -> render()));
             }
         }
+    }
+
+    private void renderSnoozed() {
+        body.addView(quietButton("Retour aux notifications", v -> navigate(false, null)));
+        text(body, "Notifications reportées", 24, appearance.text, true);
+        ReportService service = ReportService.connected;
+        if (service == null) {
+            text(body, "Connexion à Android en attente…", 16, appearance.muted, false);
+            return;
+        }
+        try {
+            Map<StatusBarNotification, Selection> items = service.snoozed();
+            if (items.isEmpty()) {
+                text(body, "Aucune notification reportée pour les applications autorisées.",
+                        16, appearance.muted, false);
+                return;
+            }
+            items.forEach((item, choice) -> {
+                LinearLayout card = panel();
+                long deadline = service.requestedDeadline(item, choice);
+                String when = deadline == 0 ? "Échéance inconnue" : "Retour demandé le " +
+                        SNOOZED_TIME.format(Instant.ofEpochMilli(deadline).atZone(ZoneId.systemDefault()));
+                text(card, nameOf(item.getPackageName()) + "  ·  " + when, 14, appearance.accentText, true);
+                if (choice != null && choice.grouped()) {
+                    text(card, "Groupe · " + notificationCount(choice.members.size()),
+                            14, appearance.muted, true);
+                }
+                Notification n = item.getNotification();
+                String title = preview(n, Notification.EXTRA_TITLE);
+                CharSequence message = n.extras.getCharSequence(Notification.EXTRA_BIG_TEXT);
+                if (message == null || message.length() == 0) {
+                    message = n.extras.getCharSequence(Notification.EXTRA_TEXT);
+                }
+                if (!title.isEmpty()) text(card, title, 18, appearance.text, true);
+                if (message != null && message.length() > 0) {
+                    text(card, message.toString(), 15, appearance.muted, false);
+                } else if (title.isEmpty()) {
+                    text(card, "Aperçu indisponible", 15, appearance.muted, false);
+                }
+                if (choice != null) {
+                    String action = choice.grouped() ? "Modifier le report du groupe" : "Modifier le report";
+                    card.addView(button(action, true, v -> pickDay(choice, true)));
+                    String returnAction = choice.grouped() ? "Faire revenir le groupe" : "Faire revenir maintenant";
+                    card.addView(quietButton(returnAction, v -> confirmEarlyReturn(choice)));
+                } else {
+                    text(card, "Modification individuelle indisponible pour cette notification groupée.",
+                            14, appearance.muted, false);
+                }
+            });
+        } catch (RuntimeException unavailable) {
+            text(body, "Liste momentanément indisponible.", 16, appearance.text, false);
+            body.addView(button("Actualiser", false, v -> render()));
+        }
+    }
+
+    private void confirmEarlyReturn(Selection choice) {
+        dialog = new AlertDialog.Builder(this).setTitle("Mettre fin au report ?")
+                .setMessage("Reporter demande à Android de faire revenir "
+                        + (choice.grouped() ? "ce groupe" : "cette notification") + " dès que possible.")
+                .setNegativeButton("Annuler", null)
+                .setPositiveButton("Faire revenir", (d, which) -> {
+                    ReportService service = ReportService.connected;
+                    try {
+                        if (service != null && service.returnSoon(choice)) return;
+                    } catch (RuntimeException unavailable) {
+                        // The selection or the listener can disappear before confirmation.
+                    }
+                    toast("Retour impossible. Vérifiez le volet.");
+                    render();
+                }).create();
+        showDialog(dialog);
     }
 
     private void renderGroupDetails() {
@@ -653,13 +738,15 @@ public final class MainActivity extends Activity {
         for (int i = 0; i < presets.length; i++) {
             ReportDurations.Preset duration = presets[i];
             Button preset = button(duration.label(), false, v ->
-                    confirm(choice, duration.millis(), null, duration.label()));
+                    confirm(choice, duration.millis(), null, duration.label(), false));
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, -2, 1);
             if (i > 0) params.setMarginStart(dp(8));
             durations.addView(preset, params);
         }
         card.addView(durations);
-        card.addView(button("Choisir une date et une heure", true, v -> pickDay(choice)));
+        LinearLayout.LayoutParams dateSize = new LinearLayout.LayoutParams(-1, -2);
+        dateSize.topMargin = dp(12);
+        card.addView(button("Choisir une date et une heure", true, v -> pickDay(choice, false)), dateSize);
     }
 
     private String preview(Notification notification, String field) {
@@ -672,7 +759,7 @@ public final class MainActivity extends Activity {
         return new Schedule.Window(now, choice.maximumDelay(now.toInstant().toEpochMilli()));
     }
 
-    private void pickDay(Selection choice) {
+    private void pickDay(Selection choice, boolean rescheduling) {
         ZonedDateTime now = ZonedDateTime.now();
         Schedule.Window window = reportWindow(choice, now);
         List<LocalDate> dates = window.days();
@@ -689,16 +776,16 @@ public final class MainActivity extends Activity {
             if (date.equals(window.last.toLocalDate())) labels[i] += " · jusqu’à " + CLOCK.format(window.last);
         }
         dialog = new AlertDialog.Builder(this).setTitle("Choisir la date du retour")
-                .setItems(labels, (d, index) -> pickTime(choice, dates.get(index)))
+                .setItems(labels, (d, index) -> pickTime(choice, dates.get(index), rescheduling))
                 .setNegativeButton("Annuler", null).create();
         showDialog(dialog);
     }
 
-    private void pickTime(Selection choice, LocalDate day) {
+    private void pickTime(Selection choice, LocalDate day, boolean rescheduling) {
         ZonedDateTime now = ZonedDateTime.now();
         Schedule.Window window = reportWindow(choice, now);
         if (!window.days().contains(day)) {
-            pickDay(choice);
+            pickDay(choice, rescheduling);
             return;
         }
         ZonedDateTime start = window.startOf(day);
@@ -710,11 +797,11 @@ public final class MainActivity extends Activity {
             Schedule.Window updated = reportWindow(choice, ZonedDateTime.now());
             List<ZonedDateTime> times = updated.times(day, hour, minute);
             if (times.size() == 1) {
-                confirm(choice, 0, times.get(0), null);
+                confirm(choice, 0, times.get(0), null, rescheduling);
             } else if (!times.isEmpty()) {
                 String[] labels = times.stream().map(RETURN_TIME::format).toArray(String[]::new);
                 dialog = new AlertDialog.Builder(this).setTitle("Choisir le fuseau du retour")
-                        .setItems(labels, (d, index) -> confirm(choice, 0, times.get(index), null))
+                        .setItems(labels, (d, index) -> confirm(choice, 0, times.get(index), null, rescheduling))
                         .setNegativeButton("Annuler", null).create();
                 showDialog(dialog);
             } else {
@@ -723,25 +810,27 @@ public final class MainActivity extends Activity {
                             + " et " + CLOCK.format(updated.endOf(day)) + "."
                         : "Cette date est hors du délai disponible pour cette notification.";
                 dialog = new AlertDialog.Builder(this).setTitle("Heure indisponible")
-                        .setMessage(message).setPositiveButton("Changer l’heure", (d, which) -> pickTime(choice, day))
-                        .setNeutralButton("Changer la date", (d, which) -> pickDay(choice))
+                        .setMessage(message).setPositiveButton("Changer l’heure", (d, which) -> pickTime(choice, day, rescheduling))
+                        .setNeutralButton("Changer la date", (d, which) -> pickDay(choice, rescheduling))
                         .setNegativeButton("Annuler", null).create();
                 showDialog(dialog);
             }
         }, initial.getHour(), initial.getMinute(), true);
         picker.setTitle(RETURN_DAY.format(day) + " · " + CLOCK.format(start) + " à " + CLOCK.format(end));
-        picker.setButton(AlertDialog.BUTTON_NEUTRAL, "Changer la date", (d, which) -> pickDay(choice));
+        picker.setButton(AlertDialog.BUTTON_NEUTRAL, "Changer la date", (d, which) -> pickDay(choice, rescheduling));
         dialog = picker;
         showDialog(picker);
     }
 
-    private void confirm(Selection choice, long duration, ZonedDateTime target, String label) {
+    private void confirm(Selection choice, long duration, ZonedDateTime target, String label, boolean rescheduling) {
         LinearLayout content = column(22);
         String pretty = target == null ? "dans " + label :
                 "le " + target.format(RETURN_TIME);
         String subject = choice.grouped() ? "les " + choice.members.size() + " notifications sélectionnées"
                 : "cette notification";
-        text(content, "Reporter " + subject + " ?", 21, appearance.text, true);
+        String heading = rescheduling ? "Modifier le report de " + (choice.grouped() ? "ce groupe" : subject)
+                : "Reporter " + subject;
+        text(content, heading + " ?", 21, appearance.text, true);
         text(content, nameOf(choice.app), 16, appearance.accentText, true);
         text(content, "Android gère le retour. La notification peut être perdue si l’application la retire ou si le téléphone redémarre.", 15, appearance.muted, false);
         CheckBox sound = new CheckBox(this);
@@ -756,13 +845,17 @@ public final class MainActivity extends Activity {
         scroll.addView(content);
         dialog = new AlertDialog.Builder(this).setView(scroll)
                 .setNegativeButton("Annuler", null)
-                .setPositiveButton("Reporter", (d, which) -> {
+                .setPositiveButton(rescheduling ? "Modifier" : "Reporter", (d, which) -> {
                     long delay = target == null ? duration : target.toInstant().toEpochMilli() - System.currentTimeMillis();
                     ReportService service = ReportService.connected;
                     long[] limit = {-1};
                     try {
-                        if (service != null && service.request(choice, delay, sound.isChecked(),
-                                maximum -> limit[0] = maximum)) return;
+                        if (service != null) {
+                            boolean submitted = rescheduling
+                                    ? service.reschedule(choice, delay, sound.isChecked(), maximum -> limit[0] = maximum)
+                                    : service.request(choice, delay, sound.isChecked(), maximum -> limit[0] = maximum);
+                            if (submitted) return;
+                        }
                     } catch (RuntimeException unavailable) {
                         // The notification or the listener may have disappeared since selection.
                     }
