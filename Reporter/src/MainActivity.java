@@ -239,7 +239,7 @@ public final class MainActivity extends Activity {
                 || getResources().getConfiguration().screenWidthDp < 360;
         LinearLayout actions = compactHeader ? row() : top;
         Button helpAction = quietButton("?", v -> showHelpMenu());
-        helpAction.setTextSize(26);
+        helpAction.setTextSize(32);
         helpAction.setTypeface(Typeface.DEFAULT_BOLD);
         helpAction.setGravity(Gravity.CENTER);
         helpAction.setMinWidth(dp(48));
