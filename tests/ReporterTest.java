@@ -497,6 +497,18 @@ public class ReporterTest {
         }
     }
 
+    @Test @Config(qualifiers = "fr-w320dp-h640dp") public void homeHelpIsAccessibleOnNarrowScreen() {
+        View root = launch().getWindow().getDecorView();
+        View help = find(root, "?");
+        assertNotNull(help);
+        assertEquals("Aide", help.getContentDescription());
+        assertTrue(help.getMinimumWidth() >= 48 * service.getResources().getDisplayMetrics().density);
+        help.performClick();
+        AlertDialog menu = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(menu.isShowing());
+        assertEquals(4, menu.getListView().getAdapter().getCount());
+    }
+
     private MainActivity launch() {
         NotificationManager manager = service.getSystemService(NotificationManager.class);
         Shadows.shadowOf(manager).setNotificationListenerAccessGranted(

@@ -234,8 +234,17 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams titleSize = new LinearLayout.LayoutParams(0, -2, 1);
         titleSize.setMarginStart(dp(10));
         title.setLayoutParams(titleSize);
-        top.addView(quietButton(getString(R.string.text_001), v -> showSettings(true)));
+        boolean compactHeader = getResources().getConfiguration().fontScale > 1.15f
+                || getResources().getConfiguration().screenWidthDp < 360;
+        LinearLayout actions = compactHeader ? row() : top;
+        Button helpAction = quietButton("?", v -> showHelpMenu());
+        helpAction.setTextSize(21);
+        helpAction.setMinWidth(dp(48));
+        helpAction.setContentDescription(getString(R.string.help_title));
+        actions.addView(helpAction);
+        actions.addView(quietButton(getString(R.string.text_001), v -> showSettings(true)));
         body.addView(top);
+        if (compactHeader) body.addView(actions);
         AppChoices rules = new AppChoices(this);
         boolean granted = getSystemService(NotificationManager.class).isNotificationListenerAccessGranted(listener);
         if (!granted) {
@@ -470,6 +479,23 @@ public final class MainActivity extends Activity {
                     .setPositiveButton(android.R.string.ok, null).create();
             showDialog(dialog);
         }));
+    }
+
+    private void showHelpMenu() {
+        int[] titles = {R.string.help_notifications_title, R.string.help_use_title,
+                R.string.help_groups_title, R.string.help_snooze_limit_title};
+        int[] messages = {R.string.help_notifications_message, R.string.help_use_message,
+                R.string.help_groups_message, R.string.help_snooze_limit_message};
+        String[] labels = new String[titles.length];
+        for (int i = 0; i < titles.length; i++) labels[i] = getString(titles[i]);
+        dialog = new AlertDialog.Builder(this).setTitle(getString(R.string.help_title))
+                .setItems(labels, (d, index) -> {
+                    dialog = new AlertDialog.Builder(this).setTitle(getString(titles[index]))
+                            .setMessage(getString(messages[index]))
+                            .setPositiveButton(android.R.string.ok, null).create();
+                    showDialog(dialog);
+                }).setNegativeButton(getString(R.string.text_031), null).create();
+        showDialog(dialog);
     }
 
     private void chooseLanguage() {
