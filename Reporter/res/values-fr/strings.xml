@@ -167,5 +167,5 @@
     <string name="confirm_reschedule_group">Modifier le report de ce groupe ?</string>
     <string name="help_title">Aide</string>
     <string name="help_snooze_limit_title">Pourquoi 3 jours correspondent à 71 h 30 ?</string>
-    <string name="help_snooze_limit_message">Le raccourci 3 jours reporte pendant 71 heures et 30 minutes. Cela laisse une marge de 30 minutes sous 72 heures. La confirmation indique la durée exacte. Une notification peut avoir une limite plus courte si elle expire avant.</string>
+    <string name="help_snooze_limit_message">Le raccourci 3 jours demande un report de 71 heures et 30 minutes. Lors des essais sur un Galaxy S23 FE, 72 heures ont été refusées et 71 heures 59 minutes ont été acceptées au maximum. La marge de 30 minutes vise à tenir compte d’un éventuel délai avant la prise en compte du report. La limite peut être plus courte selon le téléphone ou la notification. La confirmation indique la durée exacte demandée.</string>
 </resources>

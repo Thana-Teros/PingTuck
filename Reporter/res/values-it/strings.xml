@@ -187,5 +187,5 @@
   <string name="confirm_reschedule_group">Modificare il posticipo di questo gruppo?</string>
     <string name="help_title">Aiuto</string>
     <string name="help_snooze_limit_title">Perché 3 giorni corrispondono a 71 ore e 30?</string>
-    <string name="help_snooze_limit_message">Il pulsante 3 giorni posticipa per 71 ore e 30 minuti. Restano così 30 minuti di margine rispetto a 72 ore. La conferma mostra la durata esatta. Il limite può essere inferiore se la notifica scade prima.</string>
+    <string name="help_snooze_limit_message">Il pulsante 3 giorni richiede 71 ore e 30 minuti. Nei test su un Galaxy S23 FE, 72 ore sono state rifiutate e il massimo accettato è stato di 71 ore e 59 minuti. Il margine di 30 minuti serve a considerare eventuali ritardi prima che il rinvio venga applicato. Altri dispositivi o notifiche possono avere limiti inferiori. La conferma mostra la durata richiesta.</string>
 </resources>

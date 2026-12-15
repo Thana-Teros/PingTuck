@@ -187,5 +187,5 @@
   <string name="confirm_reschedule_group">Zurückstellung dieser Gruppe ändern?</string>
     <string name="help_title">Hilfe</string>
     <string name="help_snooze_limit_title">Warum bedeuten 3 Tage 71 Std. 30 Min.?</string>
-    <string name="help_snooze_limit_message">Die Schaltfläche für 3 Tage stellt 71 Stunden und 30 Minuten zurück. So bleibt ein Abstand von 30 Minuten zu 72 Stunden. Die Bestätigung zeigt die genaue Dauer. Läuft eine Benachrichtigung früher ab, kann die Grenze kürzer sein.</string>
+    <string name="help_snooze_limit_message">Die Schaltfläche für 3 Tage fordert 71 Stunden und 30 Minuten an. Bei Tests auf einem Galaxy S23 FE wurden 72 Stunden abgelehnt und höchstens 71 Stunden und 59 Minuten akzeptiert. Der Abstand von 30 Minuten soll mögliche Verzögerungen bis zur Ausführung berücksichtigen. Andere Geräte oder Benachrichtigungen können kürzere Grenzen haben. Die Bestätigung zeigt die angeforderte Dauer.</string>
 </resources>

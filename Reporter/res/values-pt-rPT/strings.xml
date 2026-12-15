@@ -187,5 +187,5 @@
   <string name="confirm_reschedule_group">Alterar o adiamento deste grupo?</string>
     <string name="help_title">Ajuda</string>
     <string name="help_snooze_limit_title">Porque correspondem 3 dias a 71 h 30?</string>
-    <string name="help_snooze_limit_message">O atalho de 3 dias adia por 71 horas e 30 minutos. Isto deixa uma margem de 30 minutos abaixo de 72 horas. A confirmação mostra a duração exata. O limite pode ser menor se a notificação expirar antes.</string>
+    <string name="help_snooze_limit_message">O atalho de 3 dias pede 71 horas e 30 minutos. Nos testes num Galaxy S23 FE, 72 horas foram recusadas e o máximo aceite foi de 71 horas e 59 minutos. A margem de 30 minutos procura ter em conta uma possível demora antes da aplicação do adiamento. Outros telemóveis ou notificações podem ter limites inferiores. A confirmação mostra a duração pedida.</string>
 </resources>

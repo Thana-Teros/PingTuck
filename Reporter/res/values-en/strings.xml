@@ -166,5 +166,5 @@
     <string name="confirm_reschedule_group">Change the snooze for this group?</string>
     <string name="help_title">Help</string>
     <string name="help_snooze_limit_title">Why does 3 days mean 71 h 30?</string>
-    <string name="help_snooze_limit_message">The 3-day shortcut snoozes for 71 hours and 30 minutes. This leaves a 30-minute margin below 72 hours. The confirmation shows the exact duration. A notification may have a shorter limit if it expires sooner.</string>
+    <string name="help_snooze_limit_message">The 3-day shortcut requests 71 hours and 30 minutes. In tests on a Galaxy S23 FE, 72 hours was refused and 71 hours 59 minutes was the highest accepted duration. The 30-minute margin is intended to allow for a delay before the snooze is applied. Other devices or notifications may have shorter limits. The confirmation shows the exact requested duration.</string>
 </resources>
