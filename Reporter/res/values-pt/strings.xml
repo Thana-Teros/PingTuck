@@ -181,5 +181,6 @@
     <item>h</item>
     <item>d</item>
   </string-array>
-
+  <string name="confirm_snooze_single">Adiar esta notificação?</string>
+  <string name="confirm_snooze_group">Adiar as %1$d notificações selecionadas?</string>
 </resources>

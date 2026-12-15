@@ -1099,9 +1099,11 @@ public final class MainActivity extends Activity {
                 getString(R.string.text_114) + target.format(returnTime());
         String subject = choice.grouped() ? getString(R.string.text_115) + choice.members.size() + getString(R.string.text_116)
                 : getString(R.string.text_029);
-        String heading = rescheduling ? getString(R.string.text_117) + (choice.grouped() ? getString(R.string.text_028) : subject)
-                : getString(R.string.text_097) + subject;
-        text(content, heading + " ?", 21, appearance.text, true);
+        String heading = rescheduling
+                ? getString(R.string.text_117) + (choice.grouped() ? getString(R.string.text_028) : subject) + " ?"
+                : choice.grouped() ? getString(R.string.confirm_snooze_group, choice.members.size())
+                : getString(R.string.confirm_snooze_single);
+        text(content, heading, 21, appearance.text, true);
         text(content, nameOf(choice.app), 16, appearance.accentText, true);
         text(content, getString(R.string.text_118), 15, appearance.muted, false);
         CheckBox sound = new CheckBox(this);

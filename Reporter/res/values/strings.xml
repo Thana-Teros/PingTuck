@@ -161,6 +161,6 @@
     <string name="language">Langue</string>
     <string-array name="languages"><item>Suivre le système</item><item>Français</item><item>English</item><item>Español</item><item>Deutsch</item><item>Italiano</item><item>Português</item></string-array>
     <string-array name="language_tags" translatable="false"><item></item><item>fr</item><item>en</item><item>es</item><item>de</item><item>it</item><item>pt</item></string-array>
-
-
+    <string name="confirm_snooze_single">Reporter cette notification ?</string>
+    <string name="confirm_snooze_group">Reporter les %1$d notifications sélectionnées ?</string>
 </resources>

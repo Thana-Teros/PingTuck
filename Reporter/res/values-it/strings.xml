@@ -181,5 +181,6 @@
     <item>h</item>
     <item>g</item>
   </string-array>
-
+  <string name="confirm_snooze_single">Posticipare questa notifica?</string>
+  <string name="confirm_snooze_group">Posticipare le %1$d notifiche selezionate?</string>
 </resources>

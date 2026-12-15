@@ -160,6 +160,6 @@
     <string name="maximum_delay">Maximum available time at refusal\n%1$s</string>
     <string name="language">Language</string>
     <string-array name="languages"><item>System default</item><item>Français</item><item>English</item><item>Español</item><item>Deutsch</item><item>Italiano</item><item>Português</item></string-array>
-
-
+    <string name="confirm_snooze_single">Snooze this notification?</string>
+    <string name="confirm_snooze_group">Snooze the %1$d selected notifications?</string>
 </resources>

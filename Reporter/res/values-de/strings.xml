@@ -181,5 +181,6 @@
     <item>h</item>
     <item>T</item>
   </string-array>
-
+  <string name="confirm_snooze_single">Diese Benachrichtigung zurückstellen?</string>
+  <string name="confirm_snooze_group">Die %1$d ausgewählten Benachrichtigungen zurückstellen?</string>
 </resources>

@@ -107,6 +107,8 @@ public class ReporterTest {
         duration.performClick();
         AlertDialog confirm = ShadowAlertDialog.getLatestAlertDialog();
         assertEquals(action, confirm.getButton(DialogInterface.BUTTON_POSITIVE).getText().toString());
+        if (action.equals("Posponer")) assertNotNull(find(confirm.getWindow().getDecorView(), "¿Posponer esta notificación?"));
+        if (action.equals("Zurückstellen")) assertNotNull(find(confirm.getWindow().getDecorView(), "Diese Benachrichtigung zurückstellen?"));
         assertEquals(7, service.getResources().getStringArray(R.array.languages).length);
         String pattern = resources.getString(R.string.return_time_pattern);
         assertFalse(java.time.format.DateTimeFormatter.ofPattern(pattern).format(ZonedDateTime.now()).isEmpty());
