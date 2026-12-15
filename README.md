@@ -2,7 +2,7 @@
 
 Prototype local en français, conçu pour le Galaxy S23 FE sous Android 16 et One UI 8.5. À la première ouverture, **aucune application n’est autorisée**. Chaque report demande un choix de durée et une confirmation.
 
-<img src="docs/reporter-galaxy-s23-fe.jpg" alt="Reporter sur le Galaxy S23 FE avec la notification fictive Colis 42" width="320">
+<img src="docs/reporter-galaxy-s23-fe.jpg" alt="Reporter 0.4 sur le Galaxy S23 FE avec la notification fictive Colis 42" width="320">
 
 ## Essayer d’abord la cloche Samsung
 
@@ -24,9 +24,9 @@ Les APK antérieurs et leurs empreintes figurent dans l’[historique des versio
 
 1. Transférez [Reporter-test.apk](apk/Reporter-test.apk) par câble USB dans **Téléchargements** sur le téléphone. Pour les essais, transférez aussi [Fictives-test.apk](apk/Fictives-test.apk).
 2. Dans **Mes fichiers → Téléchargements**, ouvrez l’APK de Reporter puis choisissez **Installer**. Si Android demande d’autoriser cette source, vérifiez le nom du fichier et l’application utilisée pour l’ouvrir. Vous pouvez retirer cette autorisation après installation. En cas de blocage par la politique du téléphone, arrêtez cette installation et utilisez le report natif.
-3. Dans Reporter, ouvrez **Applications autorisées**, cochez les applications souhaitées et touchez **Enregistrer**. Vous pouvez commencer uniquement avec **Fictives** si vous avez installé l’APK de test.
-4. Touchez **Ouvrir les réglages d’accès**. Sélectionnez **Reporter** dans l’accès aux notifications, lisez l’avertissement Android et confirmez si vous acceptez. Revenez dans Reporter. Si le réglage est indisponible, respectez la restriction affichée par Android. [Paramètres restreints d’Android](https://support.google.com/android/answer/12623953?hl=fr)
-5. Facultatif, touchez **Ajouter le bouton Reporter** puis confirmez dans Android. Vous pouvez aussi modifier les boutons du panneau rapide avec le crayon. Si les volets Samsung sont séparés, ouvrez les réglages rapides depuis le coin supérieur droit.
+3. Dans Reporter, ouvrez **Paramètres → Applications autorisées**, cochez les applications souhaitées et touchez **Enregistrer**. Vous pouvez commencer uniquement avec **Fictives** si vous avez installé l’APK de test.
+4. Dans **Paramètres**, touchez **Gérer l’accès aux notifications**. Sélectionnez **Reporter** dans l’accès aux notifications, lisez l’avertissement Android et confirmez si vous acceptez. Revenez dans Reporter. Si le réglage est indisponible, respectez la restriction affichée par Android. [Paramètres restreints d’Android](https://support.google.com/android/answer/12623953?hl=fr)
+5. Facultatif, dans **Paramètres → Depuis le volet**, touchez **Ajouter le bouton Reporter** puis confirmez dans Android. Vous pouvez aussi modifier les boutons du panneau rapide avec le crayon. Si les volets Samsung sont séparés, ouvrez les réglages rapides depuis le coin supérieur droit.
 6. Pour essayer, lancez **Fictives**, accordez-lui l’autorisation de publier ses propres notifications et touchez **Colis 42**. Ouvrez Reporter, choisissez **15 min**, **1 h**, **3 h** ou **Choisir une heure**, puis confirmez avec **Reporter**. À l’échéance, touchez la notification d’origine pour vérifier l’ouverture de la fiche 42.
 
 **Sonde de test** est une application d’accessibilité indépendante, réservée à un environnement d’essai. Elle ne fait pas partie de l’installation de Reporter. Son protocole figure dans [RESULTATS.md](RESULTATS.md#essai-daccessibilite-separe).
@@ -46,19 +46,22 @@ Après une installation réussie, ouvrez Reporter et autorisez manuellement l’
 
 ### Ouvrir Reporter depuis une notification
 
-Dans **Reporter → Depuis le volet**, activez **Notification de raccourci**, puis acceptez l’autorisation Android d’afficher les notifications. Une seule carte silencieuse **Notifications à reporter** apparaît dans le volet quand une notification compatible d’une application autorisée est disponible. Touchez-la pour ouvrir la liste et choisir manuellement quoi reporter.
+Dans **Reporter → Paramètres → Depuis le volet**, activez **Notification de raccourci**, puis acceptez l’autorisation Android d’afficher les notifications. Une seule carte silencieuse **Notifications à reporter** apparaît dans le volet quand une notification compatible d’une application autorisée est disponible. Touchez-la pour ouvrir la liste et choisir manuellement quoi reporter.
 
 Le raccourci disparaît quand la liste se vide. Si vous le balayez, il revient à la prochaine nouvelle notification compatible. Il est désactivé par défaut, masqué sur l’écran verrouillé et affiche uniquement un libellé générique. [Autorisation de publier des notifications Android](https://developer.android.com/develop/ui/views/notifications/notification-permission)
 
 ## Choisir les applications et les groupes
 
 - **Applications autorisées** propose les applications du lanceur, celles déjà cochées et, après connexion, les émetteurs des notifications actives du profil courant. Le nom technique permet de distinguer deux applications homonymes. Une application sans icône peut apparaître à sa première notification.
-- **Report groupé** est une seconde sélection parmi les applications autorisées. Accepter une application dans la première liste permet de reporter ses notifications une par une. Pour un groupe entier, cochez-la également dans la seconde liste. Le bouton reste grisé tant que la première liste est vide.
-- Les deux écrans offrent **Tout sélectionner** et **Tout désélectionner**. Ces boutons portent sur les applications de la liste ouverte à cet instant. **Enregistrer** applique le choix. **Annuler** l’abandonne. Les nouvelles applications restent décochées.
+- **Report groupé** est une seconde sélection parmi les applications autorisées. Pour réunir les notifications d’une application sur une seule carte d’accueil et pouvoir les reporter ensemble, cochez aussi l’application dans cette liste. Le bouton reste grisé tant que la première liste est vide.
+- Les deux listes proposent une recherche par nom ou identifiant technique. Les cases cochées sont conservées quand la recherche change. **Tout sélectionner** et **Tout désélectionner** s’appliquent aux résultats affichés. **Enregistrer** applique le choix. **Annuler** l’abandonne. Les nouvelles applications restent décochées.
 - Décocher une application dans la première liste retire également son droit de groupe et arrête le suivi de ses rappels sonores en attente. Un report déjà accepté reste géré par Android. Réautoriser l’application laisse le report groupé désactivé.
-- Une carte **Groupe · N notifications** apparaît pour un résumé Android compatible et au moins deux éléments. Les cartes individuelles restent disponibles. Un élément protégé ou déjà reporté bloque le report du groupe. Vérifiez le nombre affiché avant de confirmer. Si le groupe change entre le choix et la confirmation, refaites la sélection.
+- Avec le report groupé activé, l’accueil réunit au moins deux notifications sous **Nom de l’application · N notifications**, quels que soient leurs libellés ou leurs groupes Android. Touchez le nom pour afficher les cartes individuelles. Les boutons de durée sur l’accueil reportent ensemble les éléments compatibles. Si Reporter doit écarter certains éléments pour préserver un groupe Android protégé, la carte indique le nombre reportable ensemble. Si Android n’accepte qu’une partie du report, Reporter invite à vérifier le volet.
+- Reporter ignore les résumés automatiques signalés par Android et la carte système « N autres notifications » observée sur One UI en français. Les notifications individuelles compatibles restent disponibles selon les autorisations de leurs applications d’origine.
 
 ## Heure et son
+
+Dans **Paramètres → Durées de report → Personnaliser les trois durées**, chaque bouton accepte de **1 à 1 440 minutes**. Les valeurs par défaut sont **15 min, 1 h et 3 h**. **Réinitialiser** rétablit les valeurs dans le formulaire. **Enregistrer** les applique aux cartes.
 
 L’heure choisie correspond à sa prochaine occurrence locale, dans la limite de **24 heures par report**. Vérifiez le jour, l’heure et le fuseau indiqués avant de confirmer. Une heure déjà passée est généralement proposée le lendemain. Les délais fixes partent de la confirmation. Si la notification expire avant l’échéance choisie, Reporter refuse le report.
 

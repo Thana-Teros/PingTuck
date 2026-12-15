@@ -14,6 +14,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.ListView;
+import android.widget.EditText;
 import java.time.Duration;
 import java.time.ZonedDateTime;
 import java.util.Collections;
@@ -53,6 +54,7 @@ public class ReporterTest {
         int filter = NotificationManager.INTERRUPTION_FILTER_ALL;
         String key;
         long duration;
+        final java.util.List<String> requestedKeys = new java.util.ArrayList<>();
 
         @Implementation protected StatusBarNotification[] getActiveNotifications() { return active; }
         @Implementation protected StatusBarNotification[] getSnoozedNotifications() { return hidden; }
@@ -60,6 +62,7 @@ public class ReporterTest {
         @Implementation protected void snoozeNotification(String key, long duration) {
             this.key = key;
             this.duration = duration;
+            requestedKeys.add(key);
             count++;
         }
     }
@@ -79,9 +82,13 @@ public class ReporterTest {
     }
 
     private StatusBarNotification fixture(String app, int id, long posted) {
+        return fixture(app, id, posted, "lectures");
+    }
+
+    private StatusBarNotification fixture(String app, int id, long posted, String group) {
         Notification notification = new Notification.Builder(service, "test")
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle("Fiche " + id).setGroup("lectures").setGroupSummary(id == 50).build();
+                .setContentTitle("Fiche " + id).setGroup(group).setGroupSummary(id == 50).build();
         return new StatusBarNotification(app, app, id, null, 12345, 33, notification,
                 Process.myUserHandle(), null, posted);
     }
@@ -264,11 +271,75 @@ public class ReporterTest {
 
     @Test public void activityShowsTheGroupOnlyWhenEnabled() {
         allowGroups();
+        StatusBarNotification otherGroup = fixture(APP, 53, 103, "autre groupe");
+        listener.active = new StatusBarNotification[]{summary, first, second, otherGroup};
         MainActivity activity = launch();
         View root = activity.getWindow().getDecorView();
-        assertNotNull(find(root, "Groupe · 2 notifications"));
-        assertNotNull(find(root, "Fiche 51"));
+        String label = APP + " · 3 notifications";
+        assertNotNull(find(root, label));
+        assertNull(find(root, "Fiche 51"));
+        assertNull(find(root, "Fiche 52"));
         assertNotNull(find(root, "Choisir une heure"));
+        find(root, label).performClick();
+        assertNotNull(find(root, APP));
+        assertNotNull(find(root, "Fiche 51"));
+        assertNotNull(find(root, "Fiche 52"));
+        assertNotNull(find(root, "Fiche 53"));
+        assertNull(find(root, label));
+        find(root, "15 min").performClick();
+        ShadowAlertDialog.getLatestAlertDialog().getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals(1, listener.count);
+        assertEquals(otherGroup.getKey(), listener.key);
+        find(root, "Retour aux notifications").performClick();
+        assertNotNull(find(root, APP + " · 2 notifications"));
+    }
+
+    @Test public void applicationReportSpansNativeGroupsButNeverAnotherApp() {
+        allowGroups();
+        StatusBarNotification loose = fixture(APP, 53, 103, "autre groupe");
+        StatusBarNotification otherApp = fixture("other", 53, 104, "autre groupe");
+        new AppChoices(service).saveApps(new java.util.HashSet<>(java.util.Arrays.asList(APP, "other")));
+        listener.active = new StatusBarNotification[]{summary, first, second, loose, otherApp};
+        Selection batch = service.applicationReport(APP, service.visible());
+        assertEquals(3, batch.members.size());
+        assertFalse(batch.members.containsKey(otherApp.getKey()));
+        listener.active = new StatusBarNotification[]{summary, first, second, otherApp};
+        assertFalse(service.request(batch, 900000, false));
+        assertEquals(0, listener.count);
+        listener.active = new StatusBarNotification[]{summary, first, second, loose, otherApp};
+        assertTrue(service.request(batch, 900000, false));
+        assertEquals(java.util.Arrays.asList(summary.getKey(), loose.getKey()), listener.requestedKeys);
+    }
+
+    @Test public void applicationReportLeavesProtectedNativeGroupForIndividualActions() {
+        allowGroups();
+        second.getNotification().category = Notification.CATEGORY_ALARM;
+        StatusBarNotification loose = fixture(APP, 53, 103, null);
+        StatusBarNotification third = fixture(APP, 54, 104, null);
+        listener.active = new StatusBarNotification[]{summary, first, second, loose, third};
+        Selection batch = service.applicationReport(APP, service.visible());
+        assertNotNull(batch);
+        assertEquals(2, batch.members.size());
+        assertFalse(batch.members.containsKey(first.getKey()));
+        assertTrue(service.visible().containsKey(first));
+    }
+
+    @Test public void bothSearchDialogsAcceptKeyboardInput() {
+        allowIndividuals();
+        View root = launch().getWindow().getDecorView();
+        find(root, "Paramètres").performClick();
+        for (String label : new String[]{"Applications autorisées · 1", "Report groupé · 0"}) {
+            find(root, label).performClick();
+            AlertDialog picker = ShadowAlertDialog.getLatestAlertDialog();
+            int flags = picker.getWindow().getAttributes().flags;
+            assertEquals(0, flags & android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
+            EditText search = findField(picker.getWindow().getDecorView(), "Rechercher une application");
+            assertNotNull(search);
+            search.performClick();
+            assertTrue(search.hasFocus());
+            picker.dismiss();
+        }
         assertEquals(0, listener.count);
     }
 
@@ -284,18 +355,21 @@ public class ReporterTest {
         MainActivity activity = launch();
         View root = activity.getWindow().getDecorView();
         assertNull(find(root, "Fiche 51"));
+        assertNull(find(root, "Applications autorisées · 0"));
+        find(root, "Paramètres").performClick();
         assertFalse(find(root, "Report groupé · 0").isEnabled());
         bulk(root, "Applications autorisées · 0", "Tout sélectionner", DialogInterface.BUTTON_NEGATIVE);
         assertTrue(new AppChoices(service).apps.isEmpty());
         bulk(root, "Applications autorisées · 0", "Tout sélectionner", DialogInterface.BUTTON_POSITIVE);
-        assertNotNull(find(root, "Fiche 51"));
-        assertNull(find(root, "Groupe · 2 notifications"));
+        assertTrue(service.visible().containsKey(first));
+        assertFalse(service.visible().containsKey(summary));
         bulk(root, "Report groupé · 0", "Tout sélectionner", DialogInterface.BUTTON_POSITIVE);
-        assertNotNull(find(root, "Groupe · 2 notifications"));
+        assertTrue(service.visible().containsKey(summary));
+        assertTrue(service.visible().containsKey(first));
         int count = new AppChoices(service).apps.size();
         bulk(root, "Report groupé · " + count, "Tout désélectionner", DialogInterface.BUTTON_POSITIVE);
-        assertNull(find(root, "Groupe · 2 notifications"));
-        assertNotNull(find(root, "Fiche 51"));
+        assertFalse(service.visible().containsKey(summary));
+        assertTrue(service.visible().containsKey(first));
         bulk(root, "Report groupé · 0", "Tout sélectionner", DialogInterface.BUTTON_POSITIVE);
         bulk(root, "Applications autorisées · " + count, "Tout désélectionner", DialogInterface.BUTTON_POSITIVE);
         assertTrue(new AppChoices(service).groups.isEmpty());
@@ -345,20 +419,69 @@ public class ReporterTest {
     @Test public void selectingOneAppInTheDialogExcludesTheOther() {
         listener.active = new StatusBarNotification[]{first, fixture("other", 41, 100)};
         View root = launch().getWindow().getDecorView();
+        find(root, "Paramètres").performClick();
         find(root, "Applications autorisées · 0").performClick();
         AlertDialog picker = ShadowAlertDialog.getLatestAlertDialog();
         ListView list = picker.getListView();
+        EditText search = findField(picker.getWindow().getDecorView(), "Rechercher une application");
+        assertNotNull(search);
+        search.setText("FICTIVES");
+        assertEquals(1, list.getCount());
         for (int i = 0; i < list.getCount(); i++) {
             if (list.getItemAtPosition(i).toString().endsWith(APP)) {
                 list.performItemClick(list.getAdapter().getView(i, null, list), i, list.getItemIdAtPosition(i));
             }
         }
+        search.setText("other");
+        assertEquals(1, list.getCount());
+        assertFalse(list.isItemChecked(0));
+        search.setText("fictives");
+        assertTrue(list.isItemChecked(0));
         picker.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
         Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
         assertEquals(ALLOWED, new AppChoices(service).apps);
+        find(root, "Retour aux notifications").performClick();
         assertNotNull(find(root, "Fiche 51"));
         assertNull(find(root, "Fiche 41"));
         assertEquals(0, listener.count);
+    }
+
+    @Test public void systemOverflowIsHiddenAndIndividualItemsRemainReportable() {
+        String system = "com.android.systemui";
+        Set<String> apps = new java.util.HashSet<>(java.util.Arrays.asList(APP, system));
+        new AppChoices(service).saveApps(apps);
+        StatusBarNotification overflow = fixture(system, 61, 103);
+        overflow.getNotification().extras.putCharSequence(Notification.EXTRA_TITLE, "2 autres notifications");
+        StatusBarNotification systemItem = fixture(system, 62, 104);
+        listener.active = new StatusBarNotification[]{summary, first, second, overflow, systemItem};
+        assertFalse(service.visible().containsKey(overflow));
+        assertTrue(service.visible().containsKey(systemItem));
+        assertTrue(service.visible().containsKey(first));
+        new AppChoices(service).saveGroups(apps);
+        assertFalse(service.visible().containsKey(overflow));
+        assertEquals(2, service.visible().get(summary).members.size());
+        assertEquals(1, service.visible().get(first).members.size());
+        assertTrue(service.request(service.visible().get(first), 900000, false));
+        assertEquals(first.getKey(), listener.key);
+    }
+
+    @Test public void customDurationsAreValidatedSavedAndUsed() {
+        allowIndividuals();
+        View root = launch().getWindow().getDecorView();
+        find(root, "Paramètres").performClick();
+        find(root, "Personnaliser les trois durées").performClick();
+        AlertDialog picker = ShadowAlertDialog.getLatestAlertDialog();
+        EditText field = findField(picker.getWindow().getDecorView(), null);
+        field.setText("1441");
+        picker.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        assertNotNull(field.getError());
+        field.setText("75");
+        picker.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        find(root, "Retour aux notifications").performClick();
+        find(root, "1 h 15").performClick();
+        ShadowAlertDialog.getLatestAlertDialog().getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals(4500000, listener.duration);
     }
 
     @Test public void manualConfirmationAndSimulatedReturn() {
@@ -410,6 +533,20 @@ public class ReporterTest {
             ViewGroup group = (ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) {
                 View match = find(group.getChildAt(i), label);
+                if (match != null) return match;
+            }
+        }
+        return null;
+    }
+
+    private EditText findField(View view, String hint) {
+        if (view instanceof EditText && (hint == null || hint.contentEquals(((EditText) view).getHint()))) {
+            return (EditText) view;
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                EditText match = findField(group.getChildAt(i), hint);
                 if (match != null) return match;
             }
         }

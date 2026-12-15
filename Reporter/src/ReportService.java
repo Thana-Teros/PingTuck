@@ -13,6 +13,7 @@ import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -46,17 +47,51 @@ public final class ReportService extends NotificationListenerService {
         final long started = System.currentTimeMillis();
         final Set<String> waiting;
         final String app;
-        final String summaryKey;
+        final boolean grouped;
+        final Set<String> summaries = new HashSet<>();
         boolean sound;
         boolean returned;
 
         Request(Selection selection, long duration, boolean sound) {
             app = selection.app;
-            summaryKey = selection.group == null ? null : selection.key;
+            grouped = selection.grouped();
             waiting = new HashSet<>(selection.members.keySet());
             due = SystemClock.elapsedRealtime() + duration;
             this.sound = sound;
         }
+    }
+
+    Selection applicationReport(String app, Map<StatusBarNotification, Selection> visible) {
+        if (!new AppChoices(this).permits(app, true)) return null;
+        List<Selection> targets = new ArrayList<>();
+        Set<String> covered = new HashSet<>();
+        for (Selection choice : visible.values()) {
+            if (app.equals(choice.app) && choice.group != null) {
+                targets.add(choice);
+                covered.addAll(choice.members.keySet());
+            }
+        }
+        // Reporting every child separately could implicitly report a protected or already
+        // snoozed summary. Keep these children available as individual actions instead.
+        Set<String> nativeSummaryGroups = new HashSet<>();
+        StatusBarNotification[] active = getActiveNotifications();
+        StatusBarNotification[] snoozed = getSnoozedNotifications();
+        if (active == null || snoozed == null) return null;
+        for (StatusBarNotification[] notifications : new StatusBarNotification[][]{active, snoozed}) {
+            for (StatusBarNotification item : notifications) {
+                if (app.equals(item.getPackageName()) && Selection.isSummary(item)
+                        && !Selection.isAutomaticSummary(item)) nativeSummaryGroups.add(item.getGroupKey());
+            }
+        }
+        for (Map.Entry<StatusBarNotification, Selection> entry : visible.entrySet()) {
+            Selection choice = entry.getValue();
+            if (app.equals(choice.app) && choice.group == null && !covered.contains(choice.key)
+                    && !nativeSummaryGroups.contains(entry.getKey().getGroupKey())) {
+                targets.add(choice);
+            }
+        }
+        Selection application = new Selection(app, targets);
+        return application.members.size() >= 2 ? application : null;
     }
 
     @Override public void onListenerConnected() {
@@ -104,9 +139,14 @@ public final class ReportService extends NotificationListenerService {
         StatusBarNotification[] snoozed = rules.groups.isEmpty() ? null : getSnoozedNotifications();
         // Android can snooze the summary together with the last remaining child.
         Set<String> protectedGroups = new HashSet<>();
+        Map<String, Integer> activeChildren = new HashMap<>();
         for (StatusBarNotification item : active) {
             if (getPackageName().equals(item.getPackageName())) continue;
             if (!rules.apps.contains(item.getPackageName())) continue;
+            if (Selection.isAutomaticSummary(item)) continue;
+            if (item.isGroup() && !Selection.isSummary(item)) {
+                activeChildren.merge(item.getGroupKey(), 1, Integer::sum);
+            }
             if (!Selection.eligible(item)) {
                 if (Selection.isSummary(item)) protectedGroups.add(item.getGroupKey());
                 continue;
@@ -115,7 +155,8 @@ public final class ReportService extends NotificationListenerService {
         }
         result.sort((a, b) -> Long.compare(b.getPostTime(), a.getPostTime()));
         for (StatusBarNotification item : result) {
-            if (protectedGroups.contains(item.getGroupKey())) continue;
+            if (!Selection.isSummary(item) && protectedGroups.contains(item.getGroupKey())
+                    && activeChildren.getOrDefault(item.getGroupKey(), 0) < 2) continue;
             Selection choice = Selection.isSummary(item)
                     ? Selection.forGroup(item, active, snoozed, rules.groups, pending.keySet())
                     : new Selection(item);
@@ -128,16 +169,30 @@ public final class ReportService extends NotificationListenerService {
         if (connected != this || duration <= 0 || duration > MAX_DELAY_MS
                 || getSystemService(KeyguardManager.class).isKeyguardLocked()) return false;
         long now = System.currentTimeMillis();
-        if (visible().values().stream().noneMatch(current -> choice.unchanged(current)
-                && current.canReturnAfter(now, duration))) return false;
-        Request request = new Request(choice, duration, sound);
-        for (String member : request.waiting) pending.put(member, request);
-        try {
-            snoozeNotification(choice.key, duration);
-        } catch (RuntimeException error) {
-            forget(request);
-            return false;
+        Map<StatusBarNotification, Selection> available = visible();
+        Selection current = choice.targets.isEmpty()
+                ? available.values().stream().filter(choice::unchanged).findFirst().orElse(null)
+                : applicationReport(choice.app, available);
+        if (!choice.unchanged(current) || !current.canReturnAfter(now, duration)) return false;
+        Request request = new Request(current, duration, sound);
+        List<Selection> targets = current.targets.isEmpty()
+                ? Collections.singletonList(current) : current.targets;
+        Set<String> submitted = new HashSet<>();
+        for (Selection target : targets) {
+            try {
+                snoozeNotification(target.key, duration);
+                submitted.addAll(target.members.keySet());
+                if (target.group != null) request.summaries.add(target.key);
+            } catch (RuntimeException error) {
+                break;
+            }
         }
+        if (submitted.isEmpty()) return false;
+        if (submitted.size() < request.waiting.size()) {
+            feedback("Report partiel. Vérifiez les notifications restantes.");
+        }
+        request.waiting.retainAll(submitted);
+        for (String member : submitted) pending.put(member, request);
         // The API has no success return value. Only REASON_SNOOZED confirms the request.
         handler.postDelayed(() -> {
             if (!request.waiting.isEmpty() && forget(request)) {
@@ -219,7 +274,7 @@ public final class ReportService extends NotificationListenerService {
 
     void permissionsChanged() {
         AppChoices rules = new AppChoices(this);
-        pending.values().removeIf(request -> !rules.permits(request.app, request.summaryKey != null));
+        pending.values().removeIf(request -> !rules.permits(request.app, request.grouped));
     }
 
     boolean soundAllowed() {
@@ -248,8 +303,9 @@ public final class ReportService extends NotificationListenerService {
                 if (item == null || !Selection.eligible(item) || Selection.isSummary(item)
                         || !quiet(map, key, request.started)) return;
             }
-            if (request.summaryKey != null && activeItem(request.summaryKey) != null
-                    && !quiet(map, request.summaryKey, request.started)) return;
+            for (String key : request.summaries) {
+                if (activeItem(key) != null && !quiet(map, key, request.started)) return;
+            }
             if (!soundAllowed() || playing != null) return;
             if (RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_NOTIFICATION) == null) return;
             Ringtone tone = RingtoneManager.getRingtone(this,

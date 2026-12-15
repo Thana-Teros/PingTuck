@@ -1,8 +1,8 @@
 # Résultats et limites du report de notifications
 
-État du 14 décembre 2026. Cible demandée, Samsung Galaxy S23 FE sous Android 16 et One UI 8.5.
+État du 15 décembre 2026. Cible demandée, Samsung Galaxy S23 FE sous Android 16 et One UI 8.5.
 
-**21 tests JVM réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2. Les trois APK sont compilés, alignés et signés. Le report natif et un essai avec Reporter 0.3 ont été confirmés par l’utilisateur sur le Galaxy. La sonde d’accessibilité a uniquement été compilée et son manifeste vérifié. Elle n’a été ni activée ni exécutée.
+**26 tests JVM réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2. Les trois APK sont compilés, alignés et signés. Le report natif et un essai avec Reporter 0.3 ont été confirmés par l’utilisateur sur le Galaxy. La sonde d’accessibilité a uniquement été compilée et son manifeste vérifié. Elle n’a été ni activée ni exécutée.
 
 ## Environnement et portée
 
@@ -29,7 +29,7 @@ Sur le Galaxy S23 FE (SM-S711B), ADB a installé Reporter après autorisation du
 | Verrouillage | Le verrou simulé bloque toute nouvelle demande dans Reporter | Visibilité, son et action de la carte de retour sur écran verrouillé |
 | Redémarrage, historique et accessibilité | Lecture du code AOSP et contrôle des manifestes uniquement | Tous les scénarios de ces trois catégories |
 
-Les [18 tests de Reporter](tests/ReporterTest.java) et les [3 tests de Fictives](tests/FictivesTest.java) ont réussi. Robolectric a émis quatre messages `Invalid ID 0x00000000` pendant le chargement de l’interface de Reporter. Les contrôles de vues et de boutons ont réussi. Le test du raccourci couvre l’absence de carte par défaut, la carte unique après activation, sa destination, sa configuration sonore et sa réapparition après une nouvelle notification compatible. Le rendu du raccourci et son placement parmi les notifications silencieuses restent à vérifier sur le Galaxy.
+Les [23 tests de Reporter](tests/ReporterTest.java) et les [3 tests de Fictives](tests/FictivesTest.java) ont réussi. Dans la 0.6 corrigée, les tests vérifient le focus des deux champs de recherche et les propriétés de fenêtre nécessaires au clavier. Ils vérifient aussi le regroupement de notifications de différents groupes Android dans la même application, l’exclusion d’un autre émetteur et des groupes Android protégés, la validation avant report et le maintien des actions individuelles.
 
 ## Comportement documenté et limites
 
@@ -83,10 +83,16 @@ Reporter 0.4 retire le blocage des captures dans la fenêtre principale et les d
 
 Reporter 0.5 a été installé par ADB et ouvert sur le Galaxy. L’activation et l’apparition de la notification de raccourci restent à confirmer sur le téléphone.
 
+Reporter 0.6 a été installé par ADB et ouvert sur le Galaxy S23 FE le 15 décembre 2026. Android indique la version 0.6 et répertorie Reporter dans les applications récentes. Le parcours tactile des paramètres, la recherche et le traitement de la carte « autres notifications » restent à confirmer sur One UI.
+
+La compilation corrective a ensuite été installée sur le Galaxy sous le même nom de version 0.6. Android confirme le code interne 7. L’ouverture réelle du clavier dans les deux listes et la navigation dans le détail des groupes restent à vérifier sur One UI.
+
+La compilation qui regroupe par application a été installée et ouverte sur le Galaxy sous le nom de version 0.6, code interne 8. Le report groupé de plusieurs notifications dans le volet reste à vérifier sur le téléphone.
+
 Les trois signatures APK v3 et les alignements sur 4 octets ont été vérifiés. Les manifestes compilés ciblent l’API 36 et désactivent la sauvegarde. Aucun APK ne déclare l’accès Internet. Reporter contient le service d’écoute et la tuile. Reporter demande `POST_NOTIFICATIONS` à l’activation du raccourci. Fictives utilise cette permission pour publier les cartes de test. Seule la sonde déclare un service d’accessibilité.
 
 | APK | Empreinte SHA-256 du fichier fourni |
 |---|---|
-| Reporter-test.apk | `5A56A692FC3D4AB7C059D6AFBDC150B755B72F5AE6E3AF50DD2CB19708CC8AF0` |
+| Reporter-test.apk | `2784DDA9A0C3A64AB22C6A7115CB5F584E0EA244684C4B89A82DA326F50A875D` |
 | Fictives-test.apk | `83D6FB0C75B068D5680991A6C532C567A515106D0C1C2A17F39E2F282BB57C96` |
 | Sonde-test.apk | `996163768EDB9DEEA260CF75EC880C662A85A5AB9B3BDBCBC87E34565723BE53` |
