@@ -185,4 +185,7 @@
   <string name="confirm_snooze_group">¿Posponer las %1$d notificaciones seleccionadas?</string>
   <string name="confirm_reschedule_single">¿Cambiar el aplazamiento de esta notificación?</string>
   <string name="confirm_reschedule_group">¿Cambiar el aplazamiento de este grupo?</string>
+    <string name="help_title">Ayuda</string>
+    <string name="help_snooze_limit_title">¿Por qué 3 días son 71 h 30?</string>
+    <string name="help_snooze_limit_message">El acceso rápido de 3 días pospone durante 71 horas y 30 minutos. Esto deja un margen de 30 minutos por debajo de 72 horas. La confirmación indica la duración exacta. Una notificación puede tener un límite menor si caduca antes.</string>
 </resources>

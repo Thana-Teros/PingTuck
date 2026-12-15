@@ -185,4 +185,7 @@
   <string name="confirm_snooze_group">Die %1$d ausgewählten Benachrichtigungen zurückstellen?</string>
   <string name="confirm_reschedule_single">Zurückstellung dieser Benachrichtigung ändern?</string>
   <string name="confirm_reschedule_group">Zurückstellung dieser Gruppe ändern?</string>
+    <string name="help_title">Hilfe</string>
+    <string name="help_snooze_limit_title">Warum bedeuten 3 Tage 71 Std. 30 Min.?</string>
+    <string name="help_snooze_limit_message">Die Schaltfläche für 3 Tage stellt 71 Stunden und 30 Minuten zurück. So bleibt ein Abstand von 30 Minuten zu 72 Stunden. Die Bestätigung zeigt die genaue Dauer. Läuft eine Benachrichtigung früher ab, kann die Grenze kürzer sein.</string>
 </resources>

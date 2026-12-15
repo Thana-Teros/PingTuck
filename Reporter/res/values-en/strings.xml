@@ -164,4 +164,7 @@
     <string name="confirm_snooze_group">Snooze the %1$d selected notifications?</string>
     <string name="confirm_reschedule_single">Change the snooze for this notification?</string>
     <string name="confirm_reschedule_group">Change the snooze for this group?</string>
+    <string name="help_title">Help</string>
+    <string name="help_snooze_limit_title">Why does 3 days mean 71 h 30?</string>
+    <string name="help_snooze_limit_message">The 3-day shortcut snoozes for 71 hours and 30 minutes. This leaves a 30-minute margin below 72 hours. The confirmation shows the exact duration. A notification may have a shorter limit if it expires sooner.</string>
 </resources>

@@ -165,4 +165,7 @@
     <string name="confirm_snooze_group">Reporter les %1$d notifications sélectionnées ?</string>
     <string name="confirm_reschedule_single">Modifier le report de cette notification ?</string>
     <string name="confirm_reschedule_group">Modifier le report de ce groupe ?</string>
+    <string name="help_title">Aide</string>
+    <string name="help_snooze_limit_title">Pourquoi 3 jours correspondent à 71 h 30 ?</string>
+    <string name="help_snooze_limit_message">Le raccourci 3 jours reporte pendant 71 heures et 30 minutes. Cela laisse une marge de 30 minutes sous 72 heures. La confirmation indique la durée exacte. Une notification peut avoir une limite plus courte si elle expire avant.</string>
 </resources>

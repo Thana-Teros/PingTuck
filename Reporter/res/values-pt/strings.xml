@@ -185,4 +185,7 @@
   <string name="confirm_snooze_group">Adiar as %1$d notificações selecionadas?</string>
   <string name="confirm_reschedule_single">Alterar o adiamento desta notificação?</string>
   <string name="confirm_reschedule_group">Alterar o adiamento deste grupo?</string>
+    <string name="help_title">Ajuda</string>
+    <string name="help_snooze_limit_title">Por que 3 dias correspondem a 71 h 30?</string>
+    <string name="help_snooze_limit_message">O atalho de 3 dias adia por 71 horas e 30 minutos. Isso deixa uma margem de 30 minutos abaixo de 72 horas. A confirmação mostra a duração exata. O limite pode ser menor se a notificação expirar antes.</string>
 </resources>

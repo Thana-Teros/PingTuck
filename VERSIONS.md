@@ -25,7 +25,8 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.8.4 | Relit et corrige les traductions espagnole, allemande, italienne et portugaise et clarifie les confirmations de modification d’un report. | [Reporter 0.8.4](apk/archives/Reporter-0.8.4-test.apk) |
 | 0.8.5 | Ajoute le portugais du Portugal en conservant le portugais du Brésil. | [Reporter 0.8.5](apk/archives/Reporter-0.8.5-test.apk) |
 | 0.8.6 | Utilise l’anglais comme langue de repli pour les langues non traduites, tout en conservant le français. | [Reporter 0.8.6](apk/archives/Reporter-0.8.6-test.apk) |
-| 0.8.7 | Limite chaque report à 71 h 30, y compris les durées personnalisées et les modifications d’échéance. | [Reporter 0.8.7](apk/Reporter-test.apk) |
+| 0.8.7 | Limite chaque report à 71 h 30, y compris les durées personnalisées et les modifications d’échéance. | [Reporter 0.8.7](apk/archives/Reporter-0.8.7-test.apk) |
+| 0.8.8 | Affiche « 3 j » pour le raccourci de 71 h 30 et explique la marge dans l’aide. | [Reporter 0.8.8](apk/Reporter-test.apk) |
 
 ## Empreintes SHA-256
 
@@ -54,3 +55,4 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.8.5 | `573977ABBBD3D3E7CCA8999362C707E254CB21473A36D1F2814684B588442226` |
 | 0.8.6 | `CE4156F676DB41D2926A03DC68D809BF18325A1F7AC1C784CD36B4F17018C854` |
 | 0.8.7 | `27AD1C61586F92BDEDC10621153ADCD57EE3AFBC81799F9B3CA6B5550C7862D1` |
+| 0.8.8 | `0F9D907C69502F87EAA48273CD7E30EE8EE763C3F54522B7E4110707EA0B3E51` |

@@ -450,6 +450,26 @@ public class ReporterTest {
         assertEquals(ReportService.MAX_DELAY_MS, preset.millis());
     }
 
+    @Test public void threeDayShortcutShowsActualDurationAndHelpExplainsIt() {
+        allowIndividuals();
+        listener.active = new StatusBarNotification[]{first};
+        service.getSharedPreferences("durations", 0).edit()
+                .putString("unit_0", "DAYS").putInt("value_0", 3).apply();
+        View root = launch().getWindow().getDecorView();
+        assertNotNull(find(root, "3 j"));
+        find(root, "3 j").performClick();
+        AlertDialog confirmation = ShadowAlertDialog.getLatestAlertDialog();
+        assertNotNull(find(confirmation.getWindow().getDecorView(), "Retour dans 71 h 30"));
+        confirmation.dismiss();
+        find(root, "Paramètres").performClick();
+        View help = find(root, "Pourquoi 3 jours correspondent à 71 h 30 ?");
+        assertNotNull(help);
+        help.performClick();
+        AlertDialog explanation = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(explanation.isShowing());
+        assertNotNull(find(explanation.getWindow().getDecorView(), service.getString(R.string.help_snooze_limit_message)));
+    }
+
     private MainActivity launch() {
         NotificationManager manager = service.getSystemService(NotificationManager.class);
         Shadows.shadowOf(manager).setNotificationListenerAccessGranted(

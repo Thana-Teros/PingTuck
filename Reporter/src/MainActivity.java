@@ -443,6 +443,15 @@ public final class MainActivity extends Activity {
         addSettingButton(style, button(getString(R.string.language), false, v -> chooseLanguage()));
         addSettingButton(style, button(getString(R.string.text_050) + getResources().getStringArray(R.array.theme_modes)[appearance.mode.ordinal()], false, v -> chooseTheme()));
         addSettingButton(style, button(getString(R.string.text_051), false, v -> chooseAccent()));
+
+        LinearLayout help = panel();
+        text(help, getString(R.string.help_title), 19, appearance.text, true);
+        addSettingButton(help, button(getString(R.string.help_snooze_limit_title), false, v -> {
+            dialog = new AlertDialog.Builder(this).setTitle(getString(R.string.help_snooze_limit_title))
+                    .setMessage(getString(R.string.help_snooze_limit_message))
+                    .setPositiveButton(android.R.string.ok, null).create();
+            showDialog(dialog);
+        }));
     }
 
     private void chooseLanguage() {
@@ -1012,10 +1021,11 @@ public final class MainActivity extends Activity {
         for (int i = 0; i < presets.length; i++) {
             ReportDurations.Preset duration = presets[i];
             String durationLabel = duration.value + " " + getResources().getStringArray(R.array.duration_abbreviations)[duration.unit.ordinal()];
-            if (duration.millis() == ReportService.MAX_DELAY_MS) durationLabel = "71 h 30";
-            final String displayedDuration = durationLabel;
-            Button preset = button(durationLabel, false, v ->
-                    confirm(choice, duration.millis(), null, displayedDuration, false));
+            boolean nearThreeDays = duration.millis() == ReportService.MAX_DELAY_MS;
+            final String actualDuration = nearThreeDays ? "71 h 30" : durationLabel;
+            String buttonLabel = nearThreeDays ? "3 " + getResources().getStringArray(R.array.duration_abbreviations)[ReportDurations.Unit.DAYS.ordinal()] : durationLabel;
+            Button preset = button(buttonLabel, false, v ->
+                    confirm(choice, duration.millis(), null, actualDuration, false));
             LinearLayout.LayoutParams params = stacked ? new LinearLayout.LayoutParams(-1, -2)
                     : new LinearLayout.LayoutParams(0, -2, 1);
             if (i > 0) { if (stacked) params.topMargin = dp(8); else params.setMarginStart(dp(8)); }
