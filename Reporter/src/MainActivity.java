@@ -448,12 +448,22 @@ public final class MainActivity extends Activity {
     private void chooseLanguage() {
         android.app.LocaleManager manager = getSystemService(android.app.LocaleManager.class);
         android.os.LocaleList current = manager.getApplicationLocales();
-        int selected = current.isEmpty() ? 0 : current.get(0).getLanguage().equals("fr") ? 1 : 2;
+        String[] tags = getResources().getStringArray(R.array.language_tags);
+        int selected = 0;
+        if (!current.isEmpty()) {
+            String language = current.get(0).getLanguage();
+            for (int i = 1; i < tags.length; i++) {
+                if (Locale.forLanguageTag(tags[i]).getLanguage().equals(language)) {
+                    selected = i;
+                    break;
+                }
+            }
+        }
         dialog = new AlertDialog.Builder(this).setTitle(getString(R.string.language))
                 .setSingleChoiceItems(getResources().getStringArray(R.array.languages), selected, (d, index) -> {
                     d.dismiss();
                     manager.setApplicationLocales(index == 0 ? android.os.LocaleList.getEmptyLocaleList()
-                            : android.os.LocaleList.forLanguageTags(index == 1 ? "fr" : "en"));
+                            : android.os.LocaleList.forLanguageTags(tags[index]));
                 }).setNegativeButton(getString(R.string.text_031), null).create();
         showDialog(dialog);
     }

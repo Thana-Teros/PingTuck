@@ -92,6 +92,32 @@ public class ReporterTest {
         assertEquals("Snooze", confirm.getButton(DialogInterface.BUTTON_POSITIVE).getText().toString());
     }
 
+    private void verifyLocalizedScreen(String settings, String action) {
+        allowIndividuals();
+        listener.active = new StatusBarNotification[]{first};
+        android.content.res.Resources resources = service.getResources();
+        android.content.res.Configuration enlarged = new android.content.res.Configuration(resources.getConfiguration());
+        enlarged.fontScale = 1.3f;
+        resources.updateConfiguration(enlarged, resources.getDisplayMetrics());
+        View root = launch().getWindow().getDecorView();
+        assertNotNull(find(root, settings));
+        View duration = find(root, "1 h");
+        assertNotNull(duration);
+        assertEquals(android.widget.LinearLayout.VERTICAL, ((android.widget.LinearLayout) duration.getParent()).getOrientation());
+        duration.performClick();
+        AlertDialog confirm = ShadowAlertDialog.getLatestAlertDialog();
+        assertEquals(action, confirm.getButton(DialogInterface.BUTTON_POSITIVE).getText().toString());
+        assertEquals(7, service.getResources().getStringArray(R.array.languages).length);
+        String pattern = resources.getString(R.string.return_time_pattern);
+        assertFalse(java.time.format.DateTimeFormatter.ofPattern(pattern).format(ZonedDateTime.now()).isEmpty());
+        assertTrue(resources.getString(R.string.maximum_delay, "42").contains("42"));
+    }
+
+    @Test @Config(qualifiers = "es-w320dp-h640dp") public void spanishScreenIsLocalized() { verifyLocalizedScreen("Ajustes", "Posponer"); }
+    @Test @Config(qualifiers = "de-w320dp-h640dp") public void germanScreenIsLocalized() { verifyLocalizedScreen("Einstellungen", "Zurückstellen"); }
+    @Test @Config(qualifiers = "it-w320dp-h640dp") public void italianScreenIsLocalized() { verifyLocalizedScreen("Impostazioni", "Posticipa"); }
+    @Test @Config(qualifiers = "pt-w320dp-h640dp") public void portugueseScreenIsLocalized() { verifyLocalizedScreen("Configurações", "Adiar"); }
+
     @After public void stop() {
         service.onListenerDisconnected();
     }
