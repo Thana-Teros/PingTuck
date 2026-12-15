@@ -52,9 +52,11 @@ Le raccourci disparaît quand la liste se vide. Si vous le balayez, il revient �
 
 ## Personnaliser l’apparence
 
-Dans **Paramètres → Apparence**, choisissez **Suivre le système**, **Clair** ou **Sombre**. Le thème suit le téléphone par défaut. Dans **Couleur d’accentuation**, choisissez l’une des douze couleurs visibles ou utilisez les curseurs **Rouge**, **Vert** et **Bleu** pour l’ajuster. L’aperçu se met à jour à chaque choix. **Enregistrer** applique la couleur et **Réinitialiser** restaure le vert d’origine dans le sélecteur.
+Dans **Paramètres → Apparence**, choisissez **Suivre le système**, **Clair** ou **Sombre**. Le thème suit le téléphone par défaut. Dans **Couleur d’accentuation**, choisissez l’une des huit couleurs visibles ou utilisez les curseurs **Rouge**, **Vert** et **Bleu** pour l’ajuster. L’aperçu se met à jour à chaque choix. **Enregistrer** applique la couleur et **Réinitialiser** restaure le vert d’origine dans le sélecteur.
 
 Touchez le code dans l’aperçu pour le saisir ou y coller une couleur hexadécimale à six caractères, avec ou sans `#`. Le bouton **Copier** place le code au format `#RRGGBB` dans le presse-papiers.
+
+Sous **Mes couleurs**, touchez une case **+** pour y garder la couleur de l’aperçu, puis touchez la case remplie pour la réutiliser. Pour remplacer une couleur personnelle, **Enregistrer dans la palette** indique le code actuel et le nouveau code avant de vous demander de confirmer. **Rétablir la palette par défaut** demande confirmation avant d’effacer les quatre cases personnelles. Votre couleur d’accentuation appliquée reste sélectionnée jusqu’au prochain enregistrement.
 
 Les cartes se détachent du fond dans les deux thèmes. Reporter ajuste la couleur des libellés pour préserver le contraste avec la couleur sélectionnée.
 

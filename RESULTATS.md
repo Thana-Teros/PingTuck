@@ -2,9 +2,13 @@
 
 État du 15 décembre 2026. Cible demandée, Samsung Galaxy S23 FE sous Android 16 et One UI 8.5.
 
-**35 tests JVM réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2, dont 32 pour Reporter et 3 pour Fictives. Les trois APK sont compilés, alignés et signés. Le report natif et un essai avec Reporter 0.3 ont été confirmés par l’utilisateur sur le Galaxy. La sonde d’accessibilité a uniquement été compilée et son manifeste vérifié. Elle n’a été ni activée ni exécutée.
+**37 tests JVM réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2, dont 34 pour Reporter et 3 pour Fictives. Les trois APK sont compilés, alignés et signés. Le report natif et un essai avec Reporter 0.3 ont été confirmés par l’utilisateur sur le Galaxy. La sonde d’accessibilité a uniquement été compilée et son manifeste vérifié. Elle n’a été ni activée ni exécutée.
 
 Pour la 0.7.4, le test du sélecteur de couleur couvre le collage depuis le presse-papiers, la mise à jour RVB, la copie du code au format `#RRGGBB`, le refus d’un code invalide et l’enregistrement d’un code valide.
+
+Pour la 0.7.5, le test de palette couvre l’enregistrement dans une case libre, la réutilisation, le remplacement, l’annulation de la remise à zéro et la suppression confirmée des couleurs personnelles.
+
+Pour la 0.7.6, le test de remplacement vérifie que le message indique l’ancienne et la nouvelle couleur et que la case reste inchangée tant que le remplacement n’est pas confirmé. Un second test vérifie les deux rangées de quatre teintes, l’espacement des commandes et la présence de l’aide sur le raccourci des réglages rapides.
 
 ## Environnement et portée
 

@@ -519,6 +519,89 @@ public class ReporterTest {
         assertEquals(0xff66aaff, Appearance.read(service).accent);
     }
 
+    @Test public void personalColorsCanBeSavedReusedReplacedAndClearedAfterConfirmation() {
+        View root = launch().getWindow().getDecorView();
+        find(root, "Paramètres").performClick();
+        find(root, "Couleur d’accentuation").performClick();
+        AlertDialog picker = ShadowAlertDialog.getLatestAlertDialog();
+        View form = picker.getWindow().getDecorView();
+        EditText hex = (EditText) find(form, "#00695E");
+        java.util.ArrayList<View> slots = new java.util.ArrayList<>();
+        form.findViewsWithText(slots, "Couleur personnelle 1", View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+        View firstSlot = slots.get(0);
+        hex.setText("#66AAFF");
+        firstSlot.performClick();
+        assertEquals(0xff66aaff, Appearance.personalColors(service)[0]);
+        hex.setText("#111111");
+        firstSlot.performClick();
+        assertEquals("#66AAFF", hex.getText().toString());
+
+        hex.setText("#000000");
+        find(form, "Enregistrer dans la palette").performClick();
+        android.widget.PopupMenu menu = org.robolectric.shadows.ShadowPopupMenu.getLatestPopupMenu();
+        org.robolectric.shadows.ShadowPopupMenu popup = Shadow.extract(menu);
+        android.view.MenuItem replacement = menu.getMenu().findItem(0);
+        assertTrue(replacement.getTitle().toString().contains("Remplacer"));
+        popup.getOnMenuItemClickListener().onMenuItemClick(replacement);
+        menu.dismiss();
+        AlertDialog overwrite = ShadowAlertDialog.getLatestAlertDialog();
+        assertNotNull(find(overwrite.getWindow().getDecorView(),
+                "La case 1 contient #66AAFF. La couleur enregistrée sera remplacée par #000000."));
+        overwrite.getButton(DialogInterface.BUTTON_NEGATIVE).performClick();
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals(0xff66aaff, Appearance.personalColors(service)[0]);
+
+        find(form, "Enregistrer dans la palette").performClick();
+        menu = org.robolectric.shadows.ShadowPopupMenu.getLatestPopupMenu();
+        popup = Shadow.extract(menu);
+        popup.getOnMenuItemClickListener().onMenuItemClick(menu.getMenu().findItem(0));
+        menu.dismiss();
+        ShadowAlertDialog.getLatestAlertDialog().getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals(0xff000000, Appearance.personalColors(service)[0]);
+
+        find(form, "Rétablir la palette par défaut").performClick();
+        AlertDialog reset = ShadowAlertDialog.getLatestAlertDialog();
+        assertNotNull(find(reset.getWindow().getDecorView(),
+                "Toutes les couleurs que vous avez enregistrées dans cette palette seront effacées."));
+        reset.getButton(DialogInterface.BUTTON_NEGATIVE).performClick();
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals(0xff000000, Appearance.personalColors(service)[0]);
+        find(form, "Rétablir la palette par défaut").performClick();
+        ShadowAlertDialog.getLatestAlertDialog().getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertArrayEquals(new int[Appearance.PERSONAL_COLOR_COUNT], Appearance.personalColors(service));
+        assertEquals(Appearance.DEFAULT_ACCENT, Appearance.read(service).accent);
+    }
+
+    @Test public void settingsSeparateActionsAndExplainTheQuickSettingsTile() {
+        View root = launch().getWindow().getDecorView();
+        find(root, "Paramètres").performClick();
+        for (String label : new String[]{"Applications autorisées · 0", "Report groupé · 0",
+                "Gérer l’accès aux notifications", "Thème · Suivre le système", "Couleur d’accentuation"}) {
+            View action = find(root, label);
+            assertNotNull(label, action);
+            assertTrue(label, ((android.widget.LinearLayout.LayoutParams) action.getLayoutParams()).topMargin > 0);
+        }
+        View tile = find(root, "Ajouter le bouton Reporter");
+        View explanation = find(root, "Ajoute un raccourci aux réglages rapides d’Android. "
+                + "Touchez-le pour ouvrir la liste de Reporter après déverrouillage.");
+        assertNotNull(tile);
+        assertNotNull(explanation);
+        assertSame(tile.getParent(), explanation.getParent());
+
+        find(root, "Couleur d’accentuation").performClick();
+        View form = ShadowAlertDialog.getLatestAlertDialog().getWindow().getDecorView();
+        View heading = find(form, "Couleurs prédéfinies");
+        ViewGroup palette = (ViewGroup) heading.getParent();
+        int firstRow = palette.indexOfChild(heading) + 1;
+        int nextSection = palette.indexOfChild(find(form, "Mes couleurs"));
+        assertEquals(2, nextSection - firstRow);
+        for (int i = firstRow; i < nextSection; i++) {
+            assertEquals(4, ((ViewGroup) palette.getChildAt(i)).getChildCount());
+        }
+    }
+
     @Test public void datePickerCanReportOnTheThirdDay() {
         allowIndividuals();
         listener.active = new StatusBarNotification[]{first};

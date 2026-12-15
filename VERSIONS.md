@@ -15,6 +15,8 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.7.2 | Espace les boutons de report, affiche l’échéance demandée et permet de demander le retour anticipé de l’original. | [Reporter 0.7.2](https://github.com/Thana-Teros/Reporter-Android/blob/aec252f6a11b35bb6be872b66d791db527dc8b5c/apk/Reporter-test.apk) |
 | 0.7.3 | Ajoute douze couleurs d’accentuation visibles, ajustables avec les curseurs RVB. | [Reporter 0.7.3](apk/archives/Reporter-0.7.3-test.apk) |
 | 0.7.4 | Permet de saisir, coller et copier le code hexadécimal de la couleur d’accentuation. | [Reporter 0.7.4](apk/archives/Reporter-0.7.4-test.apk) |
+| 0.7.5 | Ajoute quatre couleurs personnelles réutilisables et une remise à zéro de la palette avec confirmation. | [Reporter 0.7.5](apk/archives/Reporter-0.7.5-test.apk) |
+| 0.7.6 | Réduit la palette prédéfinie à huit teintes, demande confirmation pour tout remplacement et clarifie les réglages rapides. | [Reporter 0.7.6](apk/Reporter-test.apk) |
 
 ## Empreintes SHA-256
 
@@ -32,3 +34,5 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.7.2 | `7AE9990AD9C5061476FF401ED6F6900FDEE7988956F65EB40D2A8E0FE7876311` |
 | 0.7.3 | `A805E372E40C4DF34BA2880B6E8EBDA76DCC47368D267616675A7A6D8CCC4DBF` |
 | 0.7.4 | `50943239E50AB0BFD5C7A236D10AF7CD2F844278CDDD3F50B991C0327A447778` |
+| 0.7.5 | `80AE1A7A22132A93FA636D15D540D35E62B37432F1A0347BB0497D8FF545FE8B` |
+| 0.7.6 | `1B77AD00CC355864BF917C8322ADB1553CB5459B08A6DCF42A91F16E6B432F1C` |

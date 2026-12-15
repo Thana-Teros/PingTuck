@@ -45,6 +45,7 @@ import java.time.format.DateTimeFormatter;
 import java.text.Collator;
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -62,14 +63,12 @@ public final class MainActivity extends Activity {
     private static final DateTimeFormatter SNOOZED_TIME =
             DateTimeFormatter.ofPattern("dd/MM 'à' HH:mm:ss", Locale.FRENCH);
     private static final int[] ACCENT_PRESETS = {
-            Appearance.DEFAULT_ACCENT, 0xff338045, 0xff6d831c, 0xff0288a0,
-            0xff2264ca, 0xff4d46b3, 0xff8b51c4, 0xffbc3e78,
-            0xffc23838, 0xffdf741c, 0xffd5a717, 0xff546473
+            Appearance.DEFAULT_ACCENT, 0xff338045, 0xff0288a0, 0xff4d46b3,
+            0xff8b51c4, 0xffdf741c, 0xffd5a717, 0xff546473
     };
     private static final String[] ACCENT_PRESET_NAMES = {
-            "Vert d’origine", "Vert forêt", "Vert olive", "Cyan",
-            "Bleu", "Indigo", "Violet", "Rose",
-            "Rouge", "Orange", "Jaune", "Gris ardoise"
+            "Vert d’origine", "Vert forêt", "Cyan", "Indigo",
+            "Violet", "Orange", "Jaune", "Gris ardoise"
     };
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable render = this::render;
@@ -77,6 +76,7 @@ public final class MainActivity extends Activity {
     private ScrollView scroll;
     private Appearance appearance;
     private AlertDialog dialog;
+    private AlertDialog paletteConfirmation;
     private ComponentName listener;
     private boolean askedRebind;
     private boolean showingSettings;
@@ -185,6 +185,7 @@ public final class MainActivity extends Activity {
     @Override protected void onPause() {
         ReportService.refresh = null;
         handler.removeCallbacksAndMessages(null);
+        if (paletteConfirmation != null) paletteConfirmation.dismiss();
         if (dialog != null) dialog.dismiss();
         dialog = null;
         if (pendingScroll == null) pendingScroll = scroll.getScrollY();
@@ -390,20 +391,20 @@ public final class MainActivity extends Activity {
         AppChoices rules = new AppChoices(this);
         LinearLayout apps = panel();
         text(apps, "Applications et accès", 19, appearance.text, true);
-        apps.addView(button("Applications autorisées · " + rules.apps.size(), false, v -> chooseApps(false)));
+        addSettingButton(apps, button("Applications autorisées · " + rules.apps.size(), false, v -> chooseApps(false)));
         Button groups = button("Report groupé · " + rules.groups.size(), false, v -> chooseApps(true));
         groups.setEnabled(!rules.apps.isEmpty());
-        apps.addView(groups);
-        apps.addView(button("Gérer l’accès aux notifications", false, v -> settings()));
+        addSettingButton(apps, groups);
+        addSettingButton(apps, button("Gérer l’accès aux notifications", false, v -> settings()));
 
         LinearLayout timing = panel();
         text(timing, "Durées de report", 19, appearance.text, true);
-        timing.addView(button("Personnaliser les trois durées", false, v -> chooseDurations()));
+        addSettingButton(timing, button("Personnaliser les trois durées", false, v -> chooseDurations()));
         ReportService service = ReportService.connected;
         if (service != null && service.hasSound()) {
             LinearLayout sound = panel();
             text(sound, "Rappels sonores", 19, appearance.text, true);
-            sound.addView(button("Couper les rappels sonores en attente", false, v -> service.disableSounds()));
+            addSettingButton(sound, button("Couper les rappels sonores en attente", false, v -> service.disableSounds()));
         }
         LinearLayout shortcuts = panel();
         text(shortcuts, "Depuis le volet", 18, appearance.text, true);
@@ -426,16 +427,24 @@ public final class MainActivity extends Activity {
         text(shortcuts, "Ouvre cette liste depuis une notification silencieuse quand un report est possible.", 15, appearance.muted, false);
         if (ShadeShortcut.requested(this)
                 && !getSystemService(NotificationManager.class).areNotificationsEnabled()) {
-            shortcuts.addView(button("Autoriser les notifications de Reporter", false, v ->
+            addSettingButton(shortcuts, button("Autoriser les notifications de Reporter", false, v ->
                     startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                             .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()))));
         }
-        shortcuts.addView(button("Ajouter le bouton Reporter", false, v -> addTile()));
+        addSettingButton(shortcuts, button("Ajouter le bouton Reporter", false, v -> addTile()));
+        text(shortcuts, "Ajoute un raccourci aux réglages rapides d’Android. Touchez-le pour ouvrir la liste de Reporter après déverrouillage.",
+                15, appearance.muted, false);
 
         LinearLayout style = panel();
         text(style, "Apparence", 19, appearance.text, true);
-        style.addView(button("Thème · " + appearance.mode.label, false, v -> chooseTheme()));
-        style.addView(button("Couleur d’accentuation", false, v -> chooseAccent()));
+        addSettingButton(style, button("Thème · " + appearance.mode.label, false, v -> chooseTheme()));
+        addSettingButton(style, button("Couleur d’accentuation", false, v -> chooseAccent()));
+    }
+
+    private void addSettingButton(LinearLayout section, Button action) {
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, -2);
+        size.topMargin = dp(6);
+        section.addView(action, size);
     }
 
     private void chooseTheme() {
@@ -479,6 +488,8 @@ public final class MainActivity extends Activity {
         String[] names = {"Rouge", "Vert", "Bleu"};
         SeekBar[] sliders = new SeekBar[names.length];
         Button[] swatches = accentSwatches(content, color -> preview.setText(accentCode(color)));
+        int[] savedColors = Appearance.personalColors(this);
+        Button[] personalSwatches = personalSwatches(content, preview, savedColors);
         text(content, "Ajuster la couleur · RVB", 15, appearance.text, true).setAccessibilityHeading(true);
         TextView[] values = new TextView[names.length];
         for (int i = 0; i < names.length; i++) {
@@ -500,11 +511,9 @@ public final class MainActivity extends Activity {
             background.setStroke(dp(1), appearance.outline);
             preview.setBackground(background);
             for (int i = 0; i < swatches.length; i++) {
-                boolean selected = rgb == ACCENT_PRESETS[i];
-                swatches[i].setSelected(selected);
-                swatches[i].setText(selected ? "✓" : "");
-                swatches[i].setStateDescription(selected ? "Sélectionnée" : null);
+                markSwatch(swatches[i], ACCENT_PRESETS[i], rgb);
             }
+            for (int i = 0; i < personalSwatches.length; i++) markSwatch(personalSwatches[i], savedColors[i], rgb);
             for (int i = 0; i < names.length; i++) {
                 values[i].setText(names[i] + " · " + sliders[i].getProgress());
             }
@@ -589,21 +598,114 @@ public final class MainActivity extends Activity {
             content.addView(colors, rowSize);
             for (int i = start; i < start + columns; i++) {
                 int color = ACCENT_PRESETS[i];
-                int foreground = new Appearance(appearance.mode, color, appearance.dark).onAccent;
-                Button swatch = control("", foreground, color, v -> selectColor.accept(color));
+                Button swatch = button("", false, v -> selectColor.accept(color));
                 swatch.setContentDescription(ACCENT_PRESET_NAMES[i]);
-                swatch.setTextSize(21);
-                GradientDrawable fill = shape(color, 10);
-                fill.setStroke(dp(1), appearance.outline);
-                int ripple = (foreground & 0xffffff) | 0x28000000;
-                swatch.setBackground(new RippleDrawable(ColorStateList.valueOf(ripple), fill, shape(Color.WHITE, 10)));
-                LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(0, dp(48), 1);
-                if (i > start) size.setMarginStart(dp(6));
-                colors.addView(swatch, size);
+                placeSwatch(colors, swatch, i > start);
+                tintSwatch(swatch, color);
                 swatches[i] = swatch;
             }
         }
         return swatches;
+    }
+
+    private Button[] personalSwatches(LinearLayout content, EditText preview, int[] colors) {
+        text(content, "Mes couleurs", 15, appearance.text, true).setAccessibilityHeading(true);
+        LinearLayout slots = row();
+        content.addView(slots);
+        Button[] swatches = new Button[colors.length];
+        Runnable refresh = () -> {
+            Integer selected = parseAccentCode(preview.getText().toString());
+            for (int i = 0; i < colors.length; i++) {
+                int color = colors[i];
+                tintSwatch(swatches[i], color);
+                markSwatch(swatches[i], color, selected == null ? 0 : selected);
+                swatches[i].setContentDescription("Couleur personnelle " + (i + 1)
+                        + (color == 0 ? " · Enregistrer ici" : " · " + accentCode(color)));
+            }
+        };
+        for (int i = 0; i < colors.length; i++) {
+            int slot = i;
+            Button swatch = button("", false, v -> {
+                if (colors[slot] == 0) saveSwatch(preview, colors, slot, refresh);
+                else preview.setText(accentCode(colors[slot]));
+            });
+            placeSwatch(slots, swatch, i > 0);
+            swatches[i] = swatch;
+        }
+        refresh.run();
+        content.addView(quietButton("Enregistrer dans la palette", v -> {
+            if (readAccentCode(preview) == null) return;
+            PopupMenu choices = new PopupMenu(this, v);
+            for (int i = 0; i < colors.length; i++) {
+                String label = colors[i] == 0 ? "Enregistrer dans la case " + (i + 1)
+                        : "Remplacer la case " + (i + 1) + " · " + accentCode(colors[i]);
+                choices.getMenu().add(0, i, i, label);
+            }
+            choices.setOnMenuItemClickListener(item -> {
+                saveSwatch(preview, colors, item.getItemId(), refresh);
+                return true;
+            });
+            choices.show();
+        }));
+        content.addView(quietButton("Rétablir la palette par défaut", v -> confirmPaletteChange(
+                "Rétablir la palette par défaut ?",
+                "Toutes les couleurs que vous avez enregistrées dans cette palette seront effacées.",
+                "Effacer les couleurs", () -> {
+                    Appearance.clearPersonalColors(this);
+                    Arrays.fill(colors, 0);
+                    refresh.run();
+                })));
+        return swatches;
+    }
+
+    private void saveSwatch(EditText preview, int[] colors, int slot, Runnable refresh) {
+        Integer color = readAccentCode(preview);
+        if (color == null || color == colors[slot]) return;
+        Runnable save = () -> {
+            Appearance.savePersonalColor(this, slot, color);
+            colors[slot] = color;
+            refresh.run();
+        };
+        if (colors[slot] == 0) {
+            save.run();
+        } else {
+            confirmPaletteChange("Remplacer la couleur personnelle ?",
+                    "La case " + (slot + 1) + " contient " + accentCode(colors[slot])
+                            + ". La couleur enregistrée sera remplacée par " + accentCode(color) + ".",
+                    "Remplacer", save);
+        }
+    }
+
+    private void confirmPaletteChange(String title, String message, String action, Runnable onConfirm) {
+        paletteConfirmation = new AlertDialog.Builder(this).setTitle(title).setMessage(message)
+                .setNegativeButton("Annuler", null)
+                .setPositiveButton(action, (d, which) -> onConfirm.run()).create();
+        paletteConfirmation.setOnDismissListener(d -> paletteConfirmation = null);
+        showDialog(paletteConfirmation);
+    }
+
+    private void placeSwatch(LinearLayout row, Button swatch, boolean gap) {
+        swatch.setTextSize(21);
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(0, dp(48), 1);
+        if (gap) size.setMarginStart(dp(6));
+        row.addView(swatch, size);
+    }
+
+    private void tintSwatch(Button swatch, int color) {
+        int foreground = color == 0 ? appearance.accentText
+                : new Appearance(appearance.mode, color, appearance.dark).onAccent;
+        GradientDrawable fill = shape(color == 0 ? appearance.subtle : color, 10);
+        fill.setStroke(dp(1), appearance.outline);
+        int ripple = (foreground & 0xffffff) | 0x28000000;
+        swatch.setTextColor(foreground);
+        swatch.setBackground(new RippleDrawable(ColorStateList.valueOf(ripple), fill, shape(Color.WHITE, 10)));
+    }
+
+    private void markSwatch(Button swatch, int color, int selectedColor) {
+        boolean selected = color != 0 && color == selectedColor;
+        swatch.setSelected(selected);
+        swatch.setText(color == 0 ? "+" : selected ? "✓" : "");
+        swatch.setStateDescription(selected ? "Sélectionnée" : null);
     }
 
     private int sliderColor(SeekBar[] sliders) {

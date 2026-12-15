@@ -7,6 +7,7 @@ import android.graphics.Color;
 
 final class Appearance {
     static final int DEFAULT_ACCENT = 0xff00695e;
+    static final int PERSONAL_COLOR_COUNT = 4;
 
     enum Mode {
         SYSTEM("Suivre le système"), LIGHT("Clair"), DARK("Sombre");
@@ -59,6 +60,23 @@ final class Appearance {
 
     static void save(Context context, Mode mode, int accent) {
         preferences(context).edit().putString("mode", mode.name()).putInt("accent", accent).apply();
+    }
+
+    static int[] personalColors(Context context) {
+        SharedPreferences prefs = preferences(context);
+        int[] colors = new int[PERSONAL_COLOR_COUNT];
+        for (int i = 0; i < colors.length; i++) colors[i] = prefs.getInt("palette_" + i, 0);
+        return colors;
+    }
+
+    static void savePersonalColor(Context context, int slot, int color) {
+        preferences(context).edit().putInt("palette_" + slot, color).apply();
+    }
+
+    static void clearPersonalColors(Context context) {
+        SharedPreferences.Editor editor = preferences(context).edit();
+        for (int i = 0; i < PERSONAL_COLOR_COUNT; i++) editor.remove("palette_" + i);
+        editor.apply();
     }
 
     private static SharedPreferences preferences(Context context) {
