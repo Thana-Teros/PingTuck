@@ -252,6 +252,8 @@ public final class MainActivity extends Activity {
         settingsAction.setImageResource(R.drawable.ic_settings);
         settingsAction.setImageTintList(ColorStateList.valueOf(appearance.accentText));
         settingsAction.setScaleType(ImageView.ScaleType.CENTER);
+        // The question-mark glyph sits below its view centre; align the visible shapes.
+        settingsAction.setPadding(0, dp(8), 0, 0);
         settingsAction.setBackground(quietButton("", v -> {}).getBackground());
         settingsAction.setOnClickListener(v -> showSettings(true));
         actions.addView(settingsAction, new LinearLayout.LayoutParams(dp(48), dp(48)));
