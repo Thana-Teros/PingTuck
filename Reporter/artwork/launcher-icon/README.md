@@ -1,12 +1,5 @@
-# Icône de lancement PingTuck
+# Icône PingTuck — image validée
 
-L’icône validée associe un cadran ivoire et ses deux aiguilles évidées à une punaise violet orchidée `#B13FE4`, sur fond indigo `#29234F`. Le cadran mesure 48 dp de diamètre; le motif complet reste dans la zone centrale de 66 × 66 dp du canevas adaptatif 108 × 108 dp.
+Cette version utilise l’image générée et validée par l’utilisateur, sans redessiner le cadran, les aiguilles ni la punaise. `source-generated.png` est la source carrée originale; `preview-couleur-1024.png` en est l’aperçu 1024 × 1024 px.
 
-- `01-fond.svg` : fond opaque, à bord perdu.
-- `02-motif-couleur.svg` : cadran et punaise couleur, fond transparent.
-- `03-motif-monochrome.svg` : motif blanc monochrome, fond transparent; aiguilles et séparation au chevauchement évidées.
-- `preview-couleur-1024.png` et `.svg` : aperçu carré de 1024 × 1024 px.
-- `preview-masques-48.png` et `.svg` : rendus à 48 px sous masques rond et carré arrondi, en couleur et en monochrome.
-- `render-previews.ps1` : script d’export des aperçus.
-
-L’icône adaptative Android référence les calques de premier plan couleur, fond et monochrome dans `../res/mipmap-anydpi-v26/ic_launcher.xml`. `ic_report` (petite icône de notification) n’est pas modifiée.
+L’icône adaptative Android place l’image originale dans son calque de fond et applique le masque du lanceur. Le calque de premier plan est transparent. L’application pointe vers cette ressource avec `android:icon` et `android:roundIcon`. La petite icône de notification `ic_report` n’est pas modifiée.
