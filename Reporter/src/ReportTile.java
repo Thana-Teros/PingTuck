@@ -10,7 +10,7 @@ public final class ReportTile extends TileService {
         Tile tile = getQsTile();
         if (tile != null) {
             tile.setState(Tile.STATE_INACTIVE);
-            tile.setSubtitle("Choisir une notification");
+            tile.setSubtitle(getString(R.string.tile_subtitle));
             tile.updateTile();
         }
     }

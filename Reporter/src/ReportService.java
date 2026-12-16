@@ -23,8 +23,7 @@ import java.util.Set;
 import java.util.function.LongConsumer;
 
 public final class ReportService extends NotificationListenerService {
-    static final int MAX_DELAY_HOURS = 72;
-    static final long MAX_DELAY_MS = MAX_DELAY_HOURS * 60 * 60 * 1000L;
+    static final long MAX_DELAY_MS = (71 * 60L + 30) * 60 * 1000;
     private static final long RETURN_SOON_MS = 1000L;
     // Activity and listener callbacks run on the main thread, in the same process.
     static ReportService connected;
@@ -32,6 +31,7 @@ public final class ReportService extends NotificationListenerService {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Map<String, Request> pending = new HashMap<>();
     private ReportDeadlines deadlines;
+    private RecoveryStore recovery;
     private final ShadeShortcut shortcut = new ShadeShortcut(this);
     private final Runnable refreshShortcut = () -> {
         if (connected != this || !shortcut.enabled()) {
@@ -102,7 +102,9 @@ public final class ReportService extends NotificationListenerService {
 
     @Override public void onListenerConnected() {
         deadlines = new ReportDeadlines(this);
+        recovery = new RecoveryStore(this);
         connected = this;
+        recovery.check(this);
         changed();
     }
 
@@ -179,7 +181,9 @@ public final class ReportService extends NotificationListenerService {
         StatusBarNotification[] hidden = getSnoozedNotifications();
         StatusBarNotification[] active = getActiveNotifications();
         if (hidden == null || active == null) throw new IllegalStateException();
-        deadlines.retain(hidden);
+        // A snapshot can be observed between the removal callbacks for a group.
+        // Only prune after pending requests have finished, to preserve their deadlines.
+        if (pending.isEmpty()) deadlines.retain(hidden);
 
         Set<String> activeKeys = new HashSet<>();
         Set<String> activeGroups = new HashSet<>();
@@ -207,6 +211,14 @@ public final class ReportService extends NotificationListenerService {
                 if (choice == null) continue;
             } else if (!summaryGroups.contains(item.getGroupKey())) {
                 choice = new Selection(item);
+            } else {
+                int children = 0;
+                for (StatusBarNotification sibling : hidden) {
+                    if (!Selection.isSummary(sibling) && item.getGroupKey().equals(sibling.getGroupKey())
+                            && item.getPackageName().equals(sibling.getPackageName())) children++;
+                }
+                // Android may also move the summary when it is the only child.
+                if (children >= 2) choice = new Selection(item);
             }
             choices.put(item, choice);
         }
@@ -214,15 +226,19 @@ public final class ReportService extends NotificationListenerService {
     }
 
     boolean reschedule(Selection choice, long duration, boolean sound, LongConsumer onLimit) {
-        return reschedule(choice, duration, sound, onLimit, "Nouvelle échéance demandée à Android");
+        return reschedule(choice, duration, sound, onLimit, getString(R.string.text_141));
     }
 
     boolean returnSoon(Selection choice) {
-        return reschedule(choice, RETURN_SOON_MS, false, maximum -> {}, "Retour demandé à Android");
+        return reschedule(choice, RETURN_SOON_MS, false, maximum -> {}, getString(R.string.text_142));
     }
 
     long requestedDeadline(StatusBarNotification item, Selection choice) {
         return choice != null && choice.grouped() ? deadlines.getGroup(choice) : deadlines.get(item);
+    }
+
+    boolean hasDifferentDeadlines(Selection choice) {
+        return choice != null && choice.grouped() && deadlines.hasDifferentDeadlines(choice);
     }
 
     private boolean reschedule(Selection choice, long duration, boolean sound, LongConsumer onLimit, String message) {
@@ -241,6 +257,7 @@ public final class ReportService extends NotificationListenerService {
         }
         snoozeNotification(current.key, duration);
         deadlines.remember(current, now + duration);
+        if (recovery != null) recovery.reschedule(current, now + duration);
         for (String member : current.members.keySet()) {
             Request old = pending.remove(member);
             // Disable the old sound for the whole request to avoid a reminder at the replaced time.
@@ -287,6 +304,20 @@ public final class ReportService extends NotificationListenerService {
             return false;
         }
         Request request = new Request(current, duration, sound);
+        // Persist the rescue content before asking Android to hide any original.
+        Set<String> saved = new HashSet<>();
+        for (StatusBarNotification item : available.keySet()) {
+            if (!current.members.containsKey(item.getKey()) || Selection.isSummary(item)) continue;
+            if (!recovery.save(item, request.deadline)) {
+                for (String key : saved) recovery.remove(key);
+                return false;
+            }
+            saved.add(item.getKey());
+        }
+        if (!saved.containsAll(current.members.keySet())) {
+            for (String key : saved) recovery.remove(key);
+            return false;
+        }
         List<Selection> targets = current.targets.isEmpty()
                 ? Collections.singletonList(current) : current.targets;
         Set<String> submitted = new HashSet<>();
@@ -299,16 +330,18 @@ public final class ReportService extends NotificationListenerService {
                 break;
             }
         }
+        for (String key : saved) if (!submitted.contains(key)) recovery.remove(key);
         if (submitted.isEmpty()) return false;
         if (submitted.size() < request.waiting.size()) {
-            feedback("Report partiel. Vérifiez les notifications restantes.");
+            feedback(getString(R.string.text_143));
         }
         request.waiting.retainAll(submitted);
         for (String member : submitted) pending.put(member, request);
         // The API has no success return value. Only REASON_SNOOZED confirms the request.
         handler.postDelayed(() -> {
             if (!request.waiting.isEmpty() && forget(request)) {
-                feedback("Report incomplet ou non confirmé. Vérifiez le volet.");
+                for (String key : request.waiting) recovery.remove(key);
+                feedback(getString(R.string.text_144));
                 changed();
             }
         }, 5000);
@@ -345,11 +378,12 @@ public final class ReportService extends NotificationListenerService {
             if (reason == REASON_SNOOZED && request.waiting.remove(key)) {
                 deadlines.remember(item, request.deadline);
                 if (request.waiting.isEmpty()) {
-                    feedback("Report confirmé par Android");
+                    feedback(getString(R.string.text_145));
                     if (!request.sound) forget(request);
                 }
             } else if (reason != REASON_SNOOZED) {
-                if (!request.waiting.isEmpty()) feedback("Notification modifiée. Vérifiez le volet.");
+                recovery.remove(key);
+                if (!request.waiting.isEmpty()) feedback(getString(R.string.text_146));
                 forget(request);
             }
         }
@@ -358,6 +392,8 @@ public final class ReportService extends NotificationListenerService {
 
     @Override public void onNotificationPosted(StatusBarNotification item, RankingMap map) {
         if (getPackageName().equals(item.getPackageName())) return;
+        Request inFlight = pending.get(item.getKey());
+        if (recovery != null && (inFlight == null || inFlight.waiting.isEmpty())) recovery.remove(item.getKey());
         if (deadlines != null) deadlines.forget(item);
         if (!new AppChoices(this).apps.contains(item.getPackageName())) return;
         String key = item.getKey();

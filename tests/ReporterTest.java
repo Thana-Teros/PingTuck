@@ -39,7 +39,7 @@ import org.robolectric.shadows.ShadowAlertDialog;
 import static org.junit.Assert.*;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 36, shadows = ReporterTest.Listener.class)
+@Config(sdk = 36, qualifiers = "fr", shadows = ReporterTest.Listener.class)
 public class ReporterTest {
     private static final String APP = "ch.local.fictives";
     private static final Set<String> ALLOWED = Collections.singleton(APP);
@@ -77,6 +77,66 @@ public class ReporterTest {
         first = fixture(APP, 51, 101);
         second = fixture(APP, 52, 102);
         listener.active = new StatusBarNotification[]{summary, first, second};
+    }
+
+    @Test @Config(qualifiers = "en-w320dp-h640dp")
+    public void englishScreenAndSnoozeConfirmationAreLocalized() {
+        allowIndividuals();
+        listener.active = new StatusBarNotification[]{first};
+        View root = launch().getWindow().getDecorView();
+        assertNotNull(find(root, "Settings"));
+        assertNotNull(find(root, "In the shade"));
+        assertNotNull(find(root, "Choose date and time"));
+        find(root, "1 h").performClick();
+        AlertDialog confirm = ShadowAlertDialog.getLatestAlertDialog();
+        assertEquals("Snooze", confirm.getButton(DialogInterface.BUTTON_POSITIVE).getText().toString());
+    }
+
+    private void verifyLocalizedScreen(String settings, String action) {
+        allowIndividuals();
+        listener.active = new StatusBarNotification[]{first};
+        android.content.res.Resources resources = service.getResources();
+        android.content.res.Configuration enlarged = new android.content.res.Configuration(resources.getConfiguration());
+        enlarged.fontScale = 1.3f;
+        resources.updateConfiguration(enlarged, resources.getDisplayMetrics());
+        View root = launch().getWindow().getDecorView();
+        assertNotNull(find(root, settings));
+        View duration = find(root, "1 h");
+        assertNotNull(duration);
+        assertEquals(android.widget.LinearLayout.VERTICAL, ((android.widget.LinearLayout) duration.getParent()).getOrientation());
+        duration.performClick();
+        AlertDialog confirm = ShadowAlertDialog.getLatestAlertDialog();
+        assertEquals(action, confirm.getButton(DialogInterface.BUTTON_POSITIVE).getText().toString());
+        if (action.equals("Posponer")) assertNotNull(find(confirm.getWindow().getDecorView(), "¿Posponer esta notificación?"));
+        if (action.equals("Zurückstellen")) assertNotNull(find(confirm.getWindow().getDecorView(), "Diese Benachrichtigung zurückstellen?"));
+        assertEquals(8, service.getResources().getStringArray(R.array.languages).length);
+        String pattern = resources.getString(R.string.return_time_pattern);
+        assertFalse(java.time.format.DateTimeFormatter.ofPattern(pattern).format(ZonedDateTime.now()).isEmpty());
+        assertTrue(resources.getString(R.string.maximum_delay, "42").contains("42"));
+    }
+
+    @Test @Config(qualifiers = "es-w320dp-h640dp") public void spanishScreenIsLocalized() { verifyLocalizedScreen("Ajustes", "Posponer"); }
+    @Test @Config(qualifiers = "de-w320dp-h640dp") public void germanScreenIsLocalized() { verifyLocalizedScreen("Einstellungen", "Zurückstellen"); }
+    @Test @Config(qualifiers = "it-w320dp-h640dp") public void italianScreenIsLocalized() { verifyLocalizedScreen("Impostazioni", "Posticipa"); }
+    @Test @Config(qualifiers = "pt-w320dp-h640dp") public void portugueseScreenIsLocalized() { verifyLocalizedScreen("Configurações", "Adiar"); }
+    @Test @Config(qualifiers = "b+pt+PT-w320dp-h640dp") public void europeanPortugueseScreenIsLocalized() { verifyLocalizedScreen("Definições", "Adiar"); }
+
+    @Test @Config(qualifiers = "nl-w320dp-h640dp") public void unsupportedLanguageFallsBackToEnglish() {
+        assertEquals("Settings", service.getResources().getString(R.string.text_001));
+        assertEquals("Snooze", service.getResources().getString(R.string.action_snooze));
+    }
+
+    @Test @Config(qualifiers = "fr-w320dp-h640dp") public void frenchRemainsAvailable() {
+        assertEquals("Paramètres", service.getResources().getString(R.string.text_001));
+        assertEquals("Reporter", service.getResources().getString(R.string.action_snooze));
+    }
+
+    @Test public void portugueseLanguageSelectionDistinguishesRegions() {
+        String[] tags = service.getResources().getStringArray(R.array.language_tags);
+        assertEquals(6, MainActivity.languageSelection(tags, android.os.LocaleList.forLanguageTags("pt-BR")));
+        assertEquals(7, MainActivity.languageSelection(tags, android.os.LocaleList.forLanguageTags("pt-PT")));
+        assertEquals(6, MainActivity.languageSelection(tags, android.os.LocaleList.forLanguageTags("pt")));
+        assertEquals(0, MainActivity.languageSelection(tags, android.os.LocaleList.getEmptyLocaleList()));
     }
 
     @After public void stop() {
@@ -128,7 +188,8 @@ public class ReporterTest {
         listener.active = new StatusBarNotification[0];
         listener.hidden = new StatusBarNotification[]{summary, first, second};
         assertEquals(Set.of(first, second), service.snoozed().keySet());
-        assertNull(service.snoozed().get(first));
+        assertNotNull(service.snoozed().get(first));
+        assertNotNull(service.snoozed().get(second));
 
         new AppChoices(service).saveGroups(ALLOWED);
         Selection group = service.snoozed().get(summary);
@@ -141,6 +202,24 @@ public class ReporterTest {
         assertFalse(service.reschedule(group, 60000, false, value -> fail()));
         assertNull(service.snoozed().get(first));
         assertEquals(1, listener.count);
+        listener.active = new StatusBarNotification[0];
+        assertNull(service.snoozed().get(first));
+    }
+
+    @Test public void groupDeadlineDistinguishesMissingMatchingAndDifferentTimes() {
+        Selection group = Selection.forGroup(summary, new StatusBarNotification[]{summary, first, second},
+                new StatusBarNotification[0], ALLOWED, Collections.emptySet());
+        assertNotNull(group);
+        ReportDeadlines deadlines = new ReportDeadlines(service);
+        deadlines.remember(first, 1000L);
+        assertEquals(0, deadlines.getGroup(group));
+        assertFalse(deadlines.hasDifferentDeadlines(group));
+        deadlines.remember(second, 1000L);
+        assertEquals(1000L, deadlines.getGroup(group));
+        assertFalse(deadlines.hasDifferentDeadlines(group));
+        deadlines.remember(second, 2000L);
+        assertEquals(0, deadlines.getGroup(group));
+        assertTrue(deadlines.hasDifferentDeadlines(group));
     }
 
     @Test public void snoozedScreenShowsOriginalAndOpensDatePickerWithoutRescheduling() {
@@ -331,7 +410,7 @@ public class ReporterTest {
     @Test public void finiteSystemTimeoutAllowsOnlyReportsBeforeExpiry() {
         allowIndividuals();
         first = fixture(APP, 51, System.currentTimeMillis());
-        first.getNotification().setTimeoutAfter(259200000);
+        first.getNotification().setTimeoutAfter(ReportService.MAX_DELAY_MS);
         listener.active = new StatusBarNotification[]{first};
         Selection choice = service.visible().get(first);
         assertNotNull(choice);
@@ -347,8 +426,8 @@ public class ReporterTest {
         first.getNotification().setTimeoutAfter(96 * 3600000L);
         assertFalse(service.request(choice, ReportService.MAX_DELAY_MS + 1, false, limit::set));
         assertEquals(ReportService.MAX_DELAY_MS, limit.get());
-        assertTrue(service.request(choice, 72 * 3600000L, false));
-        assertEquals(72 * 3600000L, listener.duration);
+        assertTrue(service.request(choice, (71 * 60L + 30) * 60000L, false));
+        assertEquals((71 * 60L + 30) * 60000L, listener.duration);
         assertEquals(1, listener.count);
     }
 
@@ -359,17 +438,17 @@ public class ReporterTest {
         assertEquals(4, window.days().size());
         assertEquals(monday, window.days().get(3));
         assertEquals(friday.plusHours(64), window.times(monday, 9, 0).get(0));
-        assertEquals(friday.plusHours(72), window.times(monday, 17, 0).get(0));
-        assertTrue(window.times(monday, 17, 1).isEmpty());
+        assertEquals(friday.plusHours(71).plusMinutes(30), window.times(monday, 16, 30).get(0));
+        assertTrue(window.times(monday, 16, 31).isEmpty());
         assertTrue(window.times(friday.toLocalDate(), 17, 0).isEmpty());
         assertEquals(2, new Schedule.Window(friday, 18 * 3600000L).days().size());
         assertTrue(new Schedule.Window(friday, 59000).days().isEmpty());
-        assertEquals(4320, ReportDurations.parse("4320", ReportDurations.Unit.MINUTES).value);
-        assertNull(ReportDurations.parse("4321", ReportDurations.Unit.MINUTES));
-        assertEquals(72 * 3600000L, ReportDurations.parse("3", ReportDurations.Unit.DAYS).millis());
-        assertNull(ReportDurations.parse("4", ReportDurations.Unit.DAYS));
+        assertEquals(4290, ReportDurations.parse("4290", ReportDurations.Unit.MINUTES).value);
+        assertNull(ReportDurations.parse("4291", ReportDurations.Unit.MINUTES));
+        assertEquals(48 * 3600000L, ReportDurations.parse("2", ReportDurations.Unit.DAYS).millis());
+        assertNull(ReportDurations.parse("3", ReportDurations.Unit.DAYS));
         assertEquals(36000000L, ReportDurations.parse("10", ReportDurations.Unit.HOURS).millis());
-        assertNull(ReportDurations.parse("73", ReportDurations.Unit.HOURS));
+        assertNull(ReportDurations.parse("72", ReportDurations.Unit.HOURS));
         ZonedDateTime spring = ZonedDateTime.parse("2026-03-29T01:50+01:00[Europe/Zurich]");
         Schedule.Window springWindow = new Schedule.Window(spring, ReportService.MAX_DELAY_MS);
         assertTrue(springWindow.times(spring.toLocalDate(), 2, 15).isEmpty());
@@ -379,6 +458,78 @@ public class ReporterTest {
         assertEquals("2026-10-25T02:15+01:00[Europe/Zurich]",
                 fallWindow.times(fall.toLocalDate(), 2, 15).get(0).toString());
         assertEquals(2, fallWindow.times(fall.toLocalDate(), 2, 55).size());
+    }
+
+    @Test public void previousThreeDayPresetIsLimitedToSeventyOneHoursThirty() {
+        service.getSharedPreferences("durations", 0).edit()
+                .putString("unit_0", "DAYS").putInt("value_0", 3).apply();
+        ReportDurations.Preset preset = ReportDurations.read(service)[0];
+        assertEquals(4290, preset.value);
+        assertEquals(ReportDurations.Unit.MINUTES, preset.unit);
+        assertEquals(ReportService.MAX_DELAY_MS, preset.millis());
+    }
+
+    @Test public void threeDayShortcutShowsActualDurationAndHelpExplainsIt() {
+        allowIndividuals();
+        listener.active = new StatusBarNotification[]{first};
+        service.getSharedPreferences("durations", 0).edit()
+                .putString("unit_0", "DAYS").putInt("value_0", 3).apply();
+        View root = launch().getWindow().getDecorView();
+        assertNotNull(find(root, "3 j"));
+        find(root, "3 j").performClick();
+        AlertDialog confirmation = ShadowAlertDialog.getLatestAlertDialog();
+        assertNotNull(find(confirmation.getWindow().getDecorView(), "Retour dans 71 h 30"));
+        confirmation.dismiss();
+        find(root, "Paramètres").performClick();
+        View help = find(root, "Pourquoi 3 jours correspondent à 71 h 30 ?");
+        assertNotNull(help);
+        help.performClick();
+        AlertDialog explanation = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(explanation.isShowing());
+        assertNotNull(find(explanation.getWindow().getDecorView(), service.getString(R.string.help_snooze_limit_message)));
+    }
+
+    @Test public void notificationSetupHelpExplainsAccessAndAppSelection() {
+        View root = launch().getWindow().getDecorView();
+        find(root, "Paramètres").performClick();
+        View help = find(root, "Afficher les notifications dans Reporter");
+        assertNotNull(help);
+        help.performClick();
+        AlertDialog explanation = ShadowAlertDialog.getLatestAlertDialog();
+        String message = service.getString(R.string.help_notifications_message);
+        assertTrue(message.contains("accès aux notifications"));
+        assertTrue(message.contains("Applications autorisées"));
+        assertTrue(message.contains("Aucun report ne se fait automatiquement"));
+        assertNotNull(find(explanation.getWindow().getDecorView(), message));
+    }
+
+    @Test public void useAndGroupsHelpOpen() {
+        View root = launch().getWindow().getDecorView();
+        find(root, "Paramètres").performClick();
+        for (String title : new String[]{"Reporter et retrouver une notification", "Groupes et notifications individuelles"}) {
+            View button = find(root, title);
+            assertNotNull(button);
+            button.performClick();
+            AlertDialog explanation = ShadowAlertDialog.getLatestAlertDialog();
+            assertTrue(explanation.isShowing());
+            explanation.dismiss();
+        }
+    }
+
+    @Test @Config(qualifiers = "fr-w320dp-h640dp") public void homeHelpIsAccessibleOnNarrowScreen() {
+        View root = launch().getWindow().getDecorView();
+        View help = find(root, "?");
+        assertNotNull(help);
+        assertEquals("Aide", help.getContentDescription());
+        assertTrue(help.getMinimumWidth() >= 48 * service.getResources().getDisplayMetrics().density);
+        android.widget.ImageButton settings = (android.widget.ImageButton) find(root, "Paramètres");
+        assertNotNull(settings);
+        assertNotNull(settings.getDrawable());
+        assertTrue(settings.getMinimumWidth() >= 48 * service.getResources().getDisplayMetrics().density);
+        help.performClick();
+        AlertDialog menu = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(menu.isShowing());
+        assertEquals(4, menu.getListView().getAdapter().getCount());
     }
 
     private MainActivity launch() {
@@ -531,11 +682,16 @@ public class ReporterTest {
         assertSame(save.getParent(), cancel.getParent());
         assertSame(save.getParent(), reset.getParent());
         android.widget.LinearLayout actions = (android.widget.LinearLayout) save.getParent();
-        assertEquals(android.widget.LinearLayout.HORIZONTAL, actions.getOrientation());
+        android.content.res.Configuration config = actions.getResources().getConfiguration();
+        int expectedOrientation = config.fontScale > 1.15f || config.screenWidthDp < 360
+                ? android.widget.LinearLayout.VERTICAL : android.widget.LinearLayout.HORIZONTAL;
+        assertEquals(expectedOrientation, actions.getOrientation());
         android.view.ViewGroup panel = (android.view.ViewGroup) actions.getParent();
         assertTrue(panel.getChildAt(0) instanceof android.widget.ScrollView);
         assertSame(actions, panel.getChildAt(1));
-        assertTrue(((android.widget.LinearLayout.LayoutParams) save.getLayoutParams()).getMarginStart() > 0);
+        android.widget.LinearLayout.LayoutParams saveParams = (android.widget.LinearLayout.LayoutParams) save.getLayoutParams();
+        assertTrue(expectedOrientation == android.widget.LinearLayout.VERTICAL
+                ? saveParams.topMargin > 0 : saveParams.getMarginStart() > 0);
         reset.performClick();
         cancel.performClick();
         assertEquals(Appearance.DEFAULT_ACCENT, Appearance.read(service).accent);
@@ -826,7 +982,7 @@ public class ReporterTest {
         AlertDialog picker = ShadowAlertDialog.getLatestAlertDialog();
         EditText field = findField(picker.getWindow().getDecorView(), null);
         android.widget.Spinner unit = (android.widget.Spinner) ((ViewGroup) field.getParent()).getChildAt(1);
-        assertEquals(ReportDurations.Unit.MINUTES, unit.getSelectedItem());
+        assertEquals(ReportDurations.Unit.MINUTES.ordinal(), unit.getSelectedItemPosition());
         unit.setSelection(ReportDurations.Unit.DAYS.ordinal());
         field.setText("4");
         picker.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
@@ -873,6 +1029,7 @@ public class ReporterTest {
         assertTrue(service.request(service.visible().get(first), 900000, true));
         assertFalse(service.visible().containsKey(first));
         Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofSeconds(6));
+        assertTrue(service.getSharedPreferences("reboot_recovery", 0).getAll().isEmpty());
         assertTrue(service.visible().containsKey(first));
         assertFalse(service.hasSound());
         assertEquals(1, listener.count);
@@ -885,8 +1042,56 @@ public class ReporterTest {
         assertTrue(service.visible().isEmpty());
     }
 
+    @Test public void rescueAppearsOnlyAfterRebootWhenOriginalIsMissing() {
+        RecoveryStore rescue = new RecoveryStore(service);
+        assertTrue(rescue.save(first, System.currentTimeMillis() - 1000));
+        listener.active = new StatusBarNotification[0];
+        listener.hidden = new StatusBarNotification[0];
+        rescue.check(service);
+        NotificationManager nm = service.getSystemService(NotificationManager.class);
+        assertEquals(0, Shadows.shadowOf(nm).getAllNotifications().size());
+        rescue.afterReboot();
+        rescue.check(service);
+        assertEquals(1, Shadows.shadowOf(nm).getAllNotifications().size());
+        Notification copy = Shadows.shadowOf(nm).getAllNotifications().get(0);
+        assertTrue(copy.extras.getString(Notification.EXTRA_TITLE).startsWith("Copie de secours"));
+        assertEquals(Notification.VISIBILITY_PRIVATE, copy.visibility);
+        assertTrue(service.getSharedPreferences("reboot_recovery", 0).getAll().isEmpty());
+    }
+
+    @Test public void rescueWaitsForHiddenOriginalAndIsDeletedWhenOriginalReturns() {
+        RecoveryStore rescue = new RecoveryStore(service);
+        assertTrue(rescue.save(first, System.currentTimeMillis() - 1000));
+        rescue.afterReboot();
+        listener.active = new StatusBarNotification[0];
+        listener.hidden = new StatusBarNotification[]{first};
+        rescue.check(service);
+        assertFalse(service.getSharedPreferences("reboot_recovery", 0).getAll().isEmpty());
+        assertEquals(0, Shadows.shadowOf(service.getSystemService(NotificationManager.class)).getAllNotifications().size());
+        listener.hidden = new StatusBarNotification[0];
+        listener.active = new StatusBarNotification[]{first};
+        rescue.check(service);
+        assertTrue(service.getSharedPreferences("reboot_recovery", 0).getAll().isEmpty());
+        assertEquals(0, Shadows.shadowOf(service.getSystemService(NotificationManager.class)).getAllNotifications().size());
+    }
+
+    @Test public void rescueSnapshotIsCreatedForManualReportAndRemovedWhenOriginalReturns() {
+        allowIndividuals();
+        listener.active = new StatusBarNotification[]{first};
+        assertTrue(service.request(service.visible().get(first), 60000, false));
+        assertTrue(service.getSharedPreferences("reboot_recovery", 0).contains(first.getKey()));
+        listener.active = new StatusBarNotification[0];
+        listener.hidden = new StatusBarNotification[]{first};
+        service.onNotificationRemoved(first, null, NotificationListenerService.REASON_SNOOZED);
+        listener.hidden = new StatusBarNotification[0];
+        listener.active = new StatusBarNotification[]{first};
+        service.onNotificationPosted(first, null);
+        assertFalse(service.getSharedPreferences("reboot_recovery", 0).contains(first.getKey()));
+    }
+
     private View find(View view, String label) {
         if (view instanceof TextView && label.contentEquals(((TextView) view).getText())) return view;
+        if (view.getContentDescription() != null && label.contentEquals(view.getContentDescription())) return view;
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) {

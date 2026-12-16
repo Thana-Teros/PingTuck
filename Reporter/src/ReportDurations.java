@@ -58,7 +58,8 @@ final class ReportDurations {
         Preset[] presets = defaults();
         for (int i = 0; i < presets.length; i++) {
             int minutes = prefs.getInt("preset_" + i, 0);
-            if (minutes > 0 && minutes <= Unit.MINUTES.maximumValue()) {
+            if (minutes > Unit.MINUTES.maximumValue()) minutes = Unit.MINUTES.maximumValue();
+            if (minutes > 0) {
                 presets[i] = minutes % 1440 == 0 ? new Preset(minutes / 1440, Unit.DAYS)
                         : minutes % 60 == 0 ? new Preset(minutes / 60, Unit.HOURS)
                         : new Preset(minutes, Unit.MINUTES);
@@ -66,8 +67,10 @@ final class ReportDurations {
             String storedUnit = prefs.getString("unit_" + i, "");
             int value = prefs.getInt("value_" + i, 0);
             for (Unit unit : Unit.values()) {
-                if (unit.name().equals(storedUnit) && value >= 1 && value <= unit.maximumValue()) {
-                    presets[i] = new Preset(value, unit);
+                if (unit.name().equals(storedUnit) && value >= 1) {
+                    presets[i] = value > unit.maximumValue()
+                            ? new Preset(Unit.MINUTES.maximumValue(), Unit.MINUTES)
+                            : new Preset(value, unit);
                     break;
                 }
             }

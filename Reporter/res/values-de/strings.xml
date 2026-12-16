@@ -1,0 +1,200 @@
+<resources>
+  <string name="shortcut_channel">Reporter-Shortcut</string>
+  <string name="shortcut_title">Benachrichtigungen zum Zurückstellen</string>
+  <string name="shortcut_open">Reporter öffnen</string>
+  <string name="tile_subtitle">Eine Benachrichtigung auswählen</string>
+  <string name="text_000">Zum Fortfahren entsperren</string>
+  <string name="text_001">Einstellungen</string>
+  <string name="text_002">Wählen Sie aus, wann sie erneut angezeigt werden soll</string>
+  <string name="text_003">Mit dem Benachrichtigungszugriff kann Reporter das Benachrichtigungsfeld lesen und Android bitten, die ausgewählte Benachrichtigung zurückzustellen.</string>
+  <string name="text_004">Android kann private Nachrichten aus allen Apps übermitteln. Reporter filtert die Liste nach Ihrer Auswahl und speichert keine Inhalte. Auf diesem Gerät wird nur Ihre App-Auswahl gespeichert.</string>
+  <string name="text_005">Zugriff einrichten</string>
+  <string name="text_006">Zurückgestellte Benachrichtigungen</string>
+  <string name="text_007">Warten auf Android …</string>
+  <string name="text_008">Erneut versuchen</string>
+  <string name="text_009">Wählen Sie in den Einstellungen die zulässigen Apps aus.</string>
+  <string name="text_010">Keine Benachrichtigungen zum Zurückstellen</string>
+  <string name="text_011">Im Benachrichtigungsfeld</string>
+  <string name="text_012">Hier werden neue berechtigte Benachrichtigungen angezeigt. Anrufe, Alarme und laufende Aufgaben sind ausgeschlossen.</string>
+  <string name="text_013">Liste vorübergehend nicht verfügbar.</string>
+  <string name="text_014">Aktualisieren</string>
+  <string name="text_015">Zurück zu den Benachrichtigungen</string>
+  <string name="text_016">Keine zurückgestellten Benachrichtigungen der zugelassenen Apps.</string>
+  <string name="text_017">Rückkehrzeit unbekannt</string>
+  <string name="text_018">"Rückkehr angefordert für "</string>
+  <string name="text_019">"Gruppe · "</string>
+  <string name="text_020">Vorschau nicht verfügbar</string>
+  <string name="text_021">Zurückstellung der Gruppe ändern</string>
+  <string name="text_022">Zurückstellung ändern</string>
+  <string name="text_023">Gruppe zurückholen</string>
+  <string name="text_024">Jetzt wiederherstellen</string>
+  <string name="text_025">Für diese gruppierte Benachrichtigung sind keine individuellen Änderungen möglich.</string>
+  <string name="text_026">Zurückstellung beenden?</string>
+  <string name="text_027">"Reporter bittet Android um die Rückkehr von "</string>
+  <string name="text_028">dieser Gruppe</string>
+  <string name="text_029">dieser Benachrichtigung</string>
+  <string name="text_030">" so bald wie möglich."</string>
+  <string name="text_031">Abbrechen</string>
+  <string name="text_032">Wiederherstellen</string>
+  <string name="text_033">Rückkehr nicht möglich. Prüfen Sie das Benachrichtigungsfeld.</string>
+  <string name="text_034">Keine Benachrichtigungen von dieser App, die Sie verschieben können.</string>
+  <string name="text_035">Apps und Zugriff</string>
+  <string name="text_036">"Zugelassene Apps · "</string>
+  <string name="text_037">"Gruppenweise zurückstellen · "</string>
+  <string name="text_038">Zugriff auf Benachrichtigungen verwalten</string>
+  <string name="text_039">Dauer der Zurückstellung</string>
+  <string name="text_040">Die drei Zeitdauern anpassen</string>
+  <string name="text_041">Akustische Erinnerungen</string>
+  <string name="text_042">Ausstehende akustische Erinnerungen deaktivieren</string>
+  <string name="text_043">Im Benachrichtigungsfeld</string>
+  <string name="text_044">Shortcut-Benachrichtigung</string>
+  <string name="text_045">Öffnet diese Liste über eine stille Benachrichtigung, wenn eine Zurückstellung möglich ist.</string>
+  <string name="text_046">Reporter-Benachrichtigungen zulassen</string>
+  <string name="text_047">Reporter-Schaltfläche hinzufügen</string>
+  <string name="text_048">Fügt eine Verknüpfung zu den Android-Schnelleinstellungen hinzu. Tippen Sie darauf, um Reporter nach dem Entsperren zu öffnen.</string>
+  <string name="text_049">Darstellung</string>
+  <string name="text_050">"Design · "</string>
+  <string name="text_051">Akzentfarbe</string>
+  <string name="text_052">Design</string>
+  <string name="text_053">Hex-Farbcode</string>
+  <string name="text_054">Kopieren</string>
+  <string name="text_055">Farbcode kopieren</string>
+  <string name="text_056">Rot</string>
+  <string name="text_057">Grün</string>
+  <string name="text_058">Blau</string>
+  <string name="text_059">Farbe anpassen · RGB</string>
+  <string name="text_060">Zurücksetzen</string>
+  <string name="text_061">Speichern</string>
+  <string name="text_062">Geben Sie sechs hexadezimale Ziffern ein, zum Beispiel #00695E.</string>
+  <string name="text_063">Voreingestellte Farben</string>
+  <string name="text_064">Meine Farben</string>
+  <string name="text_065">"Benutzerdefinierte Farbe "</string>
+  <string name="text_066">" · Hier speichern"</string>
+  <string name="text_067">In Palette speichern</string>
+  <string name="text_068">"Im Slot speichern "</string>
+  <string name="text_069">"Platz ersetzen "</string>
+  <string name="text_070">Standardpalette wiederherstellen</string>
+  <string name="text_071">Standardpalette wiederherstellen?</string>
+  <string name="text_072">Alle Farben, die Sie in dieser Palette gespeichert haben, werden gelöscht.</string>
+  <string name="text_073">Farben löschen</string>
+  <string name="text_074">Benutzerdefinierte Farbe ersetzen?</string>
+  <string name="text_075">"Slot "</string>
+  <string name="text_076">" enthält "</string>
+  <string name="text_077">". Die gespeicherte Farbe wird ersetzt durch "</string>
+  <string name="text_078">Ersetzen</string>
+  <string name="text_079">Ausgewählt</string>
+  <string name="text_080">Gruppenweise zurückstellen</string>
+  <string name="text_081">Zugelassene Apps</string>
+  <string name="text_082">Eine Karte pro App anzeigen und das gleichzeitige Zurückstellen mehrerer Benachrichtigungen erlauben.</string>
+  <string name="text_083">Wenn Sie eine App abwählen, wird auch das gruppenweise Zurückstellen für diese App deaktiviert. Neue Apps bleiben abgewählt.</string>
+  <string name="text_084">Keine Apps verfügbar.</string>
+  <string name="text_085">Apps suchen</string>
+  <string name="text_086">Keine Ergebnisse</string>
+  <string name="text_087">Alle auswählen</string>
+  <string name="text_088">Ergebnisse auswählen</string>
+  <string name="text_089">Auswahl aller aufheben</string>
+  <string name="text_090">Auswahl der Ergebnisse aufheben</string>
+  <string name="text_091">Von 1 Sekunde bis 71 Std. 30 Min. pro Taste</string>
+  <string name="text_092">"Taste "</string>
+  <string name="text_093">"Einheit für Schaltfläche "</string>
+  <string name="text_094">"Geben Sie einen Wert von 1 bis "</string>
+  <string name="text_095">"Details öffnen für "</string>
+  <string name="text_096">Nur einzeln zurückstellen</string>
+  <string name="text_097">"Zurückstellen: "</string>
+  <string name="text_098">" Benachrichtigung"</string>
+  <string name="text_099">" Benachrichtigungen"</string>
+  <string name="text_100">Datum und Uhrzeit auswählen</string>
+  <string name="text_101">"Heute · "</string>
+  <string name="text_102">"Morgen · "</string>
+  <string name="text_103">" · bis "</string>
+  <string name="text_104">Datum für die Rückkehr auswählen</string>
+  <string name="text_105">Rückkehrzeitzone auswählen</string>
+  <string name="text_106">"Wählen Sie eine gültige Uhrzeit zwischen "</string>
+  <string name="text_107">" und "</string>
+  <string name="text_108">Dieses Datum liegt außerhalb des verfügbaren Zurückstellungszeitraums.</string>
+  <string name="text_109">Zeit nicht verfügbar</string>
+  <string name="text_110">Uhrzeit ändern</string>
+  <string name="text_111">Datum ändern</string>
+  <string name="text_112">" bis "</string>
+  <string name="text_113">"in "</string>
+  <string name="text_114">"am "</string>
+  <string name="text_115">"die "</string>
+  <string name="text_116">" ausgewählten Benachrichtigungen"</string>
+  <string name="text_117">"Zurückstellung ändern für "</string>
+  <string name="text_118">Android verwaltet die Rückkehr. Der Inhalt wird für eine Sicherheitskopie nach einem Neustart vorübergehend auf diesem Gerät gespeichert; das Original oder seine genaue Öffnungsaktion können verloren gehen.</string>
+  <string name="text_119">Ton zur Erinnerung, falls die Rückkehr lautlos erfolgt</string>
+  <string name="text_120">Optional, auch für einen stummen Kanal. Eine Vibration kann die Erinnerung verhindern. Berücksichtigt den Stumm-Modus und „Bitte nicht stören“.</string>
+  <string name="text_121">"Rückkehr "</string>
+  <string name="text_122">Ändern</string>
+  <string name="text_123">Zurückstellen nicht möglich. Prüfen Sie Uhrzeit und Auswahl.</string>
+  <string name="text_124">Für diese Auswahl ist derzeit keine Zurückstellungsdauer verfügbar.</string>
+  <string name="text_125">weniger als eine Sekunde</string>
+  <string name="text_126">Maximal verfügbare Zeit bei Ablehnung\</string>
+  <string name="text_127">Dauer der Zurückstellung nicht verfügbar</string>
+  <string name="text_128">Suchen Sie in den Einstellungen nach „Zugriff auf Benachrichtigungen“.</string>
+  <string name="text_129">Schaltfläche hinzugefügt</string>
+  <string name="text_130">Schaltfläche bereits hinzugefügt</string>
+  <string name="text_131">Sie können die Schaltflächen für die Schnelleinstellungen manuell bearbeiten.</string>
+  <string name="text_132">Fügen Sie den Reporter hinzu, indem Sie die Schaltflächen für die Schnelleinstellungen bearbeiten.</string>
+  <string name="text_133">Originalgrün</string>
+  <string name="text_134">Waldgrün</string>
+  <string name="text_135">Cyan</string>
+  <string name="text_136">Indigo</string>
+  <string name="text_137">Lila</string>
+  <string name="text_138">Orange</string>
+  <string name="text_139">Gelb</string>
+  <string name="text_140">Schiefergrau</string>
+  <string name="text_141">Neue Rückkehrzeit bei Android angefordert</string>
+  <string name="text_142">Rückkehr bei Android angefordert</string>
+  <string name="text_143">Teilweise zurückgestellt. Prüfen Sie die übrigen Benachrichtigungen.</string>
+  <string name="text_144">Zurückstellung unvollständig oder nicht bestätigt. Prüfen Sie das Benachrichtigungsfeld.</string>
+  <string name="text_145">Zurückstellung von Android bestätigt</string>
+  <string name="text_146">Benachrichtigung geändert. Prüfen Sie das Benachrichtigungsfeld.</string>
+  <string name="action_snooze">Zurückstellen</string>
+  <string name="language">Sprache</string>
+  <string name="return_time_pattern">EEE d. MMM HH:mm (z)</string>
+  <string name="snoozed_time_pattern">dd.MM. HH:mm:ss</string>
+  <string name="maximum_delay">Maximal verfügbare Dauer bei Ablehnung\n%1$s</string>
+  <string-array name="languages">
+    <item>Systemstandard</item>
+    <item>Français</item>
+    <item>English</item>
+    <item>Español</item>
+    <item>Deutsch</item>
+    <item>Italiano</item>
+    <item>Português (Brasil)</item><item>Português (Portugal)</item>
+  </string-array>
+  <string-array name="theme_modes">
+    <item>Systemstandard</item>
+    <item>Hell</item>
+    <item>Dunkel</item>
+  </string-array>
+  <string-array name="duration_units">
+    <item>Sekunden</item>
+    <item>Minuten</item>
+    <item>Stunden</item>
+    <item>Tage</item>
+  </string-array>
+  <string-array name="duration_abbreviations">
+    <item>s</item>
+    <item>min</item>
+    <item>h</item>
+    <item>T</item>
+  </string-array>
+  <string name="confirm_snooze_single">Diese Benachrichtigung zurückstellen?</string>
+  <string name="confirm_snooze_group">Die %1$d ausgewählten Benachrichtigungen zurückstellen?</string>
+  <string name="confirm_reschedule_single">Zurückstellung dieser Benachrichtigung ändern?</string>
+  <string name="confirm_reschedule_group">Zurückstellung dieser Gruppe ändern?</string>
+    <string name="help_title">Hilfe</string>
+    <string name="help_snooze_limit_title">Warum bedeuten 3 Tage 71 Std. 30 Min.?</string>
+    <string name="help_snooze_limit_message">Die Schaltfläche für 3 Tage fordert 71 Stunden und 30 Minuten an. Bei Tests auf einem Galaxy S23 FE wurden 72 Stunden abgelehnt und höchstens 71 Stunden und 59 Minuten akzeptiert. Der Abstand von 30 Minuten soll mögliche Verzögerungen bis zur Ausführung berücksichtigen. Andere Geräte oder Benachrichtigungen können kürzere Grenzen haben. Die Bestätigung zeigt die angeforderte Dauer.</string>
+    <string name="help_notifications_title">Benachrichtigungen in Reporter anzeigen</string>
+    <string name="help_notifications_message">1. Öffne in den Einstellungen den Benachrichtigungszugriff und erlaube Reporter den Zugriff in den Android-Einstellungen. Damit kann Reporter aktive Benachrichtigungen lesen und Android bitten, eine ausgewählte Benachrichtigung zurückzustellen. Dabei können private Nachrichten aller Apps zugänglich sein.\n\n2. Kehre zu Reporter zurück. Wähle unter Erlaubte Apps die gewünschten Apps aus und speichere.\n\n3. Geeignete Benachrichtigungen erlaubter Apps erscheinen auf der Startseite, solange sie im Benachrichtigungsfeld sind. Es wird nichts automatisch zurückgestellt. Anrufe, Alarme und dauerhafte Benachrichtigungen sind ausgeschlossen.</string>
+    <string name="help_use_title">Benachrichtigung zurückstellen und finden</string>
+    <string name="help_use_message">Wähle auf der Startseite eine Dauer oder Datum und Uhrzeit und bestätige. Das Original verschwindet vorübergehend; Android sorgt für die Rückkehr.\n\nUnter Zurückgestellte Benachrichtigungen kannst du verfügbare Einträge ansehen, ihre Zeit ändern oder eine frühere Rückkehr anfordern. Manche Änderungen sind nicht möglich. Die Benachrichtigung kann verloren gehen, wenn ihre App sie entfernt oder das Telefon neu startet.\n\nNach einem Neustart kann eine Sicherheitskopie erscheinen, wenn das Original fehlt. Ihr Inhalt wird vorübergehend auf diesem Gerät gespeichert; die Aktion öffnet eventuell nur die App.</string>
+    <string name="help_groups_title">Gruppen und einzelne Benachrichtigungen</string>
+    <string name="help_groups_message">Öffne in den Einstellungen das Zurückstellen von Gruppen und wähle die erlaubten Apps. Auf der Startseite kannst du eine Gruppe gemeinsam zurückstellen. Tippe auf den App-Namen, um ihre Benachrichtigungen einzeln anzusehen und nach Möglichkeit zurückzustellen. Manche Gruppen lassen sich nicht einzeln ändern.</string>
+    <string name="different_deadlines">Unterschiedliche Rückkehrzeiten</string>
+    <string name="recovery_channel">Wiederhergestellte Benachrichtigungen</string>
+    <string name="recovery_title">Sicherheitskopie · %1$s</string>
+</resources>
