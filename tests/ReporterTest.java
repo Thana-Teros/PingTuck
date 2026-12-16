@@ -532,6 +532,21 @@ public class ReporterTest {
         assertEquals(4, menu.getListView().getAdapter().getCount());
     }
 
+    @Test @Config(qualifiers = "fr-w320dp-h640dp") public void helpExplainsRecoveryLimitations() {
+        View root = launch().getWindow().getDecorView();
+        find(root, "?").performClick();
+        AlertDialog menu = ShadowAlertDialog.getLatestAlertDialog();
+        ListView list = menu.getListView();
+        list.performItemClick(list.getAdapter().getView(1, null, list), 1, list.getAdapter().getItemId(1));
+        AlertDialog explanation = ShadowAlertDialog.getLatestAlertDialog();
+        String message = service.getString(R.string.help_use_message);
+        assertTrue(message.contains("peut arriver en retard"));
+        assertTrue(message.contains("Un doublon est possible"));
+        assertTrue(message.contains("avant l’installation de cette fonction"));
+        assertNotNull(find(explanation.getWindow().getDecorView(), message));
+        assertNotNull(explanation.getButton(DialogInterface.BUTTON_POSITIVE));
+    }
+
     private MainActivity launch() {
         NotificationManager manager = service.getSystemService(NotificationManager.class);
         Shadows.shadowOf(manager).setNotificationListenerAccessGranted(
