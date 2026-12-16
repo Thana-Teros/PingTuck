@@ -542,7 +542,7 @@ public class ReporterTest {
         String message = service.getString(R.string.help_use_message);
         assertTrue(message.contains("peut arriver en retard"));
         assertTrue(message.contains("Un doublon est possible"));
-        assertTrue(message.contains("avant l’installation de cette fonction"));
+        assertFalse(message.contains("avant l’installation de cette fonction"));
         assertNotNull(find(explanation.getWindow().getDecorView(), message));
         assertNotNull(explanation.getButton(DialogInterface.BUTTON_POSITIVE));
     }
