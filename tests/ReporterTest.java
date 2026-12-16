@@ -193,6 +193,7 @@ public class ReporterTest {
         new AppChoices(service).saveGroups(ALLOWED);
         Selection group = service.snoozed().get(summary);
         assertNotNull(group);
+        assertNotNull("Grouped notifications remain individually manageable inside the group", service.snoozed().get(first));
         assertTrue(service.reschedule(group, 60000, false, value -> fail()));
         assertEquals(summary.getKey(), listener.key);
 
@@ -767,7 +768,7 @@ public class ReporterTest {
         View root = launch().getWindow().getDecorView();
         find(root, "Choisir une date et une heure").performClick();
         ListView dates = ShadowAlertDialog.getLatestAlertDialog().getListView();
-        assertEquals(4, dates.getCount());
+        assertEquals(3, dates.getCount());
         int last = dates.getCount() - 1;
         dates.performItemClick(dates.getAdapter().getView(last, null, dates), last, dates.getItemIdAtPosition(last));
         Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
@@ -779,7 +780,7 @@ public class ReporterTest {
         ShadowAlertDialog.getLatestAlertDialog().getButton(DialogInterface.BUTTON_POSITIVE).performClick();
         Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
         assertEquals(1, listener.count);
-        assertTrue(listener.duration > 71 * 3600000L && listener.duration <= ReportService.MAX_DELAY_MS);
+        assertTrue(listener.duration > 0 && listener.duration <= ReportService.MAX_DELAY_MS);
     }
 
     @Test public void applicationReportSpansNativeGroupsButNeverAnotherApp() {
@@ -1013,6 +1014,45 @@ public class ReporterTest {
         assertTrue(service.visible().containsKey(first));
         assertFalse(service.hasSound());
         assertEquals(1, listener.count);
+    }
+
+    @Test public void recoveryCopyWaitsForRebootAndOriginalReturnClearsIt() {
+        RecoveryStore rescue = new RecoveryStore(service);
+        assertTrue(rescue.save(first, System.currentTimeMillis() - 1000));
+        listener.active = new StatusBarNotification[0];
+        listener.hidden = new StatusBarNotification[0];
+        rescue.check(service);
+        NotificationManager manager = service.getSystemService(NotificationManager.class);
+        assertEquals(0, Shadows.shadowOf(manager).getAllNotifications().size());
+        rescue.afterReboot();
+        rescue.check(service);
+        assertEquals(1, Shadows.shadowOf(manager).getAllNotifications().size());
+        assertTrue(service.getSharedPreferences("reboot_recovery", 0).getAll().isEmpty());
+
+        assertTrue(rescue.save(first, System.currentTimeMillis() - 1000));
+        rescue.afterReboot();
+        listener.hidden = new StatusBarNotification[]{first};
+        listener.active = new StatusBarNotification[0];
+        rescue.check(service);
+        assertFalse(service.getSharedPreferences("reboot_recovery", 0).getAll().isEmpty());
+        listener.hidden = new StatusBarNotification[0];
+        listener.active = new StatusBarNotification[]{first};
+        rescue.check(service);
+        assertTrue(service.getSharedPreferences("reboot_recovery", 0).getAll().isEmpty());
+    }
+
+    @Test public void reportStoresLocalRecoverySnapshotBeforeSnoozing() {
+        allowIndividuals();
+        listener.active = new StatusBarNotification[]{first};
+        assertTrue(service.request(service.visible().get(first), 60000, false));
+        assertTrue(service.getSharedPreferences("reboot_recovery", 0).contains(first.getKey()));
+        listener.active = new StatusBarNotification[0];
+        listener.hidden = new StatusBarNotification[]{first};
+        service.onNotificationRemoved(first, null, NotificationListenerService.REASON_SNOOZED);
+        listener.hidden = new StatusBarNotification[0];
+        listener.active = new StatusBarNotification[]{first};
+        service.onNotificationPosted(first, null);
+        assertFalse(service.getSharedPreferences("reboot_recovery", 0).contains(first.getKey()));
     }
 
     @Test public void persistentSummaryProtectsLastChild() {

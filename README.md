@@ -4,7 +4,7 @@
 
 Reporter est une application Android de test qui permet de reporter manuellement une notification compatible. Elle demande à Android de masquer temporairement la notification d’origine, puis de la faire revenir à l’échéance choisie.
 
-> **État du projet : prototype privé · version 0.8.16.** Le fonctionnement a été essayé sur un Samsung Galaxy S23 FE sous Android 16 et One UI. Les traductions attendent encore une validation humaine et les vérifications finales sont prévues pour la série 0.9.
+> **État du projet : prototype privé · version 0.8.17.** Le report natif et une copie de secours après redémarrage ont été essayés sur un Samsung Galaxy S23 FE sous Android 16 et One UI. Les traductions attendent encore une validation humaine.
 
 <p>
   <img src="docs/presentation/accueil-0.8.16.png" width="280" alt="Accueil de Reporter avec une notification fictive et les durées proposées">
@@ -46,7 +46,7 @@ Sur le Galaxy testé, Play Protect a bloqué une installation depuis Mes fichier
 
 L’accès aux notifications est nécessaire pour lire les cartes actives et demander à Android de reporter celle que vous choisissez. Cet accès est sensible : Android peut exposer au service des notifications et messages privés provenant de toutes les applications. Reporter filtre localement les applications sélectionnées ; il ne requiert ni compte, ni cloud, ni accès réseau, ni télémétrie, et ne tient pas d’historique du contenu.
 
-Les appels, alarmes et notifications persistantes sont hors périmètre. Le retour est géré par Android : il peut être compromis si l’application d’origine retire sa notification ou si le téléphone redémarre. Certaines notifications groupées ne peuvent pas être modifiées individuellement. Un rappel sonore facultatif est proposé selon les conditions décrites dans le [guide détaillé](GUIDE.md#heure-et-son).
+Les appels, alarmes et notifications persistantes sont hors périmètre. Le retour reste géré par Android. Après redémarrage, Reporter tente de publier une copie locale si l’original manque ; elle peut arriver en retard, faire doublon ou ouvrir seulement l’application source. Certaines notifications groupées ne peuvent pas être modifiées individuellement. Voir les [limites du secours](docs/SECOURS-REDEMARRAGE.md) et les conditions du [rappel sonore](GUIDE.md#heure-et-son).
 
 Les essais confirmés, leurs conditions et les points qui restent à vérifier sont distingués dans [RESULTATS.md](RESULTATS.md). L’historique natif des notifications d’Android n’est ni désactivé ni remplacé par Reporter.
 

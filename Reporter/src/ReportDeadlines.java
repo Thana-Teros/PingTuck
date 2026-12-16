@@ -32,6 +32,18 @@ final class ReportDeadlines {
         return common;
     }
 
+    boolean hasDifferentDeadlines(Selection choice) {
+        long first = 0;
+        boolean different = false;
+        for (Map.Entry<String, Long> member : choice.members.entrySet()) {
+            long deadline = prefs.getLong(id(member.getKey(), member.getValue()), 0);
+            if (deadline == 0) return false;
+            if (first == 0) first = deadline;
+            else if (first != deadline) different = true;
+        }
+        return different;
+    }
+
     void remember(StatusBarNotification item, long deadline) {
         prefs.edit().putLong(id(item), deadline).apply();
     }

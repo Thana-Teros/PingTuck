@@ -83,7 +83,7 @@ Avec **Choisir une date et une heure**, sélectionnez d’abord un jour dans la 
 
 L’option **Son de rappel si le retour est silencieux** est décochée à chaque report. Elle peut jouer le son de notification par défaut au retour, y compris pour un canal habituellement silencieux. Reporter attend 1,5 seconde et vérifie les indications d’Android, le mode sonore, le volume et Ne pas déranger. Une vibration peut suffire à empêcher ce rappel. Un seul son supplémentaire est prévu par groupe. Le bouton **Couper les rappels sonores en attente** désactive ceux encore suivis.
 
-Le téléphone peut perdre un report au redémarrage. L’application source peut aussi actualiser, retirer ou invalider la notification. Le rappel facultatif nécessite que Reporter reste connecté au système. Des essais de retour et de son ont été réalisés, mais ne couvrent pas tous les appareils et scénarios ; leurs conditions figurent dans [RESULTATS.md](RESULTATS.md).
+Après redémarrage, Android peut perdre l’original. Reporter conserve alors une copie temporaire et peut publier un rappel si l’échéance est passée et que l’original est absent. Cette copie ne garantit pas l’action exacte d’origine et un doublon ou un retard restent possibles. Le rappel sonore facultatif nécessite que Reporter reste connecté au système. Voir les [détails et limites](docs/SECOURS-REDEMARRAGE.md) et les [résultats de tests](RESULTATS.md).
 
 ## Consulter ou modifier les reports en cours
 

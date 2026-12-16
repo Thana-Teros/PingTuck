@@ -215,6 +215,10 @@ public final class MainActivity extends Activity {
             renderSettings();
             return;
         }
+        if (showingSnoozed && openApp != null) {
+            renderSnoozedGroup();
+            return;
+        }
         if (showingSnoozed) {
             renderSnoozed();
             return;
@@ -327,15 +331,36 @@ public final class MainActivity extends Activity {
                         16, appearance.muted, false);
                 return;
             }
+            Set<String> displayedGroups = new HashSet<>();
+            for (Map.Entry<StatusBarNotification, Selection> entry : items.entrySet()) {
+                if (entry.getValue() != null && entry.getValue().group != null) {
+                    displayedGroups.add(entry.getKey().getGroupKey());
+                }
+            }
             items.forEach((item, choice) -> {
+                if (!Selection.isSummary(item) && displayedGroups.contains(item.getGroupKey())) return;
+                snoozedCard(item, choice, true);
+            });
+        } catch (RuntimeException unavailable) {
+            text(body, getString(R.string.text_013), 16, appearance.text, false);
+            body.addView(button(getString(R.string.text_014), false, v -> render()));
+        }
+    }
+
+    private void snoozedCard(StatusBarNotification item, Selection choice, boolean allowGroupDetails) {
                 LinearLayout card = panel();
+                ReportService service = ReportService.connected;
+                if (service == null) return;
                 long deadline = service.requestedDeadline(item, choice);
-                String when = deadline == 0 ? getString(R.string.text_017) : getString(R.string.text_018) +
+                String when = deadline == 0 ? getString(choice != null && service.hasDifferentDeadlines(choice)
+                        ? R.string.different_deadlines : R.string.text_017) : getString(R.string.text_018) +
                         snoozedTime().format(Instant.ofEpochMilli(deadline).atZone(ZoneId.systemDefault()));
                 text(card, nameOf(item.getPackageName()) + "  ·  " + when, 14, appearance.accentText, true);
                 if (choice != null && choice.grouped()) {
-                    text(card, getString(R.string.text_019) + notificationCount(choice.members.size()),
-                            14, appearance.muted, true);
+                    String label = getString(R.string.text_019) + notificationCount(choice.members.size());
+                    if (allowGroupDetails && choice.group != null) {
+                        card.addView(quietButton(label + "  ›", v -> navigate(false, choice.group, true)));
+                    } else text(card, label, 14, appearance.muted, true);
                 }
                 Notification n = item.getNotification();
                 String title = preview(n, Notification.EXTRA_TITLE);
@@ -358,7 +383,26 @@ public final class MainActivity extends Activity {
                     text(card, getString(R.string.text_025),
                             14, appearance.muted, false);
                 }
-            });
+    }
+
+    private void renderSnoozedGroup() {
+        body.addView(quietButton(getString(R.string.text_006), v -> navigate(false, null, true)));
+        text(body, nameOf(openApp), 24, appearance.text, true);
+        ReportService service = ReportService.connected;
+        if (service == null) {
+            text(body, getString(R.string.text_007), 16, appearance.muted, false);
+            return;
+        }
+        try {
+            int count = 0;
+            for (Map.Entry<StatusBarNotification, Selection> entry : service.snoozed().entrySet()) {
+                StatusBarNotification item = entry.getKey();
+                if (openApp.equals(item.getGroupKey()) && !Selection.isSummary(item)) {
+                    snoozedCard(item, entry.getValue(), false);
+                    count++;
+                }
+            }
+            if (count == 0) text(body, getString(R.string.text_034), 16, appearance.muted, false);
         } catch (RuntimeException unavailable) {
             text(body, getString(R.string.text_013), 16, appearance.text, false);
             body.addView(button(getString(R.string.text_014), false, v -> render()));

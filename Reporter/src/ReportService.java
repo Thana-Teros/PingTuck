@@ -31,6 +31,7 @@ public final class ReportService extends NotificationListenerService {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Map<String, Request> pending = new HashMap<>();
     private ReportDeadlines deadlines;
+    private RecoveryStore recovery;
     private final ShadeShortcut shortcut = new ShadeShortcut(this);
     private final Runnable refreshShortcut = () -> {
         if (connected != this || !shortcut.enabled()) {
@@ -101,7 +102,9 @@ public final class ReportService extends NotificationListenerService {
 
     @Override public void onListenerConnected() {
         deadlines = new ReportDeadlines(this);
+        recovery = new RecoveryStore(this);
         connected = this;
+        recovery.check(this);
         changed();
     }
 
@@ -178,7 +181,8 @@ public final class ReportService extends NotificationListenerService {
         StatusBarNotification[] hidden = getSnoozedNotifications();
         StatusBarNotification[] active = getActiveNotifications();
         if (hidden == null || active == null) throw new IllegalStateException();
-        deadlines.retain(hidden);
+        // A group snapshot can be observed between removal callbacks.
+        if (pending.isEmpty()) deadlines.retain(hidden);
 
         Set<String> activeKeys = new HashSet<>();
         Set<String> activeGroups = new HashSet<>();
@@ -206,6 +210,16 @@ public final class ReportService extends NotificationListenerService {
                 if (choice == null) continue;
             } else if (!summaryGroups.contains(item.getGroupKey())) {
                 choice = new Selection(item);
+            } else {
+                int children = 0;
+                for (StatusBarNotification sibling : hidden) {
+                    if (!Selection.isSummary(sibling) && item.getGroupKey().equals(sibling.getGroupKey())
+                            && item.getPackageName().equals(sibling.getPackageName())) children++;
+                }
+                // Android can snooze a group's summary together with its remaining children.
+                if (rules.groups.contains(item.getPackageName()) && children >= 2) {
+                    choice = new Selection(item);
+                }
             }
             choices.put(item, choice);
         }
@@ -224,6 +238,10 @@ public final class ReportService extends NotificationListenerService {
         return choice != null && choice.grouped() ? deadlines.getGroup(choice) : deadlines.get(item);
     }
 
+    boolean hasDifferentDeadlines(Selection choice) {
+        return choice != null && choice.grouped() && deadlines.hasDifferentDeadlines(choice);
+    }
+
     private boolean reschedule(Selection choice, long duration, boolean sound, LongConsumer onLimit, String message) {
         if (connected != this || duration <= 0
                 || getSystemService(KeyguardManager.class).isKeyguardLocked()) return false;
@@ -240,6 +258,7 @@ public final class ReportService extends NotificationListenerService {
         }
         snoozeNotification(current.key, duration);
         deadlines.remember(current, now + duration);
+        if (recovery != null) recovery.reschedule(current, now + duration);
         for (String member : current.members.keySet()) {
             Request old = pending.remove(member);
             // Disable the old sound for the whole request to avoid a reminder at the replaced time.
@@ -286,6 +305,20 @@ public final class ReportService extends NotificationListenerService {
             return false;
         }
         Request request = new Request(current, duration, sound);
+        // Save the rescue copy before asking Android to dismiss the original.
+        Set<String> saved = new HashSet<>();
+        for (StatusBarNotification item : available.keySet()) {
+            if (!current.members.containsKey(item.getKey()) || Selection.isSummary(item)) continue;
+            if (!recovery.save(item, request.deadline)) {
+                for (String key : saved) recovery.remove(key);
+                return false;
+            }
+            saved.add(item.getKey());
+        }
+        if (!saved.containsAll(current.members.keySet())) {
+            for (String key : saved) recovery.remove(key);
+            return false;
+        }
         List<Selection> targets = current.targets.isEmpty()
                 ? Collections.singletonList(current) : current.targets;
         Set<String> submitted = new HashSet<>();
@@ -298,6 +331,7 @@ public final class ReportService extends NotificationListenerService {
                 break;
             }
         }
+        for (String key : saved) if (!submitted.contains(key)) recovery.remove(key);
         if (submitted.isEmpty()) return false;
         if (submitted.size() < request.waiting.size()) {
             feedback(getString(R.string.text_143));
@@ -307,6 +341,7 @@ public final class ReportService extends NotificationListenerService {
         // The API has no success return value. Only REASON_SNOOZED confirms the request.
         handler.postDelayed(() -> {
             if (!request.waiting.isEmpty() && forget(request)) {
+                for (String key : request.waiting) recovery.remove(key);
                 feedback(getString(R.string.text_144));
                 changed();
             }
@@ -352,11 +387,14 @@ public final class ReportService extends NotificationListenerService {
                 forget(request);
             }
         }
+        if (reason != REASON_SNOOZED && recovery != null) recovery.remove(key);
         changed();
     }
 
     @Override public void onNotificationPosted(StatusBarNotification item, RankingMap map) {
         if (getPackageName().equals(item.getPackageName())) return;
+        Request inFlight = pending.get(item.getKey());
+        if (recovery != null && (inFlight == null || inFlight.waiting.isEmpty())) recovery.remove(item.getKey());
         if (deadlines != null) deadlines.forget(item);
         if (!new AppChoices(this).apps.contains(item.getPackageName())) return;
         String key = item.getKey();
