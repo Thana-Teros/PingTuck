@@ -50,6 +50,10 @@ Les appels, alarmes et notifications persistantes sont hors périmètre. Le reto
 
 Les essais confirmés, leurs conditions et les points qui restent à vérifier sont distingués dans [RESULTATS.md](RESULTATS.md). L’historique natif des notifications d’Android n’est ni désactivé ni remplacé par Reporter.
 
+## Archives de traduction et de relecture
+
+Les classeurs des anciennes versions et les captures par langue sont conservés dans [outputs](outputs/README.md).
+
 ## Pour contribuer aux vérifications
 
 - [Résultats et limites des essais](RESULTATS.md)
