@@ -74,7 +74,7 @@ La compilation locale de 0.8.17 a réussi et les 51 tests Robolectric du module 
 La version 0.8.18 rend les notifications enfants individuellement modifiables même quand Android conserve un résumé de groupe. La compilation et les 52 tests Reporter réussissent, avec un cas de régression où un enfant reporté reste modifiable pendant que son résumé est actif. Sur le Galaxy S23 FE sous Android 16, le test Fictives a reporté une seule fiche; la page des reports proposait Modifier le report. Le choix du lendemain a été accepté et la nouvelle échéance affichée. Les notifications Fictives de test ont ensuite été ramenées immédiatement. Le contrôle ne contient aucun texte de notification personnelle.
 
 
-La version 0.8.19 compare les échéances groupées à la minute, comme elles sont affichées dans l’interface. L’APK a été compilé et signé; aucun test d’exécution de cette version n’est encore consigné.
+La version 0.8.19 compare les échéances groupées à la seconde, comme elles sont affichées dans l’interface. La compilation et les 52 tests Reporter réussissent. Sur le Galaxy S23 FE sous Android 16, deux notifications Fictives ont été reportées, une ramenée puis les deux réglées séparément à 23:00:00. La liste a affiché une échéance commune sans « Échéances différentes ». Le groupe fictif a ensuite été ramené immédiatement; le groupe fictif préexistant et les notifications personnelles sont restés intacts.
 
 ### Historique natif
 
