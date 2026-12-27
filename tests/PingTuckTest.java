@@ -136,6 +136,10 @@ public class PingTuckTest {
         assertNotNull(find(launch().getWindow().getDecorView(), "PingTuck"));
     }
 
+    @Test public void launcherBackgroundUsesDefaultGreen() {
+        assertEquals(0xff00695e, service.getResources().getColor(R.color.launcher_background));
+    }
+
     @Test public void portugueseLanguageSelectionDistinguishesRegions() {
         String[] tags = service.getResources().getStringArray(R.array.language_tags);
         assertEquals(6, MainActivity.languageSelection(tags, android.os.LocaleList.forLanguageTags("pt-BR")));

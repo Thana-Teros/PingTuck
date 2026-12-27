@@ -2,9 +2,9 @@
 
 État du 27 décembre 2026. Cible demandée, Samsung Galaxy S23 FE sous Android 16 et One UI 8.5.
 
-**État courant du code : 54 tests JVM PingTuck réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2. L’APK 0.8.22 est compilée, alignée et signée pour les essais ; son nom Android et le titre de l’accueil sont PingTuck. Elle réutilise l’ancien pictogramme vert et blanc. Les scénarios de notifications fictives sont maintenus dans le [dépôt indépendant Fictives](https://github.com/Thana-Teros/Fictives). Les observations sur le Galaxy consignées plus bas sont historiques et indiquent la version testée ; elles ne prouvent pas que chaque scénario a été rejoué sur le code courant.
+**État courant du code : 55 tests JVM PingTuck réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2. L’APK 0.8.23 est compilée, alignée et signée pour les essais ; le lanceur reprend le symbole vert et blanc avec un fond vert sans contour blanc. Les scénarios de notifications fictives sont maintenus dans le [dépôt indépendant Fictives](https://github.com/Thana-Teros/Fictives). Les observations sur le Galaxy consignées plus bas sont historiques et indiquent la version testée ; elles ne prouvent pas que chaque scénario a été rejoué sur le code courant.
 
-Le 27 décembre 2026, ADB a installé l’APK 0.8.22 sur le Galaxy S23 FE et confirmé `versionCode=49` et `versionName=0.8.22`. La chaîne du titre d’accueil est couverte par un test Robolectric ; l’écran du téléphone n’a pas été capturé pour cette vérification.
+Le 27 décembre 2026, ADB a installé l’APK 0.8.22 sur le Galaxy S23 FE puis PingTuck 0.8.23 et confirmé `versionCode=50` et `versionName=0.8.23`. Le test Robolectric confirme le titre PingTuck dans l’accueil et la couleur verte de fond prévue pour l’icône. L’écran du téléphone n’a pas été capturé pour vérifier visuellement l’icône après installation.
 
 Pour la 0.7.4, le test du sélecteur de couleur couvre le collage depuis le presse-papiers, la mise à jour RVB, la copie du code au format `#RRGGBB`, le refus d’un code invalide et l’enregistrement d’un code valide.
 
@@ -133,4 +133,5 @@ La signature v3 et l’alignement sur 4 octets de l’APK de test ont été vér
 | APK PingTuck archivée · 0.8.20 | `3097267F27DCF2E011BEB00A1A4257AC452E7403E0F3CFB0A044168A93645FF4` |
 | APK Reporter antérieure · 0.8.20 archivée | `881859F135F67E20B312248BA621A8E2027DCB3B166D7526A649083168F7A351` |
 | APK PingTuck archivée · 0.8.21 | `BAA9883059E00450C2BF30BE638B32746C274442850BB959C246C4D1E67EC329` |
-| APK PingTuck · 0.8.22 | `0D69879445CDAC91490E1C3A9F08C145DD2880692AB77B3A062AE764C9C4C323` |
+| APK PingTuck archivée · 0.8.22 | `0D69879445CDAC91490E1C3A9F08C145DD2880692AB77B3A062AE764C9C4C323` |
+| APK PingTuck · 0.8.23 | `635E692E1155354D955160DD3E3F49189E677447365794F8AA753DB93CE7DC0E` |

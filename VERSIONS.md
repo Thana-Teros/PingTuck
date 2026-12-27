@@ -44,7 +44,8 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.8.20 | Affiche un titre lisible dans le détail des groupes reportés. | [APK PingTuck compilée](apk/archives/PingTuck-0.8.20-test.apk) · [APK Reporter antérieure](apk/archives/Reporter-0.8.20-test.apk) |
 
 | 0.8.21 | Renomme le nom affiché dans Android en PingTuck et met à jour les mentions de marque dans les ressources des huit langues. Le package Android reste inchangé pour préserver les mises à jour installées. | [APK PingTuck archivée](apk/archives/PingTuck-0.8.21-test.apk) |
-| 0.8.22 | Corrige le titre de l’accueil et le nom proposé lors de l’ajout de la tuile ; ils utilisent maintenant la ressource PingTuck. | [APK PingTuck](apk/PingTuck-test.apk) |
+| 0.8.22 | Corrige le titre de l’accueil et le nom proposé lors de l’ajout de la tuile ; ils utilisent maintenant la ressource PingTuck. | [APK PingTuck archivée](apk/archives/PingTuck-0.8.22-test.apk) |
+| 0.8.23 | Retire le fond blanc autour du symbole de lancement : le fond adaptatif est vert par défaut et l’horloge blanche reste au premier plan. | [APK PingTuck](apk/PingTuck-test.apk) |
 ## Empreintes SHA-256
 
 | Version | Empreinte |
@@ -87,4 +88,5 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.8.20, APK Reporter antérieure | `881859F135F67E20B312248BA621A8E2027DCB3B166D7526A649083168F7A351` |
 | 0.8.20, APK PingTuck archivée | `3097267F27DCF2E011BEB00A1A4257AC452E7403E0F3CFB0A044168A93645FF4` |
 | 0.8.21, APK PingTuck archivée | `BAA9883059E00450C2BF30BE638B32746C274442850BB959C246C4D1E67EC329` |
-| 0.8.22, APK PingTuck | `0D69879445CDAC91490E1C3A9F08C145DD2880692AB77B3A062AE764C9C4C323` |
+| 0.8.22, APK PingTuck archivée | `0D69879445CDAC91490E1C3A9F08C145DD2880692AB77B3A062AE764C9C4C323` |
+| 0.8.23, APK PingTuck | `635E692E1155354D955160DD3E3F49189E677447365794F8AA753DB93CE7DC0E` |

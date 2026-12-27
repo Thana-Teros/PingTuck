@@ -2,7 +2,7 @@
 
 PingTuck est le dépôt privé et le nom de l’application Android de report différé de notifications. Il contient son code source, ses APK de test et sa documentation.
 
-> **État du projet : prototype privé · version de test 0.8.22.** Corrige le titre de l’accueil et le nom de la tuile pour reprendre le nom PingTuck affiché par Android.
+> **État du projet : prototype privé · version de test 0.8.23.** Le lanceur utilise l’ancien symbole d’horloge blanc sur fond vert, sans contour blanc.
 
 <p>
   <img src="docs/presentation/accueil-0.8.16.png" width="280" alt="Ancien écran d’accueil de Reporter 0.8.16 avec une notification fictive et ses durées de report">
@@ -56,7 +56,7 @@ Les essais confirmés, leurs conditions et les points qui restent à vérifier s
 
 ## État des vérifications
 
-La suite locale compte **54 tests JVM**. Les essais sur le Galaxy S23 FE sont décrits séparément des résultats simulés dans [RESULTATS.md](RESULTATS.md). Ce fichier distingue aussi les points confirmés des limites et des essais encore à effectuer. Il ne s’agit pas d’une validation complète sur toutes les versions d’Android ni tous les fabricants.
+La suite locale compte **55 tests JVM**. Les essais sur le Galaxy S23 FE sont décrits séparément des résultats simulés dans [RESULTATS.md](RESULTATS.md). Ce fichier distingue aussi les points confirmés des limites et des essais encore à effectuer. Il ne s’agit pas d’une validation complète sur toutes les versions d’Android ni tous les fabricants.
 
 ## Versions et fichiers de relecture
 
