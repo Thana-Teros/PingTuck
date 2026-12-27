@@ -1,6 +1,6 @@
 # Résultats et limites du report de notifications
 
-État du 17 décembre 2026. Cible demandée, Samsung Galaxy S23 FE sous Android 16 et One UI 8.5.
+État du 27 décembre 2026. Cible demandée, Samsung Galaxy S23 FE sous Android 16 et One UI 8.5.
 
 **55 tests JVM réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2, dont 52 pour Reporter et 3 pour Fictives. Les trois APK sont compilés, alignés et signés. Le report natif et un essai avec Reporter 0.3 ont été confirmés par l’utilisateur sur le Galaxy. La sonde d’accessibilité a uniquement été compilée et son manifeste vérifié. Elle n’a été ni activée ni exécutée.
 
@@ -72,6 +72,9 @@ Dans AOSP étudié, le réveil du report passe `muteOnReturn=false`. Le système
 La compilation locale de 0.8.17 a réussi et les 51 tests Robolectric du module Reporter sont passés. Ils couvrent le stockage local, l’absence de copie avant redémarrage et le nettoyage quand l’original revient. Ils ne remplacent pas les essais sur un Galaxy ni les contrôles de mode silencieux, Ne pas déranger, écran verrouillé et restrictions d’économie d’énergie. [Persistance AOSP](https://android.googlesource.com/platform/frameworks/base/+/android16-qpr2-release/services/core/java/com/android/server/notification/SnoozeHelper.java#442) · [Vérification à la nouvelle émission](https://android.googlesource.com/platform/frameworks/base/+/android16-qpr2-release/services/core/java/com/android/server/notification/NotificationManagerService.java#10093)
 
 La version 0.8.18 rend les notifications enfants individuellement modifiables même quand Android conserve un résumé de groupe. La compilation et les 52 tests Reporter réussissent, avec un cas de régression où un enfant reporté reste modifiable pendant que son résumé est actif. Sur le Galaxy S23 FE sous Android 16, le test Fictives a reporté une seule fiche; la page des reports proposait Modifier le report. Le choix du lendemain a été accepté et la nouvelle échéance affichée. Les notifications Fictives de test ont ensuite été ramenées immédiatement. Le contrôle ne contient aucun texte de notification personnelle.
+
+
+La version 0.8.19 compare les échéances groupées à la minute, comme elles sont affichées dans l’interface. L’APK a été compilé et signé; aucun test d’exécution de cette version n’est encore consigné.
 
 ### Historique natif
 

@@ -37,6 +37,7 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.8.16 | Corrige l’alignement visuel de la roue dentée avec le point d’interrogation. | [Reporter 0.8.16](apk/archives/Reporter-0.8.16-test.apk) |
 | 0.8.17 | Ajoute une copie locale de secours après redémarrage, documente ses limites et décrit les groupes reportés. | [Reporter 0.8.17 archivée](apk/archives/Reporter-0.8.17-test.apk) |
 | 0.8.18 | Corrige la modification individuelle quand une notification appartient à un groupe Android. | [Reporter 0.8.18 archivée](apk/archives/Reporter-0.8.18-test.apk) |
+| 0.8.19 | Corrige l’indicateur d’échéances différentes quand les retours tombent à la même minute affichée. | [Reporter 0.8.19](apk/Reporter-test.apk) |
 
 ## Empreintes SHA-256
 
@@ -76,3 +77,4 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.8.16 | `E3D39A568D661472964B8F1B25E8790468F5379B3883AFEE8334773C504FA0E0` |
 | 0.8.17 | `A358FC5E296F7E8E3F3AC7B1745707F541FA439EB2C3C8EF348EB1CA7C462550` |
 | 0.8.18 | `A4F41D8667EF86542F5DCC3AD94C21EA2E9A154C162F13B13A0E45079AC0CBCD` |
+| 0.8.19 | `6F6DE0DA50D97CAB8C4D017EB19C750884A7D7FC6D8828A6DA9835FF667214CB` |

@@ -26,20 +26,21 @@ final class ReportDeadlines {
         long common = 0;
         for (Map.Entry<String, Long> member : choice.members.entrySet()) {
             long deadline = prefs.getLong(id(member.getKey(), member.getValue()), 0);
-            if (deadline == 0 || (common != 0 && common != deadline)) return 0;
+            if (deadline == 0 || (common != 0 && displayMinute(common) != displayMinute(deadline))) return 0;
             common = deadline;
         }
         return common;
     }
 
     boolean hasDifferentDeadlines(Selection choice) {
-        long first = 0;
+        long firstMinute = 0;
         boolean different = false;
         for (Map.Entry<String, Long> member : choice.members.entrySet()) {
             long deadline = prefs.getLong(id(member.getKey(), member.getValue()), 0);
             if (deadline == 0) return false;
-            if (first == 0) first = deadline;
-            else if (first != deadline) different = true;
+            long minute = displayMinute(deadline);
+            if (firstMinute == 0) firstMinute = minute;
+            else if (firstMinute != minute) different = true;
         }
         return different;
     }
@@ -69,6 +70,11 @@ final class ReportDeadlines {
         SharedPreferences.Editor edit = prefs.edit();
         for (String key : obsolete) edit.remove(key);
         edit.apply();
+    }
+
+    // The UI displays return times to the minute, so sub-minute scheduling jitter is not a visible difference.
+    private static long displayMinute(long deadline) {
+        return deadline / 60000L;
     }
 
     private static String id(StatusBarNotification item) {
