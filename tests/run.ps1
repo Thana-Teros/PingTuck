@@ -1,6 +1,6 @@
 param(
-    [ValidateSet('Reporter','Fictives')]
-    [string]$Module = 'Reporter',
+    [ValidateSet('PingTuck')]
+    [string]$Module = 'PingTuck',
     [string]$Jdk = $env:JAVA_HOME,
     [string]$Maven = 'mvn.cmd',
     [switch]$Offline
@@ -10,7 +10,7 @@ Set-Location -LiteralPath (Split-Path $PSScriptRoot -Parent)
 if (!$Jdk) { $Jdk = (Get-Item ".android-local\jdk-21*").FullName }
 $latest = (Get-Item "build/$Module-*/classes.jar" | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
 if (!$latest) { throw "Compilez $Module avec build.ps1 avant les tests." }
-$package = 'ch.local.' + $Module.ToLowerInvariant()
+$package = 'ch.local.reporter'
 $deps = "$PWD\.android-local\deps"
 $classes = "$PWD\.android-local\testClasses\$Module"
 New-Item -ItemType Directory -Force -Path "$classes\com\android\tools" | Out-Null
@@ -34,7 +34,7 @@ android_custom_package=$package
 # Robolectric 4.16 opens the native runtime JAR using an unescaped Windows path.
 $deps = (New-Object -ComObject Scripting.FileSystemObject).GetFolder($deps).ShortPath
 $cp = "$classes;$latest;$deps\*"
-& "$Jdk\bin\javac.exe" -proc:none -encoding UTF-8 -cp $cp -d $classes "tests/${Module}Test.java"
+& "$Jdk\bin\javac.exe" -proc:none -encoding UTF-8 -cp $cp -d $classes "tests/PingTuckTest.java"
 if ($LASTEXITCODE -ne 0) { throw "Compilation des tests impossible" }
-& "$Jdk\bin\java.exe" "-Duser.home=$PWD\.android-local\user" "-Drobolectric.dependency.dir=$deps" "-Drobolectric.usePreinstrumentedJars=false" -cp $cp org.junit.runner.JUnitCore "$package.${Module}Test"
+& "$Jdk\bin\java.exe" "-Duser.home=$PWD\.android-local\user" "-Drobolectric.dependency.dir=$deps" "-Drobolectric.usePreinstrumentedJars=false" -cp $cp org.junit.runner.JUnitCore "$package.PingTuckTest"
 if ($LASTEXITCODE -ne 0) { throw "Échec des tests" }

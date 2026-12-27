@@ -1,6 +1,6 @@
 param(
-    [ValidateSet("Reporter","Fictives","Sonde")]
-    [string[]]$Modules = @("Reporter"),
+    [ValidateSet("PingTuck")]
+    [string[]]$Modules = @("PingTuck"),
     [string]$Sdk = $env:ANDROID_HOME,
     [string]$Jdk = $env:JAVA_HOME
 )

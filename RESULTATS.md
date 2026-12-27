@@ -1,8 +1,10 @@
-# Résultats et limites du report de notifications
+# Résultats des essais PingTuck
 
 État du 27 décembre 2026. Cible demandée, Samsung Galaxy S23 FE sous Android 16 et One UI 8.5.
 
-**56 tests JVM réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2, dont 53 pour Reporter et 3 pour Fictives. Les trois APK sont compilés, alignés et signés. Le report natif et un essai avec Reporter 0.3 ont été confirmés par l’utilisateur sur le Galaxy. La sonde d’accessibilité a uniquement été compilée et son manifeste vérifié. Elle n’a été ni activée ni exécutée.
+**État courant du code : 54 tests JVM PingTuck réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2. L’APK 0.8.22 est compilée, alignée et signée pour les essais ; son nom Android et le titre de l’accueil sont PingTuck. Elle réutilise l’ancien pictogramme vert et blanc. Les scénarios de notifications fictives sont maintenus dans le [dépôt indépendant Fictives](https://github.com/Thana-Teros/Fictives). Les observations sur le Galaxy consignées plus bas sont historiques et indiquent la version testée ; elles ne prouvent pas que chaque scénario a été rejoué sur le code courant.
+
+Le 27 décembre 2026, ADB a installé l’APK 0.8.22 sur le Galaxy S23 FE et confirmé `versionCode=49` et `versionName=0.8.22`. La chaîne du titre d’accueil est couverte par un test Robolectric ; l’écran du téléphone n’a pas été capturé pour cette vérification.
 
 Pour la 0.7.4, le test du sélecteur de couleur couvre le collage depuis le presse-papiers, la mise à jour RVB, la copie du code au format `#RRGGBB`, le refus d’un code invalide et l’enregistrement d’un code valide.
 
@@ -14,7 +16,7 @@ Pour la 0.7.7, le test vérifie que les trois actions restent dans une barre hor
 
 ## Environnement et portée
 
-- **JVM**. Les tests chargent les classes Android 16 et les ressources des APK. Une simulation de `NotificationListenerService` fournit les notifications actives et les événements de retrait et de retour. Elle enregistre les demandes de report pour vérifier la clé, la durée et le nombre d’appels. Les essais de Fictives utilisent le gestionnaire de notifications simulé. Les assertions portent sur le code des applications.
+- **JVM**. Les tests Reporter chargent les classes Android 16 et les ressources de l’APK. Une simulation de `NotificationListenerService` fournit les notifications actives et les événements de retrait et de retour. Elle enregistre les demandes de report pour vérifier la clé, la durée et le nombre d’appels. Les scénarios applicatifs Fictives sont conservés dans son [dépôt autonome](https://github.com/Thana-Teros/Fictives).
 - **Émulateur Android**. Image AOSP x86_64 API 36 révision 2, build BE2A.250530.026.D1. Le diagnostic Windows n’a trouvé aucun hyperviseur actif ni pilote d’accélération Android. Les versions 37.4.3, 36.2.11 et 35.6.11 de l’émulateur se sont arrêtées en mode logiciel avant qu’Android soit utilisable. Le serveur ADB de test a été arrêté. Toute modification de la virtualisation ou tout redémarrage du PC reste à décider séparément. [Accélération de l’émulateur](https://developer.android.com/studio/run/emulator-acceleration) · [Limites du mode logiciel](https://developer.android.com/studio/run/emulator-commandline)
 - **Galaxy S23 FE, installation depuis Mes fichiers**. Le 14 décembre à 18 h 16, la capture de Reporter montre que Play Protect bloque l’installation pour accès potentiel à des données sensibles. À 18 h 18, Play Protect propose de poursuivre l’installation de Fictives. Le manifeste de Reporter déclare le service d’écoute des notifications. Google cite cette capacité pour ce blocage depuis un gestionnaire de fichiers. [Explication de Play Protect](https://developers.google.com/android/play-protect/warning-dev-guidance?hl=fr)
 - **Galaxy S23 FE, essai de Fictives**. À 18 h 22, les deux captures du volet montrent la carte développée « Colis 42 · son normal », horodatée 18 h 21, sans cloche visible. À 18 h 28, Fictives affiche « Fiche 42 ouverte depuis la notification ». L’installation, l’affichage et l’action d’ouverture sont confirmés.
@@ -49,7 +51,7 @@ Sur le Galaxy S23 FE (SM-S711B), ADB a installé Reporter après autorisation du
 | Verrouillage | Le verrou simulé bloque toute nouvelle demande dans Reporter | Visibilité, son et action de la carte de retour sur écran verrouillé |
 | Redémarrage et historique | Lecture du code AOSP | Retour et apparence dans l’historique sur One UI |
 
-Les [26 tests de Reporter](tests/ReporterTest.java) et les [3 tests de Fictives](tests/FictivesTest.java) ont réussi. Dans la 0.6 corrigée, les tests vérifient le focus des deux champs de recherche et les propriétés de fenêtre nécessaires au clavier. Ils vérifient aussi le regroupement de notifications de différents groupes Android dans la même application, l’exclusion d’un autre émetteur et des groupes Android protégés, la validation avant report et le maintien des actions individuelles. Pour la 0.7, ils couvrent la restauration du défilement au retour d’un groupe, la sauvegarde du thème et de l’accent, ainsi qu’un contraste d’au moins 4,5 pour les libellés avec les accents testés en clair et en sombre.
+Les [53 tests PingTuck](tests/PingTuckTest.java) ont réussi. Dans la 0.6 corrigée, ils vérifient le focus des deux champs de recherche et les propriétés de fenêtre nécessaires au clavier. Ils vérifient aussi le regroupement de notifications de différents groupes Android dans la même application, l’exclusion d’un autre émetteur et des groupes Android protégés, la validation avant report et le maintien des actions individuelles. Pour la 0.7, ils couvrent la restauration du défilement au retour d’un groupe, la sauvegarde du thème et de l’accent, ainsi qu’un contraste d’au moins 4,5 pour les libellés avec les accents testés en clair et en sombre.
 
 ## Comportement documenté et limites
 
@@ -98,9 +100,9 @@ Pour chaque plateforme, relever la version, l’heure demandée, l’heure du re
 <a id="essai-daccessibilite-separe"></a>
 ## Piste d’accessibilité close
 
-Le 15 décembre 2026, l’utilisateur a clos cette exploration, satisfait du fonctionnement de Reporter. La [sonde indépendante](apk/Sonde-test.apk) a été compilée et son manifeste vérifié. Aucun essai d’activation ou d’exécution n’est prévu.
+Le 15 décembre 2026, l’utilisateur a clos cette exploration, satisfait du fonctionnement de Reporter. La sonde indépendante (fichiers retirés du dépôt) a été compilée et son manifeste vérifié. Aucun essai d’activation ou d’exécution n’est prévu.
 
-La liaison est protégée par `BIND_ACCESSIBILITY_SERVICE`. La configuration demande l’accès à la structure des fenêtres, les identifiants des vues et deux types d’événements de `com.android.systemui`. Après l’action manuelle, la sonde demande l’ouverture du volet avec `GLOBAL_ACTION_NOTIFICATIONS` puis inspecte temporairement les identifiants visibles. Elle ne consulte ni titres ni textes, ne clique pas et ne demande aucun report. Android donne un accès potentiellement étendu aux fenêtres. Le bénéfice attendu est un raccourci d’ouverture et un diagnostic de l’interface. L’API ne fournit pas de mécanisme général pour injecter une commande dans chaque carte ou personnaliser les durées de System UI. [API AccessibilityService](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService) · [Configuration de la sonde](Sonde/res/xml/probe.xml)
+La liaison est protégée par `BIND_ACCESSIBILITY_SERVICE`. La configuration demande l’accès à la structure des fenêtres, les identifiants des vues et deux types d’événements de `com.android.systemui`. Après l’action manuelle, la sonde demande l’ouverture du volet avec `GLOBAL_ACTION_NOTIFICATIONS` puis inspecte temporairement les identifiants visibles. Elle ne consulte ni titres ni textes, ne clique pas et ne demande aucun report. Android donne un accès potentiellement étendu aux fenêtres. Le bénéfice attendu est un raccourci d’ouverture et un diagnostic de l’interface. L’API ne fournit pas de mécanisme général pour injecter une commande dans chaque carte ou personnaliser les durées de System UI. [API AccessibilityService](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService)
 
 ## Contrôles des APK locaux
 
@@ -124,10 +126,11 @@ Le code interne 14 affiche les dates disponibles avant le cadran horaire. L’AP
 
 Reporter 0.7, code interne 15, a été installé et ouvert sur le Galaxy. Le rendu des thèmes, le sélecteur RVB et les tailles de texte restent à vérifier visuellement sur One UI.
 
-Les trois signatures APK v3 et les alignements sur 4 octets ont été vérifiés. Les manifestes compilés ciblent l’API 36 et désactivent la sauvegarde. Aucun APK ne déclare l’accès Internet. Reporter contient le service d’écoute et la tuile. Reporter demande `POST_NOTIFICATIONS` à l’activation du raccourci. Fictives utilise cette permission pour publier les cartes de test. Seule la sonde déclare un service d’accessibilité.
+La signature v3 et l’alignement sur 4 octets de l’APK de test ont été vérifiés. Son manifeste compilé cible l’API 36 et désactive la sauvegarde. Aucun accès Internet n’est déclaré. PingTuck contient le service d’écoute et la tuile, et demande `POST_NOTIFICATIONS` à l’activation du raccourci. Fictives maintient sa propre application et sa permission de notifications dans son dépôt.
 
 | APK | Empreinte SHA-256 du fichier fourni |
 |---|---|
-| Reporter-test.apk | `18DD92212CF6899B69AA49A3A213F171DC4EC5CA0150F9E87A49412ECDF9B480` |
-| Fictives-test.apk | `83D6FB0C75B068D5680991A6C532C567A515106D0C1C2A17F39E2F282BB57C96` |
-| Sonde-test.apk | `996163768EDB9DEEA260CF75EC880C662A85A5AB9B3BDBCBC87E34565723BE53` |
+| APK PingTuck archivée · 0.8.20 | `3097267F27DCF2E011BEB00A1A4257AC452E7403E0F3CFB0A044168A93645FF4` |
+| APK Reporter antérieure · 0.8.20 archivée | `881859F135F67E20B312248BA621A8E2027DCB3B166D7526A649083168F7A351` |
+| APK PingTuck archivée · 0.8.21 | `BAA9883059E00450C2BF30BE638B32746C274442850BB959C246C4D1E67EC329` |
+| APK PingTuck · 0.8.22 | `0D69879445CDAC91490E1C3A9F08C145DD2880692AB77B3A062AE764C9C4C323` |

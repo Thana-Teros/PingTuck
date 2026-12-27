@@ -1,4 +1,6 @@
-# Historique des versions de Reporter
+# Versions du projet PingTuck
+
+Le dossier source et le nom affiché dans Android sont désormais PingTuck. Les anciens APK conservent les noms Reporter de leur version ; l’action française reste « Reporter ».
 
 Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les empreintes correspondent aux fichiers distribués pendant les essais. L’historique du code dans Git commence à la version 0.4.
 
@@ -10,9 +12,9 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.4 | Autorise les captures d’écran. La capture de l’écran principal a été confirmée sur le Galaxy S23 FE. | [Reporter 0.4](apk/archives/Reporter-0.4-test.apk) |
 | 0.5 | Ajoute une notification silencieuse et facultative qui ouvre la liste des notifications à reporter. | [Reporter 0.5](apk/archives/Reporter-0.5-test.apk) |
 | 0.6 | Ajoute les paramètres, la recherche d’applications, les durées personnalisables et les applications récentes. Les mises à jour rétablissent le clavier, regroupent les notifications par application et permettent un report jusqu’à trois jours, avec un choix d’unité pour chaque bouton. Reporter indique le délai disponible quand la durée demandée dépasse la limite. | [Reporter 0.6 corrigé](apk/archives/Reporter-0.6-final-test.apk) · [Compilation initiale](apk/archives/Reporter-0.6-test.apk) |
-| 0.7 | Améliore la navigation entre l’accueil, les groupes et les paramètres. Ajoute les thèmes système, clair et sombre, et la couleur d’accentuation RVB. | [Reporter 0.7](https://github.com/Thana-Teros/Reporter-Android/blob/609e4c5605ef6d044acfbbec74366098566f864a/apk/Reporter-test.apk) |
+| 0.7 | Améliore la navigation entre l’accueil, les groupes et les paramètres. Ajoute les thèmes système, clair et sombre, et la couleur d’accentuation RVB. | [APK 0.7](https://github.com/Thana-Teros/PingTuck/blob/609e4c5605ef6d044acfbbec74366098566f864a/apk/Reporter-test.apk) |
 | 0.7.1 | Ajoute la consultation des notifications en cours de report et la modification de leur échéance lorsque le report natif le permet. | [Reporter 0.7.1](apk/archives/Reporter-0.7.1-test.apk) |
-| 0.7.2 | Espace les boutons de report, affiche l’échéance demandée et permet de demander le retour anticipé de l’original. | [Reporter 0.7.2](https://github.com/Thana-Teros/Reporter-Android/blob/aec252f6a11b35bb6be872b66d791db527dc8b5c/apk/Reporter-test.apk) |
+| 0.7.2 | Espace les boutons de report, affiche l’échéance demandée et permet de demander le retour anticipé de l’original. | [APK 0.7.2](https://github.com/Thana-Teros/PingTuck/blob/aec252f6a11b35bb6be872b66d791db527dc8b5c/apk/Reporter-test.apk) |
 | 0.7.3 | Ajoute douze couleurs d’accentuation visibles, ajustables avec les curseurs RVB. | [Reporter 0.7.3](apk/archives/Reporter-0.7.3-test.apk) |
 | 0.7.4 | Permet de saisir, coller et copier le code hexadécimal de la couleur d’accentuation. | [Reporter 0.7.4](apk/archives/Reporter-0.7.4-test.apk) |
 | 0.7.5 | Ajoute quatre couleurs personnelles réutilisables et une remise à zéro de la palette avec confirmation. | [Reporter 0.7.5](apk/archives/Reporter-0.7.5-test.apk) |
@@ -39,8 +41,10 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.8.18 | Corrige la modification individuelle quand une notification appartient à un groupe Android. | [Reporter 0.8.18 archivée](apk/archives/Reporter-0.8.18-test.apk) |
 | 0.8.19 | Corrige l’indicateur d’échéances différentes quand les retours tombent à la même seconde affichée. | [Reporter 0.8.19 archivée](apk/archives/Reporter-0.8.19-test.apk) |
 
-| 0.8.20 | Affiche un titre lisible dans le détail des groupes reportés. | [Reporter 0.8.20](apk/Reporter-test.apk) |
+| 0.8.20 | Affiche un titre lisible dans le détail des groupes reportés. | [APK PingTuck compilée](apk/archives/PingTuck-0.8.20-test.apk) · [APK Reporter antérieure](apk/archives/Reporter-0.8.20-test.apk) |
 
+| 0.8.21 | Renomme le nom affiché dans Android en PingTuck et met à jour les mentions de marque dans les ressources des huit langues. Le package Android reste inchangé pour préserver les mises à jour installées. | [APK PingTuck archivée](apk/archives/PingTuck-0.8.21-test.apk) |
+| 0.8.22 | Corrige le titre de l’accueil et le nom proposé lors de l’ajout de la tuile ; ils utilisent maintenant la ressource PingTuck. | [APK PingTuck](apk/PingTuck-test.apk) |
 ## Empreintes SHA-256
 
 | Version | Empreinte |
@@ -80,4 +84,7 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.8.17 | `A358FC5E296F7E8E3F3AC7B1745707F541FA439EB2C3C8EF348EB1CA7C462550` |
 | 0.8.18 | `A4F41D8667EF86542F5DCC3AD94C21EA2E9A154C162F13B13A0E45079AC0CBCD` |
 | 0.8.19 | `02371056EA49EEE71B7436A7A0359788EDA89C93505EC4A3F7AF5CB18CC82E3B` |
-| 0.8.20 | `881859F135F67E20B312248BA621A8E2027DCB3B166D7526A649083168F7A351` |
+| 0.8.20, APK Reporter antérieure | `881859F135F67E20B312248BA621A8E2027DCB3B166D7526A649083168F7A351` |
+| 0.8.20, APK PingTuck archivée | `3097267F27DCF2E011BEB00A1A4257AC452E7403E0F3CFB0A044168A93645FF4` |
+| 0.8.21, APK PingTuck archivée | `BAA9883059E00450C2BF30BE638B32746C274442850BB959C246C4D1E67EC329` |
+| 0.8.22, APK PingTuck | `0D69879445CDAC91490E1C3A9F08C145DD2880692AB77B3A062AE764C9C4C323` |
