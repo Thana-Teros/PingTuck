@@ -1,6 +1,6 @@
 # PingTuck
 
-PingTuck est le dépôt privé et le nom de l’application Android de report différé de notifications. Il contient son code source, ses APK de test et sa documentation.
+PingTuck est le dépôt public et le nom de l’application Android de report différé de notifications. Il contient son code source, ses APK de test et sa documentation.
 
 > **État du projet : prototype privé · version de test 0.8.23.** Le lanceur utilise l’ancien symbole d’horloge blanc sur fond vert, sans contour blanc.
 
