@@ -36,7 +36,7 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.8.15 | Agrandit les icônes d’aide et de paramètres. | [Reporter 0.8.15](apk/archives/Reporter-0.8.15-test.apk) |
 | 0.8.16 | Corrige l’alignement visuel de la roue dentée avec le point d’interrogation. | [Reporter 0.8.16](apk/archives/Reporter-0.8.16-test.apk) |
 | 0.8.17 | Ajoute une copie locale de secours après redémarrage, documente ses limites et décrit les groupes reportés. | [Reporter 0.8.17 archivée](apk/archives/Reporter-0.8.17-test.apk) |
-| 0.8.18 | Corrige la modification individuelle quand une notification appartient à un groupe Android. | [Reporter 0.8.18](apk/Reporter-test.apk) |
+| 0.8.18 | Corrige la modification individuelle quand une notification appartient à un groupe Android. | [Reporter 0.8.18 archivée](apk/archives/Reporter-0.8.18-test.apk) |
 
 ## Empreintes SHA-256
 
