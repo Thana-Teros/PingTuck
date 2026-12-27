@@ -4,7 +4,7 @@
 
 Reporter est une application Android de test qui permet de reporter manuellement une notification compatible. Elle demande à Android de masquer temporairement la notification d’origine, puis de la faire revenir à l’échéance choisie.
 
-> **État du projet : prototype privé · version 0.8.17.** Le report natif et une copie de secours après redémarrage ont été essayés sur un Samsung Galaxy S23 FE sous Android 16 et One UI. Les traductions attendent encore une validation humaine.
+> **État du projet : prototype privé · version 0.8.18.** Corrige la modification des notifications individuelles dans les groupes Android.
 
 <p>
   <img src="docs/presentation/accueil-0.8.16.png" width="280" alt="Accueil de Reporter avec une notification fictive et les durées proposées">

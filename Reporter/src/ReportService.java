@@ -208,18 +208,9 @@ public final class ReportService extends NotificationListenerService {
                 choice = Selection.forGroup(item, hidden, new StatusBarNotification[0], rules.groups,
                         Collections.emptySet());
                 if (choice == null) continue;
-            } else if (!summaryGroups.contains(item.getGroupKey())) {
-                choice = new Selection(item);
             } else {
-                int children = 0;
-                for (StatusBarNotification sibling : hidden) {
-                    if (!Selection.isSummary(sibling) && item.getGroupKey().equals(sibling.getGroupKey())
-                            && item.getPackageName().equals(sibling.getPackageName())) children++;
-                }
-                // Android can snooze a group's summary together with its remaining children.
-                if (rules.groups.contains(item.getPackageName()) && children >= 2) {
-                    choice = new Selection(item);
-                }
+                // A child report stays individually editable even while Android keeps its summary.
+                choice = new Selection(item);
             }
             choices.put(item, choice);
         }

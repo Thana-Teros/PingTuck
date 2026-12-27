@@ -35,7 +35,8 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.8.14 | Aligne les boutons de l’en-tête et recentre la roue dans sa zone tactile. | [Reporter 0.8.14](apk/archives/Reporter-0.8.14-test.apk) |
 | 0.8.15 | Agrandit les icônes d’aide et de paramètres. | [Reporter 0.8.15](apk/archives/Reporter-0.8.15-test.apk) |
 | 0.8.16 | Corrige l’alignement visuel de la roue dentée avec le point d’interrogation. | [Reporter 0.8.16](apk/archives/Reporter-0.8.16-test.apk) |
-| 0.8.17 | Ajoute une copie locale de secours après redémarrage, documente ses limites et corrige l’affichage des groupes reportés pour ouvrir leur détail et gérer les notifications séparément. | [Reporter 0.8.17](apk/Reporter-test.apk) |
+| 0.8.17 | Ajoute une copie locale de secours après redémarrage, documente ses limites et décrit les groupes reportés. | [Reporter 0.8.17 archivée](apk/archives/Reporter-0.8.17-test.apk) |
+| 0.8.18 | Corrige la modification individuelle quand une notification appartient à un groupe Android. | [Reporter 0.8.18](apk/Reporter-test.apk) |
 
 ## Empreintes SHA-256
 
@@ -74,3 +75,4 @@ Les versions 0.1 à 0.3 sont conservées sous forme d’APK signés dont les emp
 | 0.8.15 | `567BE89C33AE08966E83FB8FC2B26A4D49E737A4F6FEE4E81AC4B1DD4BF8F440` |
 | 0.8.16 | `E3D39A568D661472964B8F1B25E8790468F5379B3883AFEE8334773C504FA0E0` |
 | 0.8.17 | `A358FC5E296F7E8E3F3AC7B1745707F541FA439EB2C3C8EF348EB1CA7C462550` |
+| 0.8.18 | `A4F41D8667EF86542F5DCC3AD94C21EA2E9A154C162F13B13A0E45079AC0CBCD` |

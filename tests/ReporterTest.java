@@ -183,12 +183,23 @@ public class ReporterTest {
         assertEquals(1, listener.count);
     }
 
+    @Test public void individualChildInsideAndroidGroupRemainsIndividuallyModifiable() {
+        allowIndividuals();
+        listener.active = new StatusBarNotification[]{summary, second};
+        listener.hidden = new StatusBarNotification[]{first};
+
+        Selection choice = service.snoozed().get(first);
+        assertNotNull("An active Android summary must not disable the child's own report", choice);
+        assertFalse(choice.grouped());
+        assertTrue(service.reschedule(choice, 60000, false, value -> fail()));
+        assertEquals(first.getKey(), listener.key);
+    }
     @Test public void snoozedGroupRequiresExplicitPermissionAndNoActiveSiblings() {
         allowIndividuals();
         listener.active = new StatusBarNotification[0];
         listener.hidden = new StatusBarNotification[]{summary, first, second};
         assertEquals(Set.of(first, second), service.snoozed().keySet());
-        assertNull(service.snoozed().get(first));
+        assertNotNull("Reported children keep individual actions", service.snoozed().get(first));
 
         new AppChoices(service).saveGroups(ALLOWED);
         Selection group = service.snoozed().get(summary);
@@ -200,7 +211,7 @@ public class ReporterTest {
         listener.active = new StatusBarNotification[]{second};
         listener.hidden = new StatusBarNotification[]{summary, first};
         assertFalse(service.reschedule(group, 60000, false, value -> fail()));
-        assertNull(service.snoozed().get(first));
+        assertNotNull("Reported children keep individual actions", service.snoozed().get(first));
         assertEquals(1, listener.count);
     }
 
@@ -768,7 +779,7 @@ public class ReporterTest {
         View root = launch().getWindow().getDecorView();
         find(root, "Choisir une date et une heure").performClick();
         ListView dates = ShadowAlertDialog.getLatestAlertDialog().getListView();
-        assertEquals(3, dates.getCount());
+        assertEquals(4, dates.getCount());
         int last = dates.getCount() - 1;
         dates.performItemClick(dates.getAdapter().getView(last, null, dates), last, dates.getItemIdAtPosition(last));
         Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
