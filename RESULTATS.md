@@ -2,7 +2,7 @@
 
 État du 27 décembre 2026. Cible demandée, Samsung Galaxy S23 FE sous Android 16 et One UI 8.5.
 
-**55 tests JVM réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2, dont 52 pour Reporter et 3 pour Fictives. Les trois APK sont compilés, alignés et signés. Le report natif et un essai avec Reporter 0.3 ont été confirmés par l’utilisateur sur le Galaxy. La sonde d’accessibilité a uniquement été compilée et son manifeste vérifié. Elle n’a été ni activée ni exécutée.
+**56 tests JVM réussis** avec Robolectric 4.16.1, Android API 36 et JUnit 4.13.2, dont 53 pour Reporter et 3 pour Fictives. Les trois APK sont compilés, alignés et signés. Le report natif et un essai avec Reporter 0.3 ont été confirmés par l’utilisateur sur le Galaxy. La sonde d’accessibilité a uniquement été compilée et son manifeste vérifié. Elle n’a été ni activée ni exécutée.
 
 Pour la 0.7.4, le test du sélecteur de couleur couvre le collage depuis le presse-papiers, la mise à jour RVB, la copie du code au format `#RRGGBB`, le refus d’un code invalide et l’enregistrement d’un code valide.
 
@@ -75,6 +75,8 @@ La version 0.8.18 rend les notifications enfants individuellement modifiables m�
 
 
 La version 0.8.19 compare les échéances groupées à la seconde, comme elles sont affichées dans l’interface. La compilation et les 52 tests Reporter réussissent. Sur le Galaxy S23 FE sous Android 16, deux notifications Fictives ont été reportées, une ramenée puis les deux réglées séparément à 23:00:00. La liste a affiché une échéance commune sans « Échéances différentes ». Le groupe fictif a ensuite été ramené immédiatement; le groupe fictif préexistant et les notifications personnelles sont restés intacts.
+
+La version 0.8.20 affiche un libellé lisible dans la page de détail des groupes. La compilation et les 53 tests Reporter réussissent. Sur le Galaxy S23 FE, le détail du groupe fictif affichait « Groupe · Fictives » et les fiches 81 et 82; la clé Android brute est absente. Les états des notifications sont restés inchangés pendant ce contrôle.
 
 ### Historique natif
 

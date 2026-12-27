@@ -215,6 +215,23 @@ public class ReporterTest {
         assertEquals(1, listener.count);
     }
 
+    @Test public void snoozedGroupDetailsShowAppNameInsteadOfRawGroupKey() {
+        allowIndividuals();
+        new AppChoices(service).saveGroups(ALLOWED);
+        listener.active = new StatusBarNotification[0];
+        listener.hidden = new StatusBarNotification[]{summary, first, second};
+
+        View root = launch().getWindow().getDecorView();
+        find(root, "Notifications reportées").performClick();
+        String groupButton = service.getString(R.string.text_019) + "2"
+                + service.getString(R.string.text_099) + "  ›";
+        assertNotNull(find(root, groupButton));
+        find(root, groupButton).performClick();
+        assertNotNull(find(root, service.getString(R.string.text_019) + APP));
+        assertNull(find(root, summary.getGroupKey()));
+        assertNotNull(find(root, "Fiche 51"));
+        assertNotNull(find(root, "Fiche 52"));
+    }
     @Test public void snoozedScreenShowsOriginalAndOpensDatePickerWithoutRescheduling() {
         allowIndividuals();
         listener.active = new StatusBarNotification[0];

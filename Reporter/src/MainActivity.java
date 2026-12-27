@@ -387,15 +387,21 @@ public final class MainActivity extends Activity {
 
     private void renderSnoozedGroup() {
         body.addView(quietButton(getString(R.string.text_006), v -> navigate(false, null, true)));
-        text(body, nameOf(openApp), 24, appearance.text, true);
         ReportService service = ReportService.connected;
         if (service == null) {
             text(body, getString(R.string.text_007), 16, appearance.muted, false);
             return;
         }
         try {
+            Map<StatusBarNotification, Selection> items = service.snoozed();
+            String app = items.keySet().stream()
+                    .filter(item -> openApp.equals(item.getGroupKey()))
+                    .map(StatusBarNotification::getPackageName)
+                    .findFirst().orElse(null);
+            if (app != null) text(body, getString(R.string.text_019) + nameOf(app),
+                    24, appearance.text, true);
             int count = 0;
-            for (Map.Entry<StatusBarNotification, Selection> entry : service.snoozed().entrySet()) {
+            for (Map.Entry<StatusBarNotification, Selection> entry : items.entrySet()) {
                 StatusBarNotification item = entry.getKey();
                 if (openApp.equals(item.getGroupKey()) && !Selection.isSummary(item)) {
                     snoozedCard(item, entry.getValue(), false);
